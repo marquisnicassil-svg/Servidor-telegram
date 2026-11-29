@@ -4286,32 +4286,43 @@
             <div id="chat-agent-dropdown" style="display: none; position: absolute; top: calc(100% + 6px); left: 52px; z-index: 12000; background: rgba(var(--card-bg-rgb, 15, 23, 42), 0.96); border: 1px solid var(--border-color); border-radius: 16px; padding: 6px; box-shadow: 0 16px 38px rgba(0,0,0,0.65); min-width: 235px; max-width: calc(100vw - 70px); max-height: 310px; overflow-y: auto; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);"></div>
 
             <!-- Ações do Cabeçalho do Chat -->
-            <div style="display: flex; align-items: center; gap: 6px; min-width: 60px; justify-content: flex-end; flex-shrink: 0;">
-                <!-- Botão Discreto de Nova Sessão / Reiniciar Chat -->
-                <button id="btn-chat-new-session" onclick="startNewChatSession()" class="chat-header-btn" title="Nova Sessão / Conversa" aria-label="Nova sessão" style="display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 11px; background: rgba(var(--primary-rgb, 129, 140, 248), 0.12); border: 1px solid rgba(var(--primary-rgb, 129, 140, 248), 0.28); color: var(--primary); cursor: pointer; transition: all 0.2s;">
-                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            <div style="display: flex; align-items: center; gap: 6px; min-width: 96px; justify-content: flex-end; flex-shrink: 0;">
+                <!-- Botão de Histórico / Chats Criados -->
+                <button id="btn-chat-history" onclick="openChatHistoryModal()" class="chat-header-btn" title="Chats Criados" aria-label="Chats criados" style="display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 11px; background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); color: var(--text-main); cursor: pointer; transition: all 0.2s;">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 14"></polyline></svg>
                 </button>
 
-                <!-- Menu de Três Pontos (Opções) Sincronizado -->
+                <!-- Botão Discreto de Nova Conversa -->
+                <button id="btn-chat-new-session" onclick="startNewChatSession()" class="chat-header-btn" title="Nova Conversa" aria-label="Nova conversa" style="display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 11px; background: rgba(var(--primary-rgb, 129, 140, 248), 0.12); border: 1px solid rgba(var(--primary-rgb, 129, 140, 248), 0.28); color: var(--primary); cursor: pointer; transition: all 0.2s;">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
+                </button>
+
+                <!-- Menu de Três Pontos (Opções do Chat) -->
                 <div id="header-three-dots-container" style="position: relative; display: inline-block;">
-                    <button id="three-dots-btn" onclick="toggleThreeDotsMenu()" aria-label="Mais opções" style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); border-radius: 11px; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; outline: none; opacity: 0.9; transition: opacity 0.2s;" title="Mais Opções" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.9'">
+                    <button id="three-dots-btn" onclick="toggleThreeDotsMenu(event)" aria-label="Mais opções do chat" style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); border-radius: 11px; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; outline: none; opacity: 0.9; transition: opacity 0.2s;" title="Mais Opções" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.9'">
                         <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><circle cx="12" cy="5" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="12" cy="19" r="1.75"/></svg>
                     </button>
-                    <div id="three-dots-dropdown" style="display: none; position: absolute; right: 0; top: 42px; background-color: rgba(var(--card-bg-rgb, 15, 23, 42), 0.96); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: 1px solid var(--border-color); border-radius: 14px; width: 190px; z-index: 10001; box-shadow: 0 12px 32px rgba(0,0,0,0.65); overflow: hidden;">
-                        <button onclick="clearChat(); toggleThreeDotsMenu()" style="width: 100%; padding: 12px 14px; background: transparent; border: none; color: var(--text-main); text-align: left; cursor: pointer; font-size: 0.85rem; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border-color); transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='rgba(255,255,255,0.06)'" onmouseout="this.style.backgroundColor='transparent'">
-                            <span>💬</span><span>Reiniciar Chat</span>
+                    <div id="three-dots-dropdown" style="display: none; position: absolute; right: 0; top: 42px; background-color: rgba(10, 11, 16, 0.98); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: 1px solid var(--border-color); border-radius: 15px; width: 215px; z-index: 10001; box-shadow: 0 14px 36px rgba(0,0,0,0.8); overflow: hidden;">
+                        <button type="button" onclick="toggleThreeDotsMenu(event); openChatHistoryModal();" style="width: 100%; padding: 12px 14px; background: transparent; border: none; color: var(--text-main); text-align: left; cursor: pointer; font-size: 0.85rem; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border-color); transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='rgba(255,255,255,0.06)'" onmouseout="this.style.backgroundColor='transparent'">
+                            <span>💬</span><span>Histórico de chats</span>
                         </button>
-                        <button onclick="simulateActivity(); toggleThreeDotsMenu()" style="width: 100%; padding: 12px 14px; background: transparent; border: none; color: var(--text-main); text-align: left; cursor: pointer; font-size: 0.85rem; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border-color); transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='rgba(255,255,255,0.06)'" onmouseout="this.style.backgroundColor='transparent'">
-                            <span>⚡</span><span>Simular Chamadas</span>
+                        <button type="button" onclick="toggleThreeDotsMenu(event); startNewChatSession();" style="width: 100%; padding: 12px 14px; background: transparent; border: none; color: var(--text-main); text-align: left; cursor: pointer; font-size: 0.85rem; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border-color); transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='rgba(255,255,255,0.06)'" onmouseout="this.style.backgroundColor='transparent'">
+                            <span>✨</span><span>Nova conversa</span>
                         </button>
-                        <button onclick="clearTerminalReal(); toggleThreeDotsMenu()" style="width: 100%; padding: 12px 14px; background: transparent; border: none; color: var(--text-main); text-align: left; cursor: pointer; font-size: 0.85rem; display: flex; align-items: center; gap: 8px; transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='rgba(255,255,255,0.06)'" onmouseout="this.style.backgroundColor='transparent'">
-                            <span>🖥️</span><span>Limpar Terminal</span>
+                        <button type="button" onclick="toggleThreeDotsMenu(event); copyCurrentChatTranscript();" style="width: 100%; padding: 12px 14px; background: transparent; border: none; color: var(--text-main); text-align: left; cursor: pointer; font-size: 0.85rem; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border-color); transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='rgba(255,255,255,0.06)'" onmouseout="this.style.backgroundColor='transparent'">
+                            <span>📋</span><span>Copiar conversa</span>
+                        </button>
+                        <button type="button" onclick="toggleThreeDotsMenu(event); openMemoryManagerModal();" style="width: 100%; padding: 12px 14px; background: transparent; border: none; color: var(--text-main); text-align: left; cursor: pointer; font-size: 0.85rem; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border-color); transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='rgba(255,255,255,0.06)'" onmouseout="this.style.backgroundColor='transparent'">
+                            <span>🧠</span><span>Memórias da IA</span>
+                        </button>
+                        <button type="button" onclick="toggleThreeDotsMenu(event); confirmClearChat();" style="width: 100%; padding: 12px 14px; background: transparent; border: none; color: #fca5a5; text-align: left; cursor: pointer; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 10px; transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='rgba(239,68,68,0.12)'" onmouseout="this.style.backgroundColor='transparent'">
+                            <span>🗑️</span><span>Apagar chat</span>
                         </button>
                     </div>
                 </div>
 
                 <!-- Elementos auxiliares preservados de forma oculta para compatibilidade total de scripts -->
-                <button id="header-clear-chat-btn" onclick="clearChat()" style="display: none !important;"></button>
+                <button id="header-clear-chat-btn" onclick="confirmClearChat()" style="display: none !important;"></button>
                 <div id="header-badge-live" style="display: none !important;"></div>
                 <span id="chat-memory-count" style="display: none !important;">0</span>
             </div>
@@ -4342,12 +4353,40 @@
                         <span class="drawer-label" data-i18n="conversas">Conversas</span>
                     </li>
 
+                    <li class="drawer-item" onclick="openChatHistoryModal(); toggleDrawer(false)" id="drawer-item-chat-history">
+                        <span class="drawer-icon">
+                            <svg class="drawer-icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 14"></polyline></svg>
+                        </span>
+                        <span class="drawer-label" style="display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 8px;">
+                            <span>Chats Criados</span>
+                            <span id="drawer-chat-count" style="font-size: 0.68rem; font-weight: 700; color: var(--primary); background: rgba(var(--primary-rgb, 129, 140, 248), 0.14); border: 1px solid rgba(var(--primary-rgb, 129, 140, 248), 0.3); border-radius: 999px; padding: 1px 7px;">0</span>
+                        </span>
+                    </li>
+
+                    <li class="drawer-item" onclick="startNewChatSession(); switchTab('tab-chat'); toggleDrawer(false)" id="drawer-item-new-chat">
+                        <span class="drawer-icon">
+                            <svg class="drawer-icon-svg" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                        </span>
+                        <span class="drawer-label">Novo Chat</span>
+                    </li>
+
                     <li class="drawer-item" onclick="clickDrawerItem('tab-agents')">
                         <span class="drawer-icon">
                             <svg class="drawer-icon-svg" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"></rect><circle cx="12" cy="5" r="2"></circle><path d="M12 7v4M8 15h.01M16 15h.01"></path></svg>
                         </span>
                         <span class="drawer-label" data-i18n="agents_menu">Agentes</span>
                     </li>
+                </ul>
+            </div>
+
+            <!-- CHATS RECENTES NO MENU LATERAL -->
+            <div class="drawer-section" id="drawer-chat-history-section">
+                <div class="drawer-section-title" style="pointer-events: auto; justify-content: space-between; padding-right: 6px;">
+                    <span>Chats Recentes</span>
+                    <button type="button" onclick="openChatHistoryModal(); toggleDrawer(false)" style="background: transparent; border: none; color: var(--primary); font-size: 0.65rem; font-weight: 700; cursor: pointer; text-transform: none; letter-spacing: 0; padding: 2px 6px;">Ver todos</button>
+                </div>
+                <ul class="drawer-menu" id="drawer-chat-history-list">
+                    <!-- Preenchido dinamicamente por renderDrawerChatHistory() -->
                 </ul>
             </div>
 
@@ -9492,6 +9531,7 @@ WITH CHECK (true);</code>
             const modalIds = [
                 'premium-msg-menu',
                 'app-confirm-modal',
+                'chat-history-modal',
                 'app-custom-select-modal',
                 'app-share-modal',
                 'memory-manager-modal',
@@ -9651,6 +9691,9 @@ WITH CHECK (true);</code>
             const drawer = document.getElementById('drawer');
             const overlay = document.getElementById('drawer-overlay');
             if (isOpen) {
+                if (typeof renderDrawerChatHistory === 'function') {
+                    try { renderDrawerChatHistory(); } catch (e) {}
+                }
                 drawer.classList.add('open');
                 overlay.classList.add('open');
                 pushAppHistoryState('drawer');
@@ -9660,11 +9703,17 @@ WITH CHECK (true);</code>
             }
         }
 
-        function toggleThreeDotsMenu() {
+        function toggleThreeDotsMenu(event) {
+            if (event) event.stopPropagation();
             triggerPulse();
             const dropdown = document.getElementById('three-dots-dropdown');
             if (dropdown) {
-                if (dropdown.style.display === 'none' || dropdown.style.display === '') {
+                const isClosed = dropdown.style.display === 'none' || dropdown.style.display === '';
+                if (isClosed) {
+                    const agentDropdown = document.getElementById('chat-agent-dropdown');
+                    if (agentDropdown) agentDropdown.style.display = 'none';
+                    const attachMenu = document.getElementById('attachment-menu');
+                    if (attachMenu) attachMenu.classList.remove('show');
                     dropdown.style.display = 'block';
                     if (typeof addLog === 'function') {
                         addLog("[STEP 9] Menu dos Três Pontos aberto com sucesso.", "success");
@@ -9682,7 +9731,7 @@ WITH CHECK (true);</code>
         window.addEventListener('click', function(e) {
             const dropdown = document.getElementById('three-dots-dropdown');
             const btn = document.getElementById('three-dots-btn');
-            if (dropdown && dropdown.style.display === 'block' && e.target !== btn && !btn.contains(e.target) && !dropdown.contains(e.target)) {
+            if (dropdown && dropdown.style.display === 'block' && (!btn || (e.target !== btn && !btn.contains(e.target))) && !dropdown.contains(e.target)) {
                 dropdown.style.display = 'none';
                 if (typeof addLog === 'function') {
                     addLog("[STEP 10] Menu dos Três Pontos fechado por clique externo.", "info");
@@ -9775,7 +9824,11 @@ WITH CHECK (true);</code>
             // Sincroniza classes do Drawer
             syncDrawerActiveStates(tabId);
 
-            // Ações do cabeçalho do Chat (Nova Sessão, Menu Três Pontos)
+            // Ações do cabeçalho do Chat (Histórico, Nova Sessão, Menu Três Pontos)
+            const historyBtn = document.getElementById('btn-chat-history');
+            if (historyBtn) {
+                historyBtn.style.display = isChatTab ? 'flex' : 'none';
+            }
             const newSessionBtn = document.getElementById('btn-chat-new-session');
             if (newSessionBtn) {
                 newSessionBtn.style.display = isChatTab ? 'flex' : 'none';
@@ -13373,7 +13426,7 @@ WITH CHECK (true);</code>
 
             // Registro do Service Worker (Necessário para o app baixar)
             if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('./sw.js?v=39')
+                navigator.serviceWorker.register('./sw.js?v=40')
                 .then(reg => {
                     addLog("Service Worker / PWA registrado na malha local.", "success");
                     // Força a verificação de atualizações no script do Service Worker
@@ -18697,39 +18750,71 @@ WITH CHECK (true);</code>
             }
             localStorage.setItem('ai_console_current_session_id', currentSessionId);
 
+            if (typeof workspaceData !== 'object' || !workspaceData) {
+                workspaceData = { conversas: [], arquivos: [], links: [], memorias: [] };
+            }
+            if (!Array.isArray(workspaceData.conversas)) {
+                workspaceData.conversas = [];
+            }
+
+            // Filtra qualquer sessão antiga ou temporária "c-dynamic" que causava poluição
+            workspaceData.conversas = workspaceData.conversas.filter(c => c && c.id !== 'c-dynamic');
+
+            const hasMessages = Array.isArray(chatHistoryObjects) && chatHistoryObjects.length > 0;
+            if (!hasMessages) {
+                // Não polui a lista de chats criados com sessões vazias sem mensagens
+                const beforeLen = workspaceData.conversas.length;
+                workspaceData.conversas = workspaceData.conversas.filter(c => c.id !== currentSessionId);
+                if (workspaceData.conversas.length !== beforeLen && typeof saveWorkspaceToStorage === 'function') {
+                    saveWorkspaceToStorage();
+                }
+                if (typeof renderDrawerChatHistory === 'function') renderDrawerChatHistory();
+                if (typeof renderChatHistoryModalList === 'function') renderChatHistoryModalList();
+                return;
+            }
+
             // Calcula o título e snippet dinâmicos baseados no primeiro user input e último bot output
             const userMsgs = chatHistoryObjects.filter(m => m.role === 'user');
             const titleText = userMsgs.length > 0 ? (userMsgs[0].content || "Conversa do Console") : "Conversa do Console";
-            const cleanTitle = titleText.substring(0, 35) + (titleText.length > 35 ? "..." : "");
-            
+            const autoTitle = titleText.substring(0, 42) + (titleText.length > 42 ? "..." : "");
+
             const lastMsg = chatHistoryObjects[chatHistoryObjects.length - 1];
             const snippetText = lastMsg ? (lastMsg.content || "") : "";
-            const cleanSnippet = snippetText.substring(0, 80) + (snippetText.length > 80 ? "..." : "");
+            const cleanSnippet = snippetText.substring(0, 90) + (snippetText.length > 90 ? "..." : "");
+            const activeAgentId = (typeof selectedAssistantId !== 'undefined' && selectedAssistantId) ? selectedAssistantId : 'geral';
+            const nowTs = Date.now();
+            const nowDate = new Date().toLocaleDateString('pt-BR');
 
-            if (workspaceData && Array.isArray(workspaceData.conversas)) {
-                // Filtra qualquer sessão antiga ou temporária "c-dynamic" que causava poluição
-                workspaceData.conversas = workspaceData.conversas.filter(c => c.id !== 'c-dynamic');
-
-                const sessionIndex = workspaceData.conversas.findIndex(c => c.id === currentSessionId);
-                if (sessionIndex !== -1) {
-                    workspaceData.conversas[sessionIndex].title = cleanTitle;
-                    workspaceData.conversas[sessionIndex].snippet = cleanSnippet;
-                    workspaceData.conversas[sessionIndex].date = new Date().toLocaleDateString('pt-BR');
-                    workspaceData.conversas[sessionIndex].history = chatHistoryObjects;
-                    workspaceData.conversas[sessionIndex].html = htmlContent;
-                } else {
-                    workspaceData.conversas.unshift({
-                        id: currentSessionId,
-                        title: cleanTitle,
-                        snippet: cleanSnippet,
-                        date: new Date().toLocaleDateString('pt-BR'),
-                        favorite: false,
-                        history: chatHistoryObjects,
-                        html: htmlContent
-                    });
+            const sessionIndex = workspaceData.conversas.findIndex(c => c.id === currentSessionId);
+            if (sessionIndex !== -1) {
+                const existing = workspaceData.conversas[sessionIndex];
+                existing.title = existing.customTitle ? existing.title : autoTitle;
+                existing.snippet = cleanSnippet;
+                existing.date = nowDate;
+                existing.updatedAt = nowTs;
+                existing.agentId = activeAgentId;
+                existing.history = chatHistoryObjects.slice();
+                existing.html = htmlContent;
+                if (sessionIndex > 0) {
+                    workspaceData.conversas.splice(sessionIndex, 1);
+                    workspaceData.conversas.unshift(existing);
                 }
-                saveWorkspaceToStorage();
+            } else {
+                workspaceData.conversas.unshift({
+                    id: currentSessionId,
+                    title: autoTitle,
+                    snippet: cleanSnippet,
+                    date: nowDate,
+                    updatedAt: nowTs,
+                    agentId: activeAgentId,
+                    favorite: false,
+                    history: chatHistoryObjects.slice(),
+                    html: htmlContent
+                });
             }
+            if (typeof saveWorkspaceToStorage === 'function') saveWorkspaceToStorage();
+            if (typeof renderDrawerChatHistory === 'function') renderDrawerChatHistory();
+            if (typeof renderChatHistoryModalList === 'function') renderChatHistoryModalList();
         }
 
         function escapeChatAttr(str) {
@@ -19398,58 +19483,448 @@ WITH CHECK (true);</code>
             document.body.appendChild(modal);
         }
 
+        function getRealChatSessions() {
+            const list = (workspaceData && Array.isArray(workspaceData.conversas)) ? workspaceData.conversas : [];
+            return list
+                .filter(s => {
+                    if (!s || !s.id || s.id === 'c-dynamic') return false;
+                    const hasHistory = Array.isArray(s.history) && s.history.length > 0;
+                    const hasHtmlMsgs = typeof s.html === 'string' && s.html.includes('chat-message');
+                    return hasHistory || hasHtmlMsgs;
+                })
+                .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        }
+
+        function renderChatFromHistoryArray(historyList, agentId) {
+            if (!Array.isArray(historyList) || historyList.length === 0) {
+                return buildChatWelcomeHeroHtml(agentId || 'geral');
+            }
+            const wrapper = document.createElement('div');
+            historyList.forEach(item => {
+                if (!item || !item.content) return;
+                const role = item.role === 'user' ? 'user' : 'bot';
+                const div = document.createElement('div');
+                if (role === 'user') {
+                    div.className = 'chat-message user';
+                    div.textContent = item.content;
+                } else {
+                    div.className = 'chat-message bot chat-msg-turn';
+                    const formatted = typeof formatAIResponse === 'function'
+                        ? formatAIResponse(item.content)
+                        : escapeChatAttr(item.content);
+                    div.innerHTML = buildModernBotMessageHtml(agentId || 'geral', item.content, formatted);
+                }
+                wrapper.appendChild(div);
+            });
+            return wrapper.innerHTML || buildChatWelcomeHeroHtml(agentId || 'geral');
+        }
+
         function loadChatSessionById(sessionId) {
             triggerPulse();
             if (!workspaceData || !Array.isArray(workspaceData.conversas)) return;
-            const session = workspaceData.conversas.find(c => c.id === sessionId);
-            if (session) {
-                currentSessionId = sessionId;
-                localStorage.setItem('ai_console_current_session_id', sessionId);
-                
-                chatHistoryObjects = session.history || [];
-                document.getElementById('chat-messages').innerHTML = session.html || '';
-                
-                localStorage.setItem('ai_console_chat', session.html || '');
-                localStorage.setItem('ai_console_chat_history', JSON.stringify(chatHistoryObjects));
-                
-                showAppToast(`Sessão "${session.title}" carregada!`, 'success');
-                switchTab('tab-chat');
-                scrollToBottom();
-                updateChatHeader();
+            if (Array.isArray(chatHistoryObjects) && chatHistoryObjects.length > 0 && currentSessionId && currentSessionId !== sessionId) {
+                saveChatSession();
             }
+            const session = workspaceData.conversas.find(c => c.id === sessionId);
+            if (!session) {
+                if (typeof showAppToast === 'function') showAppToast('Conversa não encontrada.', 'warning');
+                return;
+            }
+            currentSessionId = sessionId;
+            localStorage.setItem('ai_console_current_session_id', sessionId);
+
+            if (session.agentId && typeof getAllAgents === 'function') {
+                const existsAgent = getAllAgents().some(a => a.id === session.agentId);
+                if (existsAgent && typeof selectedAssistantId !== 'undefined') {
+                    selectedAssistantId = session.agentId;
+                    localStorage.setItem('ai_console_agent', session.agentId);
+                }
+            }
+
+            chatHistoryObjects = Array.isArray(session.history) ? session.history.slice() : [];
+            const activeAgent = session.agentId || (typeof selectedAssistantId !== 'undefined' ? selectedAssistantId : 'geral');
+            const restoredHtml = (session.html && session.html.includes('chat-message'))
+                ? session.html
+                : renderChatFromHistoryArray(chatHistoryObjects, activeAgent);
+
+            const msgBox = document.getElementById('chat-messages');
+            if (msgBox) {
+                msgBox.innerHTML = restoredHtml;
+            }
+            localStorage.setItem('ai_console_chat', restoredHtml);
+            localStorage.setItem('ai_console_chat_history', JSON.stringify(chatHistoryObjects));
+
+            resetChatInputComposer();
+            closeChatHistoryModal();
+            const drawer = document.getElementById('drawer');
+            if (drawer && drawer.classList.contains('open') && typeof toggleDrawer === 'function') {
+                toggleDrawer(false);
+            }
+            renderDrawerChatHistory();
+            switchTab('tab-chat');
+            scrollToBottom();
+            updateChatHeader();
+            showAppToast(`Chat "${session.title || 'Conversa'}" aberto!`, 'success');
         }
 
         function startNewChatSession() {
             triggerPulse();
+            if (Array.isArray(chatHistoryObjects) && chatHistoryObjects.length > 0) {
+                saveChatSession();
+            }
             currentSessionId = 'session_' + Date.now();
             localStorage.setItem('ai_console_current_session_id', currentSessionId);
-            
+
             chatHistoryObjects = [];
             const activeId = typeof selectedAssistantId !== 'undefined' && selectedAssistantId ? selectedAssistantId : 'geral';
+            const heroHtml = buildChatWelcomeHeroHtml(activeId);
             const container = document.getElementById('chat-messages');
             if (container) {
-                container.innerHTML = buildChatWelcomeHeroHtml(activeId);
+                container.innerHTML = heroHtml;
             }
+            localStorage.setItem('ai_console_chat', heroHtml);
+            localStorage.setItem('ai_console_chat_history', JSON.stringify([]));
             resetChatInputComposer();
-            saveChatSession();
-            showAppToast("Nova sessão de chat criada!", "success");
+            closeChatHistoryModal();
+            renderDrawerChatHistory();
             scrollToBottom();
             updateChatHeader();
+            showAppToast("Nova conversa iniciada!", "success");
         }
 
         function deleteChatSessionById(sessionId) {
             triggerPulse();
-            showAppConfirm("Tem certeza de que deseja excluir esta conversa permanentemente?", () => {
-                workspaceData.conversas = workspaceData.conversas.filter(c => c.id !== sessionId);
-                saveWorkspaceToStorage();
-                
-                // Se apagou a ativa, reseta
-                if (currentSessionId === sessionId) {
-                    startNewChatSession();
-                } else {
-                    renderWorkspace(currentWorkspaceFilter, currentWorkspaceSearch);
+            const session = (workspaceData && Array.isArray(workspaceData.conversas))
+                ? workspaceData.conversas.find(c => c.id === sessionId)
+                : null;
+            const label = session && session.title ? `"${session.title}"` : 'esta conversa';
+            showAppConfirm(`Tem certeza de que deseja excluir ${label} permanentemente?`, () => {
+                if (workspaceData && Array.isArray(workspaceData.conversas)) {
+                    workspaceData.conversas = workspaceData.conversas.filter(c => c.id !== sessionId);
+                    saveWorkspaceToStorage();
                 }
+
+                if (currentSessionId === sessionId) {
+                    currentSessionId = 'session_' + Date.now();
+                    localStorage.setItem('ai_console_current_session_id', currentSessionId);
+                    chatHistoryObjects = [];
+                    const activeId = typeof selectedAssistantId !== 'undefined' && selectedAssistantId ? selectedAssistantId : 'geral';
+                    const heroHtml = buildChatWelcomeHeroHtml(activeId);
+                    const container = document.getElementById('chat-messages');
+                    if (container) container.innerHTML = heroHtml;
+                    localStorage.setItem('ai_console_chat', heroHtml);
+                    localStorage.setItem('ai_console_chat_history', JSON.stringify([]));
+                    resetChatInputComposer();
+                    updateChatHeader();
+                }
+
+                renderDrawerChatHistory();
+                renderChatHistoryModalList();
+                if (typeof renderDashboardResumeSessions === 'function') renderDashboardResumeSessions();
+                if (typeof renderWorkspace === 'function') renderWorkspace(currentWorkspaceFilter, currentWorkspaceSearch);
                 showAppToast("Conversa excluída.", "success");
+            });
+        }
+
+        function copyCurrentChatTranscript() {
+            triggerPulse();
+            let lines = [];
+            if (Array.isArray(chatHistoryObjects) && chatHistoryObjects.length > 0) {
+                lines = chatHistoryObjects
+                    .filter(m => m && m.content)
+                    .map(m => `${m.role === 'user' ? 'Você' : 'Synapse'}: ${String(m.content).trim()}`);
+            } else {
+                const container = document.getElementById('chat-messages');
+                if (container) {
+                    container.querySelectorAll('.chat-message').forEach(node => {
+                        const isUser = node.classList.contains('user');
+                        const txt = isUser
+                            ? (node.innerText || '').trim()
+                            : (typeof getCleanMessageText === 'function' ? getCleanMessageText(node) : (node.innerText || '').trim());
+                        if (txt) lines.push(`${isUser ? 'Você' : 'Synapse'}: ${txt}`);
+                    });
+                }
+            }
+
+            if (lines.length === 0) {
+                if (typeof showAppToast === 'function') {
+                    showAppToast('Envie ou receba mensagens primeiro para copiar a conversa.', 'info');
+                }
+                return;
+            }
+
+            const transcript = lines.join('\n\n');
+            if (typeof copyTextToClipboardWithFallback === 'function') {
+                copyTextToClipboardWithFallback(transcript).then(() => {
+                    showAppToast('Conversa copiada para a área de transferência!', 'success');
+                }).catch(() => {
+                    showAppToast('Não foi possível copiar a conversa.', 'error');
+                });
+            } else if (navigator.clipboard) {
+                navigator.clipboard.writeText(transcript).then(() => {
+                    showAppToast('Conversa copiada para a área de transferência!', 'success');
+                }).catch(() => {
+                    showAppToast('Não foi possível copiar a conversa.', 'error');
+                });
+            }
+        }
+
+        function renderDrawerChatHistory() {
+            const listEl = document.getElementById('drawer-chat-history-list');
+            const countBadge = document.getElementById('drawer-chat-count');
+            const sessions = getRealChatSessions();
+
+            if (countBadge) {
+                countBadge.textContent = String(sessions.length);
+            }
+            if (!listEl) return;
+
+            if (sessions.length === 0) {
+                listEl.innerHTML = `
+                    <li style="padding: 8px 14px; font-size: 0.76rem; color: var(--text-muted); opacity: 0.75; line-height: 1.4;">
+                        Nenhum chat salvo ainda. Suas conversas aparecerão aqui.
+                    </li>
+                `;
+                return;
+            }
+
+            const recent = sessions.slice(0, 8);
+            listEl.innerHTML = '';
+            recent.forEach(session => {
+                const isCurrent = session.id === currentSessionId;
+                const li = document.createElement('li');
+                li.className = 'drawer-item' + (isCurrent ? ' active' : '');
+                li.style.padding = '8px 10px';
+                li.style.justifyContent = 'space-between';
+                li.style.gap = '8px';
+                li.onclick = () => loadChatSessionById(session.id);
+
+                const leftWrap = document.createElement('div');
+                leftWrap.style.cssText = 'display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1;';
+
+                const iconSpan = document.createElement('span');
+                iconSpan.className = 'drawer-icon';
+                iconSpan.innerHTML = '<svg class="drawer-icon-svg" style="width: 15px; height: 15px;" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>';
+
+                const textSpan = document.createElement('span');
+                textSpan.className = 'drawer-label';
+                textSpan.style.cssText = 'overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.81rem;';
+                textSpan.textContent = session.title || 'Conversa';
+
+                leftWrap.appendChild(iconSpan);
+                leftWrap.appendChild(textSpan);
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.title = 'Excluir conversa';
+                delBtn.setAttribute('aria-label', 'Excluir conversa');
+                delBtn.style.cssText = 'background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 4px 6px; border-radius: 7px; font-size: 0.78rem; line-height: 1; flex-shrink: 0; opacity: 0.75;';
+                delBtn.textContent = '✕';
+                delBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    deleteChatSessionById(session.id);
+                };
+
+                li.appendChild(leftWrap);
+                li.appendChild(delBtn);
+                listEl.appendChild(li);
+            });
+        }
+
+        function closeChatHistoryModal() {
+            const modal = document.getElementById('chat-history-modal');
+            if (modal) modal.remove();
+        }
+
+        function openChatHistoryModal() {
+            triggerPulse();
+            const existing = document.getElementById('chat-history-modal');
+            if (existing) existing.remove();
+
+            if (typeof syncConversasFromChatHistory === 'function') {
+                syncConversasFromChatHistory();
+            }
+
+            const modal = document.createElement('div');
+            modal.id = 'chat-history-modal';
+            modal.style.cssText = 'position: fixed; inset: 0; z-index: 100001; background: rgba(0, 0, 0, 0.86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box;';
+
+            const card = document.createElement('div');
+            card.style.cssText = 'background: #000000; border: 1px solid var(--border-color, rgba(255,255,255,0.14)); border-radius: 22px; width: 100%; max-width: 540px; max-height: 86vh; padding: 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 24px 60px rgba(0,0,0,0.9); color: var(--text-main, #ffffff);';
+
+            card.innerHTML = `
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                    <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+                        <span style="font-size: 1.25rem;">💬</span>
+                        <div style="min-width: 0;">
+                            <h3 style="margin: 0; font-size: 1.05rem; font-weight: 800; color: var(--text-main);">Chats Criados</h3>
+                            <div id="chat-history-modal-subtitle" style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px;">Selecione uma conversa para continuar</div>
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
+                        <button type="button" onclick="startNewChatSession()" style="background: var(--btn-gradient, var(--primary)); color: var(--primary-contrast, #000); border: none; border-radius: 11px; padding: 8px 12px; font-size: 0.78rem; font-weight: 700; cursor: pointer;">+ Novo chat</button>
+                        <button type="button" onclick="closeChatHistoryModal()" aria-label="Fechar histórico" style="background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: var(--text-main); width: 34px; height: 34px; border-radius: 10px; cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; justify-content: center;">✕</button>
+                    </div>
+                </div>
+                <div style="position: relative;">
+                    <input type="search" id="chat-history-search-input" class="form-control" placeholder="Buscar por título ou mensagem..." oninput="renderChatHistoryModalList()" style="width: 100%; box-sizing: border-box; background: rgba(255,255,255,0.04); border: 1px solid var(--border-color); border-radius: 12px; padding: 10px 14px; color: var(--text-main); font-size: 0.84rem; outline: none;">
+                </div>
+                <div id="chat-history-modal-list" style="overflow-y: auto; display: flex; flex-direction: column; gap: 10px; max-height: 58vh; padding-right: 2px;"></div>
+            `;
+
+            modal.appendChild(card);
+            modal.onclick = (e) => {
+                if (e.target === modal) closeChatHistoryModal();
+            };
+            document.body.appendChild(modal);
+            if (typeof pushAppHistoryState === 'function') {
+                pushAppHistoryState('chat-history-modal');
+            }
+            renderChatHistoryModalList();
+        }
+
+        function renderChatHistoryModalList() {
+            const listContainer = document.getElementById('chat-history-modal-list');
+            if (!listContainer) return;
+
+            const searchVal = (document.getElementById('chat-history-search-input')?.value || '').trim().toLowerCase();
+            const allSessions = getRealChatSessions();
+            const filtered = searchVal
+                ? allSessions.filter(s => {
+                    const hay = `${s.title || ''} ${s.snippet || ''}`.toLowerCase();
+                    return hay.includes(searchVal);
+                })
+                : allSessions;
+
+            const subEl = document.getElementById('chat-history-modal-subtitle');
+            if (subEl) {
+                subEl.textContent = allSessions.length === 1
+                    ? '1 conversa salva neste dispositivo'
+                    : `${allSessions.length} conversas salvas neste dispositivo`;
+            }
+
+            listContainer.innerHTML = '';
+
+            if (filtered.length === 0) {
+                const empty = document.createElement('div');
+                empty.style.cssText = 'text-align: center; padding: 32px 16px; border: 1px dashed var(--border-color); border-radius: 16px; background: rgba(255,255,255,0.02);';
+                empty.innerHTML = `
+                    <div style="font-size: 2rem; margin-bottom: 8px;">💬</div>
+                    <div style="font-size: 0.9rem; font-weight: 700; color: var(--text-main); margin-bottom: 4px;">${searchVal ? 'Nenhum chat encontrado' : 'Nenhum chat salvo ainda'}</div>
+                    <div style="font-size: 0.78rem; color: var(--text-muted); line-height: 1.45;">${searchVal ? 'Tente outro termo na busca.' : 'Envie uma mensagem no chat para que ela fique salva aqui automaticamente.'}</div>
+                `;
+                listContainer.appendChild(empty);
+                return;
+            }
+
+            const allAgents = typeof getAllAgents === 'function' ? getAllAgents() : [];
+
+            filtered.forEach(session => {
+                const isCurrent = session.id === currentSessionId;
+                const agentObj = allAgents.find(a => a.id === session.agentId);
+                const agentBadge = agentObj ? `${agentObj.icon || '🤖'} ${agentObj.name || ''}` : '💬 Synapse';
+                const msgCount = Array.isArray(session.history) ? session.history.length : 0;
+
+                const card = document.createElement('div');
+                card.style.cssText = `background: ${isCurrent ? 'rgba(var(--primary-rgb, 129, 140, 248), 0.12)' : 'rgba(255,255,255,0.03)'}; border: 1px solid ${isCurrent ? 'rgba(var(--primary-rgb, 129, 140, 248), 0.45)' : 'var(--border-color)'}; border-radius: 14px; padding: 13px 14px; cursor: pointer; display: flex; flex-direction: column; gap: 8px; transition: background 0.18s;`;
+                card.onclick = () => loadChatSessionById(session.id);
+
+                const topRow = document.createElement('div');
+                topRow.style.cssText = 'display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;';
+
+                const titleBlock = document.createElement('div');
+                titleBlock.style.cssText = 'min-width: 0; flex: 1;';
+
+                const titleLine = document.createElement('div');
+                titleLine.style.cssText = 'display: flex; align-items: center; gap: 7px; flex-wrap: wrap;';
+                const titleText = document.createElement('span');
+                titleText.style.cssText = 'font-size: 0.9rem; font-weight: 700; color: var(--text-main); word-break: break-word;';
+                titleText.textContent = session.title || 'Conversa do Console';
+                titleLine.appendChild(titleText);
+
+                if (isCurrent) {
+                    const activePill = document.createElement('span');
+                    activePill.style.cssText = 'font-size: 0.62rem; font-weight: 800; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; background: var(--primary); color: var(--primary-contrast, #000);';
+                    activePill.textContent = 'Atual';
+                    titleLine.appendChild(activePill);
+                }
+
+                const snippetP = document.createElement('div');
+                snippetP.style.cssText = 'font-size: 0.77rem; color: var(--text-muted); margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;';
+                snippetP.textContent = session.snippet || 'Toque para abrir esta conversa';
+
+                titleBlock.appendChild(titleLine);
+                titleBlock.appendChild(snippetP);
+
+                const actions = document.createElement('div');
+                actions.style.cssText = 'display: flex; align-items: center; gap: 6px; flex-shrink: 0;';
+                actions.onclick = (e) => e.stopPropagation();
+
+                const renameBtn = document.createElement('button');
+                renameBtn.type = 'button';
+                renameBtn.title = 'Renomear conversa';
+                renameBtn.setAttribute('aria-label', 'Renomear conversa');
+                renameBtn.style.cssText = 'background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: var(--text-main); width: 32px; height: 32px; border-radius: 9px; cursor: pointer; font-size: 0.82rem; display: flex; align-items: center; justify-content: center;';
+                renameBtn.textContent = '✏️';
+                renameBtn.onclick = () => {
+                    const existingEditor = card.querySelector('.chat-rename-inline');
+                    if (existingEditor) {
+                        existingEditor.remove();
+                        return;
+                    }
+                    const editor = document.createElement('div');
+                    editor.className = 'chat-rename-inline';
+                    editor.style.cssText = 'display: flex; gap: 6px; margin-top: 4px;';
+                    editor.onclick = (ev) => ev.stopPropagation();
+
+                    const inp = document.createElement('input');
+                    inp.type = 'text';
+                    inp.value = session.title || '';
+                    inp.maxLength = 60;
+                    inp.style.cssText = 'flex: 1; min-width: 0; background: #000000; border: 1px solid var(--primary); border-radius: 9px; padding: 6px 10px; color: var(--text-main); font-size: 0.82rem; outline: none;';
+
+                    const saveRenameBtn = document.createElement('button');
+                    saveRenameBtn.type = 'button';
+                    saveRenameBtn.textContent = 'Salvar';
+                    saveRenameBtn.style.cssText = 'background: var(--primary); color: var(--primary-contrast, #000); border: none; border-radius: 9px; padding: 6px 12px; font-size: 0.76rem; font-weight: 700; cursor: pointer;';
+                    saveRenameBtn.onclick = () => {
+                        const nextTitle = inp.value.trim();
+                        if (!nextTitle) return;
+                        session.title = nextTitle;
+                        session.customTitle = true;
+                        saveWorkspaceToStorage();
+                        renderDrawerChatHistory();
+                        renderChatHistoryModalList();
+                        if (typeof showAppToast === 'function') showAppToast('Nome do chat atualizado!', 'success');
+                    };
+
+                    editor.appendChild(inp);
+                    editor.appendChild(saveRenameBtn);
+                    card.appendChild(editor);
+                    inp.focus();
+                };
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.type = 'button';
+                deleteBtn.title = 'Excluir conversa';
+                deleteBtn.setAttribute('aria-label', 'Excluir conversa');
+                deleteBtn.style.cssText = 'background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.28); color: #fca5a5; width: 32px; height: 32px; border-radius: 9px; cursor: pointer; font-size: 0.82rem; display: flex; align-items: center; justify-content: center;';
+                deleteBtn.textContent = '🗑️';
+                deleteBtn.onclick = () => deleteChatSessionById(session.id);
+
+                actions.appendChild(renameBtn);
+                actions.appendChild(deleteBtn);
+
+                topRow.appendChild(titleBlock);
+                topRow.appendChild(actions);
+
+                const metaRow = document.createElement('div');
+                metaRow.style.cssText = 'display: flex; align-items: center; justify-content: space-between; font-size: 0.69rem; color: var(--text-muted);';
+                metaRow.innerHTML = `<span>${escapeChatAttr(agentBadge)}</span><span>${msgCount > 0 ? `${msgCount} msg${msgCount > 1 ? 's' : ''} • ` : ''}${escapeChatAttr(session.date || 'Recente')}</span>`;
+
+                card.appendChild(topRow);
+                card.appendChild(metaRow);
+                listContainer.appendChild(card);
             });
         }
 
@@ -19457,11 +19932,9 @@ WITH CHECK (true);</code>
             const container = document.getElementById('dashboard-resume-sessions-container');
             if (!container) return;
             container.innerHTML = '';
-            
-            const sessions = (workspaceData && workspaceData.conversas) ? workspaceData.conversas : [];
-            // Filtra duplicados ou sessões antigas inválidas
-            const validSessions = sessions.filter(s => s.id && s.id !== 'c-dynamic');
-            
+
+            const validSessions = getRealChatSessions();
+
             if (validSessions.length === 0) {
                 container.innerHTML = `
                     <div class="activity-card-v2 activity-row" style="cursor: default; background: var(--card-bg-primary, #070709) !important; border-style: dashed !important; border: 1px dashed var(--border-color) !important; width: 100%;">
@@ -19478,7 +19951,7 @@ WITH CHECK (true);</code>
                 `;
                 return;
             }
-            
+
             // Exibe as 3 sessões mais recentes
             const itemsToShow = validSessions.slice(0, 3);
             itemsToShow.forEach(session => {
@@ -19486,9 +19959,9 @@ WITH CHECK (true);</code>
                 row.className = 'activity-card-v2 activity-row';
                 row.style.cursor = 'pointer';
                 row.onclick = () => loadChatSessionById(session.id);
-                
+
                 const isCurrent = (session.id === currentSessionId);
-                
+
                 row.innerHTML = `
                     <div style="display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0;">
                         <div class="dashboard-v2-card-icon-wrapper" style="width: 42px; height: 42px; font-size: 1.2rem; margin-bottom: 0; flex-shrink: 0; background: rgba(139, 92, 246, 0.08); border: 1px solid rgba(139, 92, 246, 0.15); color: var(--primary); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
@@ -19496,17 +19969,17 @@ WITH CHECK (true);</code>
                         </div>
                         <div style="flex: 1; min-width: 0;">
                             <h4 style="font-size: 0.88rem; font-weight: 700; color: #fff; margin: 0 0 3px 0; display: flex; align-items: center; gap: 8px;">
-                                <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; display: inline-block;">${session.title || "Conversa do Console"}</span>
+                                <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; display: inline-block;">${escapeChatAttr(session.title || "Conversa do Console")}</span>
                                 ${isCurrent ? '<span class="pulse-indicator" style="width: 6px; height: 6px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 6px var(--primary); display: inline-block;" title="Sessão Ativa"></span>' : ''}
                             </h4>
-                            <p style="font-size: 0.74rem; color: var(--text-muted); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${session.snippet || "Explore rotinas neurais no console."}</p>
+                            <p style="font-size: 0.74rem; color: var(--text-muted); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeChatAttr(session.snippet || "Toque para continuar esta conversa.")}</p>
                         </div>
                     </div>
                     <div style="flex-shrink: 0; display: flex; align-items: center; gap: 10px;" onclick="event.stopPropagation();">
                         <span style="font-size: 0.65rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; background: rgba(255,255,255,0.02); padding: 4px 10px; border-radius: 12px; border: 1px solid var(--border-color); white-space: nowrap;">
-                            ${session.date || "Recente"}
+                            ${escapeChatAttr(session.date || "Recente")}
                         </span>
-                        <button onclick="deleteChatSessionById('${session.id}')" style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); color: #ef4444; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; cursor: pointer; transition: all 0.2s;" title="Excluir conversa">✕</button>
+                        <button onclick="deleteChatSessionById('${escapeChatAttr(session.id)}')" style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); color: #ef4444; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; cursor: pointer; transition: all 0.2s;" title="Excluir conversa">✕</button>
                     </div>
                 `;
                 container.appendChild(row);
@@ -19536,12 +20009,8 @@ WITH CHECK (true);</code>
                     console.error("Falha ao analisar JSON do Workspace:", e);
                 }
             } else {
-                // Seed initial high quality content
                 workspaceData = {
-                    conversas: [
-                        { id: "c-1", title: "Refatoração de API em Node.js", snippet: "Discussão sobre endpoints assíncronos e tratamento de erros no barramento do console.", date: "14/06/2026", favorite: true },
-                        { id: "c-2", title: "Otimização SQL em PostgreSQL", snippet: "Criar índices parciais e analisar tabelas hash no ambiente de produção.", date: "15/06/2026", favorite: false }
-                    ],
+                    conversas: [],
                     arquivos: [
                         { id: "f-1", name: "especificacao_arquitetura_v3.pdf", desc: "Regras de isolamento de rede VPC, segurança e rotas do gateway.", type: "PDF", date: "13/06/2026", size: "1.8 MB", content: "VPC CIDR: 10.0.0.0/16. Bancos de dados isolados na sub-rede privada conector AWS.", favorite: true },
                         { id: "f-2", name: "performance_cluster_dashboard.png", desc: "Gráfico mostrando a latência média despencando com a nova API.", type: "Imagem", date: "14/06/2026", size: "840 KB", content: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=800&auto=format&fit=crop", favorite: false },
@@ -19560,43 +20029,49 @@ WITH CHECK (true);</code>
             }
 
             if (!Array.isArray(workspaceData.conversas)) workspaceData.conversas = [];
-            
-            // Migrar conversa antiga para multi-sessão caso exista e não esteja registrada
+            workspaceData.conversas = workspaceData.conversas.filter(c => c && c.id !== 'c-dynamic' && ((Array.isArray(c.history) && c.history.length > 0) || (typeof c.html === 'string' && c.html.includes('chat-message'))));
+
+            // Restaura o ID da sessão ativa atual
+            currentSessionId = localStorage.getItem('ai_console_current_session_id') || 'session_default';
+
+            // Migrar conversa ativa para multi-sessão caso exista e não esteja registrada
             const legacyChatHtml = localStorage.getItem('ai_console_chat');
             const legacyChatHistory = localStorage.getItem('ai_console_chat_history');
             if (legacyChatHtml && legacyChatHistory) {
-                const hasSessionDefault = workspaceData.conversas.some(c => c.id === 'session_default');
-                if (!hasSessionDefault) {
+                const hasCurrent = workspaceData.conversas.some(c => c.id === currentSessionId);
+                if (!hasCurrent) {
                     try {
                         const parsedHistory = JSON.parse(legacyChatHistory);
-                        const userMsgs = parsedHistory.filter(m => m.role === 'user');
-                        const titleText = userMsgs.length > 0 ? (userMsgs[0].content || "Conversa Importada") : "Conversa Importada";
-                        const cleanTitle = titleText.substring(0, 35) + (titleText.length > 35 ? "..." : "");
-                        
-                        const lastMsg = parsedHistory[parsedHistory.length - 1];
-                        const snippetText = lastMsg ? (lastMsg.content || "") : "";
-                        const cleanSnippet = snippetText.substring(0, 80) + (snippetText.length > 80 ? "..." : "");
+                        if (Array.isArray(parsedHistory) && parsedHistory.length > 0) {
+                            const userMsgs = parsedHistory.filter(m => m.role === 'user');
+                            const titleText = userMsgs.length > 0 ? (userMsgs[0].content || "Conversa Importada") : "Conversa Importada";
+                            const cleanTitle = titleText.substring(0, 42) + (titleText.length > 42 ? "..." : "");
 
-                        workspaceData.conversas.unshift({
-                            id: 'session_default',
-                            title: cleanTitle,
-                            snippet: cleanSnippet,
-                            date: new Date().toLocaleDateString('pt-BR'),
-                            favorite: false,
-                            history: parsedHistory,
-                            html: legacyChatHtml
-                        });
-                        saveWorkspaceToStorage();
+                            const lastMsg = parsedHistory[parsedHistory.length - 1];
+                            const snippetText = lastMsg ? (lastMsg.content || "") : "";
+                            const cleanSnippet = snippetText.substring(0, 90) + (snippetText.length > 90 ? "..." : "");
+
+                            workspaceData.conversas.unshift({
+                                id: currentSessionId,
+                                title: cleanTitle,
+                                snippet: cleanSnippet,
+                                date: new Date().toLocaleDateString('pt-BR'),
+                                updatedAt: Date.now(),
+                                agentId: typeof selectedAssistantId !== 'undefined' ? selectedAssistantId : 'geral',
+                                favorite: false,
+                                history: parsedHistory,
+                                html: legacyChatHtml
+                            });
+                            saveWorkspaceToStorage();
+                        }
                     } catch(e) {
                         console.error("Erro ao migrar conversa legada:", e);
                     }
                 }
             }
 
-            // Restaura o ID da sessão ativa atual
-            currentSessionId = localStorage.getItem('ai_console_current_session_id') || 'session_default';
-
             syncConversasFromChatHistory();
+            renderDrawerChatHistory();
             renderWorkspace();
             updateChatHeader();
         }
@@ -19607,32 +20082,42 @@ WITH CHECK (true);</code>
 
         function syncConversasFromChatHistory() {
             const savedHistory = localStorage.getItem('ai_console_chat_history');
+            const savedHtml = localStorage.getItem('ai_console_chat') || '';
+            if (!workspaceData || !Array.isArray(workspaceData.conversas)) return;
+            workspaceData.conversas = workspaceData.conversas.filter(c => c && c.id !== 'c-dynamic');
             if (savedHistory) {
                 try {
                     const parsed = JSON.parse(savedHistory);
-                    if (parsed && parsed.length > 0) {
-                        const userMsgs = parsed.filter(m => m.role === 'user' || m.sender === 'user' || (m.style && m.style.includes('user')));
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        const userMsgs = parsed.filter(m => m.role === 'user' || m.sender === 'user');
                         if (userMsgs.length > 0) {
+                            const sessId = currentSessionId || localStorage.getItem('ai_console_current_session_id') || 'session_default';
                             const titleText = userMsgs[0].content || userMsgs[0].text || "Conversa do Console";
-                            const cleanTitle = titleText.substring(0, 35) + (titleText.length > 35 ? "..." : "");
-                            
+                            const cleanTitle = titleText.substring(0, 42) + (titleText.length > 42 ? "..." : "");
+
                             const lastMsg = parsed[parsed.length - 1];
                             const snippetText = lastMsg.content || lastMsg.text || "";
-                            const cleanSnippet = snippetText.substring(0, 80) + (snippetText.length > 80 ? "..." : "");
-                            
-                            // Cria ou atualiza a conversa dinâmica
-                            const index = workspaceData.conversas.findIndex(c => c.id === 'c-dynamic');
+                            const cleanSnippet = snippetText.substring(0, 90) + (snippetText.length > 90 ? "..." : "");
+
+                            const index = workspaceData.conversas.findIndex(c => c.id === sessId);
                             if (index !== -1) {
-                                workspaceData.conversas[index].title = cleanTitle;
+                                if (!workspaceData.conversas[index].customTitle) {
+                                    workspaceData.conversas[index].title = cleanTitle;
+                                }
                                 workspaceData.conversas[index].snippet = cleanSnippet;
-                                workspaceData.conversas[index].date = new Date().toLocaleDateString('pt-BR');
+                                workspaceData.conversas[index].history = parsed;
+                                if (savedHtml) workspaceData.conversas[index].html = savedHtml;
                             } else {
                                 workspaceData.conversas.unshift({
-                                    id: 'c-dynamic',
+                                    id: sessId,
                                     title: cleanTitle,
                                     snippet: cleanSnippet,
                                     date: new Date().toLocaleDateString('pt-BR'),
-                                    favorite: false
+                                    updatedAt: Date.now(),
+                                    agentId: typeof selectedAssistantId !== 'undefined' ? selectedAssistantId : 'geral',
+                                    favorite: false,
+                                    history: parsed,
+                                    html: savedHtml
                                 });
                             }
                             saveWorkspaceToStorage();
@@ -20033,7 +20518,7 @@ WITH CHECK (true);</code>
         function triggerQuickAction(action) {
             triggerPulse();
             if (action === 'chat') {
-                clearChat();
+                startNewChatSession();
                 switchTab('tab-chat');
             } else if (action === 'agent') {
                 if (typeof toggleAgentForm === 'function') {
@@ -20549,21 +21034,58 @@ WITH CHECK (true);</code>
             document.body.appendChild(modal);
         }
 
-        function clearChat() {
+        function executeClearCurrentChat() {
             triggerPulse();
+            const removedId = currentSessionId;
+            if (workspaceData && Array.isArray(workspaceData.conversas) && removedId) {
+                workspaceData.conversas = workspaceData.conversas.filter(c => c.id !== removedId);
+                saveWorkspaceToStorage();
+            }
+
+            currentSessionId = 'session_' + Date.now();
+            localStorage.setItem('ai_console_current_session_id', currentSessionId);
+
             chatHistoryObjects = [];
             const activeId = typeof selectedAssistantId !== 'undefined' && selectedAssistantId ? selectedAssistantId : 'geral';
+            const heroHtml = buildChatWelcomeHeroHtml(activeId);
             const container = document.getElementById('chat-messages');
             if (container) {
-                container.innerHTML = buildChatWelcomeHeroHtml(activeId);
+                container.innerHTML = heroHtml;
             }
+            localStorage.setItem('ai_console_chat', heroHtml);
+            localStorage.setItem('ai_console_chat_history', JSON.stringify([]));
             resetChatInputComposer();
-            saveChatSession();
+            renderDrawerChatHistory();
+            renderChatHistoryModalList();
+            if (typeof renderDashboardResumeSessions === 'function') renderDashboardResumeSessions();
+            if (typeof renderWorkspace === 'function') renderWorkspace(currentWorkspaceFilter, currentWorkspaceSearch);
             addLog("Memória do chat apagada manualmente.", "info");
-            
+            if (typeof showAppToast === 'function') {
+                showAppToast("Chat apagado com sucesso.", "success");
+            }
+
             // Auto-Backup no Supabase caso ativado
             if (document.getElementById('supabase-auto-switch')?.classList.contains('on')) {
                 supabaseSaveBackup(true);
+            }
+        }
+
+        function confirmClearChat() {
+            triggerPulse();
+            if (typeof showAppConfirm === 'function') {
+                showAppConfirm("Tem certeza de que deseja apagar este chat permanentemente?", () => {
+                    executeClearCurrentChat();
+                });
+            } else {
+                executeClearCurrentChat();
+            }
+        }
+
+        function clearChat(skipConfirm = false) {
+            if (skipConfirm === true) {
+                executeClearCurrentChat();
+            } else {
+                confirmClearChat();
             }
         }
 
