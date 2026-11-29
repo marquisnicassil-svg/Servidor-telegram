@@ -8487,10 +8487,45 @@ WITH CHECK (true);</code>
                         <select id="speech-voice" class="form-control" style="background: rgba(255,255,255,0.03); color: #fff; border: 1px solid var(--border-color); border-radius: 10px; width: 100%; height: 42px; padding: 0 12px; cursor: pointer;" onchange="handleVoiceChange(this.value); saveConfiguration();">
                             <option value="synapse_aurora">✨ Aurora • Acolhedora e Humana</option>
                         </select>
-                        <span style="color: var(--text-muted); font-size: 0.68rem; margin-top: 4px; display: block; margin-bottom: 8px;" data-i18n="tts_voice_desc">Vozes próprias humanizadas com entonação natural, pausas respiratórias e suporte Neural HD automático.</span>
+                        <span style="color: var(--text-muted); font-size: 0.68rem; margin-top: 4px; display: block; margin-bottom: 8px;" data-i18n="tts_voice_desc">Vozes próprias neurais e humanizadas do Synapse (sem depender das vozes robóticas do sistema Android).</span>
                         <button type="button" class="btn-universal" id="btn-test-voice" onclick="testSelectedVoice(); playSynthSound('click');" style="background: rgba(56, 189, 248, 0.1); border: 1px solid var(--primary); color: var(--primary); font-weight: bold; font-size: 0.8rem; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; width: 100%; margin-top: 4px;">
                             🔊 <span data-i18n="test_voice_btn">Ouvir Amostra da Voz</span>
                         </button>
+
+                        <!-- Painel do Motor Neural Próprio Synapse -->
+                        <div id="synapse-voice-engine-card" style="margin-top: 10px; padding: 12px; border-radius: 12px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 8px;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+                                <span style="font-size: 0.76rem; font-weight: 700; color: #fff;">🧠 Motor Neural Próprio Synapse</span>
+                                <span id="synapse-voice-engine-badge" style="font-size: 0.68rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: rgba(56, 189, 248, 0.12); color: var(--primary); border: 1px solid rgba(56, 189, 248, 0.3);">Verificando...</span>
+                            </div>
+                            <div id="synapse-voice-engine-detail" style="font-size: 0.69rem; color: var(--text-muted); line-height: 1.35;">
+                                Síntese neural exclusiva no navegador com modelagem acústica própria por persona.
+                            </div>
+                            <div id="synapse-voice-dl-progress-wrap" style="display: none; flex-direction: column; gap: 4px;">
+                                <div style="display: flex; justify-content: space-between; font-size: 0.68rem; color: var(--primary); font-weight: 600;">
+                                    <span id="synapse-voice-dl-label">Preparando pacote neural...</span>
+                                    <span id="synapse-voice-dl-pct">0%</span>
+                                </div>
+                                <div style="width: 100%; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden;">
+                                    <div id="synapse-voice-dl-bar" style="width: 0%; height: 100%; background: var(--primary); transition: width 0.2s ease;"></div>
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                <button type="button" id="btn-preload-synapse-voice" onclick="preloadSelectedSynapseVoice(); playSynthSound('click');" style="flex: 1; min-width: 140px; height: 34px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.04); color: #fff; font-size: 0.72rem; font-weight: 600; cursor: pointer;">
+                                    📥 Baixar Voz Offline
+                                </button>
+                                <button type="button" id="btn-clear-synapse-voices" onclick="clearSynapseVoiceCache(); playSynthSound('click');" style="height: 34px; padding: 0 12px; border-radius: 9px; border: 1px solid rgba(239,68,68,0.3); background: rgba(239,68,68,0.08); color: #fca5a5; font-size: 0.72rem; font-weight: 600; cursor: pointer;">
+                                    🗑️ Limpar Cache
+                                </button>
+                            </div>
+                            <div class="theme-toggle" style="padding: 9px 10px; border-radius: 10px; background: rgba(255,255,255,0.015); border: 1px dashed var(--border-color); display: flex; justify-content: space-between; align-items: center; cursor: pointer; margin-top: 2px;" onclick="toggleSystemTtsFallback()">
+                                <div style="text-align: left; display: flex; flex-direction: column; gap: 1px; padding-right: 8px;">
+                                    <span style="font-weight: 600; display: block; font-size: 0.74rem; color: #fff;">Fallback de emergência do Android</span>
+                                    <span style="color: var(--text-muted); font-size: 0.65rem;">Desativado por padrão (só usa voz do aparelho se você permitir e estiver sem rede)</span>
+                                </div>
+                                <div class="toggle-switch" id="allow-system-tts-switch"></div>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Configuração 3: Tamanho de Texto do Chat -->
@@ -10451,6 +10486,78 @@ WITH CHECK (true);</code>
         }
 
         // Catálogo de Vozes Próprias Personalizadas e Humanizadas do Synapse
+        const SYNAPSE_LOCAL_NEURAL_MODELS = {
+            pt: {
+                female: {
+                    id: 'pt_BR-dii-female',
+                    url: 'https://huggingface.co/Phoonnx/pipertts_pt-BR_dii/resolve/main/dii_pt-BR.onnx',
+                    configUrl: 'https://huggingface.co/Phoonnx/pipertts_pt-BR_dii/resolve/main/dii_pt-BR.onnx.json',
+                    sizeMB: 63,
+                    label: 'Dii Neural PT-BR'
+                },
+                male: {
+                    id: 'pt_BR-cadu-int8',
+                    url: 'https://huggingface.co/csukuangfj/vits-piper-pt_BR-cadu-medium-int8/resolve/main/pt_BR-cadu-medium.onnx',
+                    configUrl: 'https://huggingface.co/csukuangfj/vits-piper-pt_BR-cadu-medium-int8/resolve/main/pt_BR-cadu-medium.onnx.json',
+                    sizeMB: 18,
+                    label: 'Cadu Neural PT-BR'
+                },
+                neutral: {
+                    id: 'pt_BR-cadu-int8',
+                    url: 'https://huggingface.co/csukuangfj/vits-piper-pt_BR-cadu-medium-int8/resolve/main/pt_BR-cadu-medium.onnx',
+                    configUrl: 'https://huggingface.co/csukuangfj/vits-piper-pt_BR-cadu-medium-int8/resolve/main/pt_BR-cadu-medium.onnx.json',
+                    sizeMB: 18,
+                    label: 'Cadu Neural PT-BR'
+                }
+            },
+            en: {
+                female: {
+                    id: 'en_US-amy-medium',
+                    url: 'https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/amy/medium/en_US-amy-medium.onnx',
+                    configUrl: 'https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/amy/medium/en_US-amy-medium.onnx.json',
+                    sizeMB: 63,
+                    label: 'Amy Neural EN-US'
+                },
+                male: {
+                    id: 'en_US-ryan-medium',
+                    url: 'https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ryan/medium/en_US-ryan-medium.onnx',
+                    configUrl: 'https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ryan/medium/en_US-ryan-medium.onnx.json',
+                    sizeMB: 63,
+                    label: 'Ryan Neural EN-US'
+                },
+                neutral: {
+                    id: 'en_US-amy-medium',
+                    url: 'https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/amy/medium/en_US-amy-medium.onnx',
+                    configUrl: 'https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/amy/medium/en_US-amy-medium.onnx.json',
+                    sizeMB: 63,
+                    label: 'Amy Neural EN-US'
+                }
+            },
+            es: {
+                female: {
+                    id: 'es_MX-claude-high',
+                    url: 'https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_MX/claude/high/es_MX-claude-high.onnx',
+                    configUrl: 'https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_MX/claude/high/es_MX-claude-high.onnx.json',
+                    sizeMB: 63,
+                    label: 'Claude Neural ES'
+                },
+                male: {
+                    id: 'es_ES-davefx-medium',
+                    url: 'https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/davefx/medium/es_ES-davefx-medium.onnx',
+                    configUrl: 'https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/davefx/medium/es_ES-davefx-medium.onnx.json',
+                    sizeMB: 63,
+                    label: 'Davefx Neural ES'
+                },
+                neutral: {
+                    id: 'es_ES-davefx-medium',
+                    url: 'https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/davefx/medium/es_ES-davefx-medium.onnx',
+                    configUrl: 'https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/davefx/medium/es_ES-davefx-medium.onnx.json',
+                    sizeMB: 63,
+                    label: 'Davefx Neural ES'
+                }
+            }
+        };
+
         const SYNAPSE_CUSTOM_VOICES = [
             {
                 id: 'synapse_aurora',
@@ -10459,7 +10566,13 @@ WITH CHECK (true);</code>
                 tagline: 'Acolhedora e Humana',
                 gender: 'female',
                 baseRate: 1.0,
-                basePitch: 1.06,
+                basePitch: 1.04,
+                dspPitch: 1.03,
+                noiseScale: 0.69,
+                warmthHz: 240,
+                warmthDb: 2.2,
+                presenceDb: 2.3,
+                airDb: 2.4,
                 pitchVariance: 0.032,
                 pauseFactor: 1.05,
                 geminiVoice: 'Aoede',
@@ -10472,8 +10585,14 @@ WITH CHECK (true);</code>
                 name: 'Sofia',
                 tagline: 'Conversacional Natural',
                 gender: 'female',
-                baseRate: 1.03,
-                basePitch: 1.02,
+                baseRate: 1.04,
+                basePitch: 1.07,
+                dspPitch: 1.08,
+                noiseScale: 0.71,
+                warmthHz: 260,
+                warmthDb: 1.1,
+                presenceDb: 3.0,
+                airDb: 2.8,
                 pitchVariance: 0.028,
                 pauseFactor: 0.95,
                 geminiVoice: 'Leda',
@@ -10488,6 +10607,12 @@ WITH CHECK (true);</code>
                 gender: 'female',
                 baseRate: 0.98,
                 basePitch: 0.99,
+                dspPitch: 0.99,
+                noiseScale: 0.63,
+                warmthHz: 220,
+                warmthDb: 1.5,
+                presenceDb: 3.3,
+                airDb: 2.0,
                 pitchVariance: 0.022,
                 pauseFactor: 1.12,
                 geminiVoice: 'Kore',
@@ -10501,7 +10626,13 @@ WITH CHECK (true);</code>
                 tagline: 'Serena e Elegante',
                 gender: 'female',
                 baseRate: 0.94,
-                basePitch: 0.94,
+                basePitch: 0.93,
+                dspPitch: 0.92,
+                noiseScale: 0.64,
+                warmthHz: 190,
+                warmthDb: 3.1,
+                presenceDb: 1.6,
+                airDb: 0.6,
                 pitchVariance: 0.024,
                 pauseFactor: 1.18,
                 geminiVoice: 'Sulafat',
@@ -10515,7 +10646,13 @@ WITH CHECK (true);</code>
                 tagline: 'Profundo e Calmo',
                 gender: 'male',
                 baseRate: 0.96,
-                basePitch: 0.88,
+                basePitch: 0.89,
+                dspPitch: 0.90,
+                noiseScale: 0.64,
+                warmthHz: 135,
+                warmthDb: 3.6,
+                presenceDb: 1.9,
+                airDb: 0.5,
                 pitchVariance: 0.024,
                 pauseFactor: 1.12,
                 geminiVoice: 'Charon',
@@ -10528,8 +10665,14 @@ WITH CHECK (true);</code>
                 name: 'Lucas',
                 tagline: 'Jovem e Expressivo',
                 gender: 'male',
-                baseRate: 1.04,
-                basePitch: 0.96,
+                baseRate: 1.05,
+                basePitch: 1.04,
+                dspPitch: 1.06,
+                noiseScale: 0.72,
+                warmthHz: 185,
+                warmthDb: 1.3,
+                presenceDb: 2.8,
+                airDb: 2.2,
                 pitchVariance: 0.036,
                 pauseFactor: 0.95,
                 geminiVoice: 'Puck',
@@ -10543,7 +10686,13 @@ WITH CHECK (true);</code>
                 tagline: 'Narrador Executivo',
                 gender: 'male',
                 baseRate: 0.99,
-                basePitch: 0.91,
+                basePitch: 0.95,
+                dspPitch: 0.96,
+                noiseScale: 0.63,
+                warmthHz: 160,
+                warmthDb: 2.4,
+                presenceDb: 2.6,
+                airDb: 1.4,
                 pitchVariance: 0.022,
                 pauseFactor: 1.08,
                 geminiVoice: 'Orus',
@@ -10557,7 +10706,13 @@ WITH CHECK (true);</code>
                 tagline: 'Assinatura Synapse',
                 gender: 'neutral',
                 baseRate: 1.0,
-                basePitch: 1.0,
+                basePitch: 1.08,
+                dspPitch: 1.13,
+                noiseScale: 0.66,
+                warmthHz: 210,
+                warmthDb: 1.8,
+                presenceDb: 2.5,
+                airDb: 1.9,
                 pitchVariance: 0.026,
                 pauseFactor: 1.05,
                 geminiVoice: 'Zephyr',
@@ -10570,11 +10725,21 @@ WITH CHECK (true);</code>
             return SYNAPSE_CUSTOM_VOICES.find(v => v.id === voiceId) || SYNAPSE_CUSTOM_VOICES[0];
         }
 
+        function getSynapseLocalModelSpec(persona, langCode) {
+            const langKey = (langCode || 'pt').toLowerCase().substring(0, 2);
+            const bucket = SYNAPSE_LOCAL_NEURAL_MODELS[langKey] || SYNAPSE_LOCAL_NEURAL_MODELS.pt;
+            const g = persona?.gender || 'female';
+            return bucket[g] || bucket.female || SYNAPSE_LOCAL_NEURAL_MODELS.pt.female;
+        }
+
         function handleVoiceChange(voiceId) {
             if (!voiceId) return;
             try {
                 localStorage.setItem('speech_voice_selected', voiceId);
             } catch (e) {}
+            if (typeof refreshSynapseVoiceEngineStatus === 'function') {
+                setTimeout(() => refreshSynapseVoiceEngineStatus(), 20);
+            }
         }
 
         function refreshCustomSelectWrapper(selectId, customTitle) {
@@ -10651,15 +10816,12 @@ WITH CHECK (true);</code>
             }
 
             refreshCustomSelectWrapper('speech-voice', 'Voz Personalizada Synapse');
+            if (typeof refreshSynapseVoiceEngineStatus === 'function') {
+                setTimeout(() => refreshSynapseVoiceEngineStatus(), 40);
+            }
         }
 
         if (typeof window !== 'undefined') {
-            if (window.speechSynthesis) {
-                window.speechSynthesis.onvoiceschanged = () => {
-                    // Atualiza silenciosamente cache de timbres disponíveis sem expor vozes do sistema na UI
-                    try { window.speechSynthesis.getVoices(); } catch (e) {}
-                };
-            }
             setTimeout(populateVoices, 80);
         }
 
@@ -13162,7 +13324,7 @@ WITH CHECK (true);</code>
 
             // Registro do Service Worker (Necessário para o app baixar)
             if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('./sw.js?v=36')
+                navigator.serviceWorker.register('./sw.js?v=37')
                 .then(reg => {
                     addLog("Service Worker / PWA registrado na malha local.", "success");
                     // Força a verificação de atualizações no script do Service Worker
@@ -13655,6 +13817,9 @@ WITH CHECK (true);</code>
                     if (data.speechVoice !== undefined && SYNAPSE_CUSTOM_VOICES.some(v => v.id === data.speechVoice)) {
                         localStorage.setItem('speech_voice_selected', data.speechVoice);
                     }
+                    const sysTtsSw = document.getElementById('allow-system-tts-switch');
+                    const allowSysTts = data.allowSystemTtsFallback === true || localStorage.getItem('synapse_allow_system_tts') === 'true';
+                    if (sysTtsSw) sysTtsSw.classList.toggle('on', allowSysTts);
                     if (typeof populateVoices === 'function') {
                         populateVoices();
                     }
@@ -16042,6 +16207,7 @@ WITH CHECK (true);</code>
                 currentLanguage: currentLanguage,
                 speechVoice: document.getElementById('speech-voice')?.value || 'synapse_aurora',
                 aiVoiceGender: document.getElementById('ai-voice-gender-select')?.value || 'all',
+                allowSystemTtsFallback: document.getElementById('allow-system-tts-switch')?.classList.contains('on') ?? false,
 
                 // Parâmetros estéticos persistidos
                 selectedThemeId: selectedThemeId,
@@ -17472,7 +17638,7 @@ WITH CHECK (true);</code>
                     saveChatSession();
                 }
 
-                speakText(welcomeMsg);
+                speakText(welcomeMsg, null, { autoTriggered: true });
             } else {
                 if (!preventGreeting) {
                     switchTab('tab-chat');
@@ -20777,12 +20943,274 @@ WITH CHECK (true);</code>
 
             }, 600);
         }
-        // --- 5. Reconhecimento de Voz (STT) e Motor Próprio Humanizado de Voz Synapse ---
+        // --- 5. Reconhecimento de Voz (STT) e Motor Neural Próprio Humanizado Synapse ---
         const synapseSpeechCache = new Map();
+        const synapseOnnxSessionCache = new Map();
+        const synapseModelConfigCache = new Map();
         let activeSpeechToken = 0;
         let activeAudioPlayer = null;
         let activeSpeechBtn = null;
         let activeSpeechPauseTimer = null;
+        let synapseOrtPromise = null;
+        let synapsePhonemizerFactoryPromise = null;
+        let synapsePhonemizeQueue = Promise.resolve();
+        let synapseActiveModelDownloadPromise = null;
+
+        const SYNAPSE_PIPER_WASM_URL = 'https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize.wasm';
+        const SYNAPSE_PIPER_DATA_URL = 'https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize.data';
+        const SYNAPSE_PHONEMIZER_ESM_URL = 'https://cdn.jsdelivr.net/npm/@diffusionstudio/vits-web@1.0.3/dist/piper-DeOu3H9E.js';
+        const SYNAPSE_ORT_ESM_URL = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/+esm';
+        const SYNAPSE_ORT_WASM_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/onnxruntime-web/1.18.0/';
+
+        function isSystemTtsFallbackAllowed() {
+            const sw = document.getElementById('allow-system-tts-switch');
+            if (sw) return sw.classList.contains('on');
+            return localStorage.getItem('synapse_allow_system_tts') === 'true';
+        }
+
+        function toggleSystemTtsFallback() {
+            const sw = document.getElementById('allow-system-tts-switch');
+            if (!sw) return;
+            sw.classList.toggle('on');
+            const isOn = sw.classList.contains('on');
+            try { localStorage.setItem('synapse_allow_system_tts', isOn ? 'true' : 'false'); } catch (e) {}
+            if (typeof triggerPulse === 'function') triggerPulse();
+            if (typeof showAppToast === 'function') {
+                showAppToast(
+                    isOn
+                        ? 'Fallback de emergência do Android ativado (só se estiver offline e sem modelo Synapse).'
+                        : 'Fallback do sistema desativado: apenas vozes próprias Synapse serão usadas.',
+                    'info'
+                );
+            }
+            if (typeof saveConfiguration === 'function' && !isConfigLoading) {
+                saveConfiguration();
+            }
+            refreshSynapseVoiceEngineStatus();
+        }
+
+        function updateSynapseVoiceDownloadUI(visible, labelText = '', pct = 0) {
+            const wrap = document.getElementById('synapse-voice-dl-progress-wrap');
+            const labelEl = document.getElementById('synapse-voice-dl-label');
+            const pctEl = document.getElementById('synapse-voice-dl-pct');
+            const barEl = document.getElementById('synapse-voice-dl-bar');
+            if (wrap) wrap.style.display = visible ? 'flex' : 'none';
+            if (labelEl && labelText) labelEl.textContent = labelText;
+            const clamped = Math.max(0, Math.min(100, Math.round(pct || 0)));
+            if (pctEl) pctEl.textContent = `${clamped}%`;
+            if (barEl) barEl.style.width = `${clamped}%`;
+
+            if (activeSpeechBtn && visible) {
+                activeSpeechBtn.innerHTML = activeSpeechBtn.classList.contains('chat-action-pill')
+                    ? `<span>⏳</span><span>${clamped}%</span>`
+                    : `⏳ ${clamped}%`;
+            }
+        }
+
+        const SynapseVoiceStorage = {
+            _dbPromise: null,
+            _openIdb() {
+                if (this._dbPromise) return this._dbPromise;
+                this._dbPromise = new Promise((resolve, reject) => {
+                    if (typeof indexedDB === 'undefined') {
+                        reject(new Error('IndexedDB indisponível'));
+                        return;
+                    }
+                    const req = indexedDB.open('SynapseVoiceModelsDB', 1);
+                    req.onupgradeneeded = () => {
+                        const db = req.result;
+                        if (!db.objectStoreNames.contains('files')) {
+                            db.createObjectStore('files');
+                        }
+                    };
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => reject(req.error || new Error('Erro IndexedDB'));
+                });
+                return this._dbPromise;
+            },
+            async _getFromOpfs(fileName) {
+                try {
+                    if (!navigator.storage || !navigator.storage.getDirectory) return null;
+                    const root = await navigator.storage.getDirectory();
+                    const dir = await root.getDirectoryHandle('synapse-voices', { create: true });
+                    const fh = await dir.getFileHandle(fileName);
+                    const file = await fh.getFile();
+                    if (file && file.size > 0) return await file.arrayBuffer();
+                } catch (e) {}
+                return null;
+            },
+            async _saveToOpfs(fileName, arrayBuffer) {
+                try {
+                    if (!navigator.storage || !navigator.storage.getDirectory) return false;
+                    const root = await navigator.storage.getDirectory();
+                    const dir = await root.getDirectoryHandle('synapse-voices', { create: true });
+                    const fh = await dir.getFileHandle(fileName, { create: true });
+                    if (typeof fh.createWritable !== 'function') return false;
+                    const writable = await fh.createWritable();
+                    await writable.write(arrayBuffer);
+                    await writable.close();
+                    return true;
+                } catch (e) {
+                    return false;
+                }
+            },
+            async getFile(fileName) {
+                const opfsBuf = await this._getFromOpfs(fileName);
+                if (opfsBuf) return opfsBuf;
+                try {
+                    const db = await this._openIdb();
+                    return await new Promise((resolve) => {
+                        const tx = db.transaction('files', 'readonly');
+                        const req = tx.objectStore('files').get(fileName);
+                        req.onsuccess = () => resolve(req.result || null);
+                        req.onerror = () => resolve(null);
+                    });
+                } catch (e) {
+                    return null;
+                }
+            },
+            async hasFile(fileName) {
+                try {
+                    if (navigator.storage && navigator.storage.getDirectory) {
+                        const root = await navigator.storage.getDirectory();
+                        const dir = await root.getDirectoryHandle('synapse-voices', { create: true });
+                        const fh = await dir.getFileHandle(fileName);
+                        const file = await fh.getFile();
+                        if (file && file.size > 100) return true;
+                    }
+                } catch (e) {}
+                try {
+                    const db = await this._openIdb();
+                    return await new Promise((resolve) => {
+                        const tx = db.transaction('files', 'readonly');
+                        const req = tx.objectStore('files').count(fileName);
+                        req.onsuccess = () => resolve((req.result || 0) > 0);
+                        req.onerror = () => resolve(false);
+                    });
+                } catch (e) {
+                    return false;
+                }
+            },
+            async saveFile(fileName, arrayBuffer) {
+                const savedOpfs = await this._saveToOpfs(fileName, arrayBuffer);
+                if (savedOpfs) return true;
+                try {
+                    const db = await this._openIdb();
+                    return await new Promise((resolve) => {
+                        const tx = db.transaction('files', 'readwrite');
+                        tx.objectStore('files').put(arrayBuffer, fileName);
+                        tx.oncomplete = () => resolve(true);
+                        tx.onerror = () => resolve(false);
+                    });
+                } catch (e) {
+                    return false;
+                }
+            },
+            async clearAll() {
+                try {
+                    if (navigator.storage && navigator.storage.getDirectory) {
+                        const root = await navigator.storage.getDirectory();
+                        await root.removeEntry('synapse-voices', { recursive: true });
+                    }
+                } catch (e) {}
+                try {
+                    const db = await this._openIdb();
+                    await new Promise((resolve) => {
+                        const tx = db.transaction('files', 'readwrite');
+                        tx.objectStore('files').clear();
+                        tx.oncomplete = () => resolve(true);
+                        tx.onerror = () => resolve(false);
+                    });
+                } catch (e) {}
+            }
+        };
+
+        function resolveCloudNeuralCredentials() {
+            let geminiKey = '';
+            let openAiKey = '';
+
+            const isValidSecret = (v) => {
+                if (!v) return false;
+                const n = String(v).trim().replace(/^Bearer\s+/i, '').replace(/^["']|["']$/g, '');
+                return Boolean(n && n !== 'undefined' && n !== 'null' && n !== 'placeholder' && n.toLowerCase() !== 'insira sua chave');
+            };
+
+            try {
+                if (typeof getActiveApiCredentials === 'function') {
+                    const creds = getActiveApiCredentials();
+                    if (creds && isValidSecret(creds.key)) {
+                        if (creds.type === 'GEMINI') geminiKey = creds.key.trim();
+                        if (creds.type === 'OPENAI') openAiKey = creds.key.trim();
+                    }
+                }
+            } catch (e) {}
+
+            try {
+                if (!geminiKey && isValidSecret(localStorage.getItem('apiKey_GEMINI'))) {
+                    geminiKey = localStorage.getItem('apiKey_GEMINI').trim();
+                }
+                if (!openAiKey && isValidSecret(localStorage.getItem('apiKey_OPENAI'))) {
+                    openAiKey = localStorage.getItem('apiKey_OPENAI').trim();
+                }
+                const fieldKey = document.getElementById('api-key')?.value?.trim() || '';
+                const curType = typeof apiType !== 'undefined' ? apiType : 'GEMINI';
+                if (isValidSecret(fieldKey)) {
+                    if (!geminiKey && curType === 'GEMINI') geminiKey = fieldKey;
+                    if (!openAiKey && curType === 'OPENAI') openAiKey = fieldKey;
+                }
+                const masterActive = localStorage.getItem('synapse_admin_master_active') === 'true';
+                const masterKey = localStorage.getItem('synapse_admin_master_key') || '';
+                const masterType = localStorage.getItem('synapse_admin_master_type') || 'GEMINI';
+                if (masterActive && isValidSecret(masterKey)) {
+                    if (!geminiKey && masterType === 'GEMINI') geminiKey = masterKey.trim();
+                    if (!openAiKey && masterType === 'OPENAI') openAiKey = masterKey.trim();
+                }
+            } catch (e) {}
+
+            return { geminiKey, openAiKey };
+        }
+
+        async function refreshSynapseVoiceEngineStatus() {
+            const badge = document.getElementById('synapse-voice-engine-badge');
+            const detail = document.getElementById('synapse-voice-engine-detail');
+            const preloadBtn = document.getElementById('btn-preload-synapse-voice');
+            if (!badge || !detail) return;
+
+            const voiceId = document.getElementById('speech-voice')?.value || localStorage.getItem('speech_voice_selected') || 'synapse_aurora';
+            const persona = getSynapseVoicePersona(voiceId);
+            const lang = typeof currentLanguage !== 'undefined' ? currentLanguage : 'pt';
+            const spec = getSynapseLocalModelSpec(persona, lang);
+            const cloudCreds = resolveCloudNeuralCredentials();
+            const hasLocalCached = await SynapseVoiceStorage.hasFile(`${spec.id}.onnx`);
+
+            if (cloudCreds.geminiKey || cloudCreds.openAiKey) {
+                badge.textContent = hasLocalCached ? '⚡ Neural HD + Offline Pronta' : '⚡ Neural HD (Nuvem)';
+                badge.style.background = 'rgba(16, 185, 129, 0.14)';
+                badge.style.color = '#34d399';
+                badge.style.borderColor = 'rgba(16, 185, 129, 0.35)';
+                detail.textContent = hasLocalCached
+                    ? `Voz ${persona.name} pronta em Neural HD (Nuvem) e também salva no aparelho (${spec.label}) para funcionar 100% offline.`
+                    : `Voz ${persona.name} conectada ao Neural HD (Nuvem) com motor próprio offline (${spec.label}, ${spec.sizeMB} MB) disponível sob demanda.`;
+            } else if (hasLocalCached) {
+                badge.textContent = '🟢 Voz Própria Offline Pronta';
+                badge.style.background = 'rgba(16, 185, 129, 0.14)';
+                badge.style.color = '#34d399';
+                badge.style.borderColor = 'rgba(16, 185, 129, 0.35)';
+                detail.textContent = `Modelo neural ${spec.label} salvo no dispositivo. Fala 100% com a voz Synapse ${persona.name}, sem usar vozes do sistema Android.`;
+            } else {
+                badge.textContent = `⬇️ Download Único (${spec.sizeMB} MB)`;
+                badge.style.background = 'rgba(56, 189, 248, 0.12)';
+                badge.style.color = 'var(--primary)';
+                badge.style.borderColor = 'rgba(56, 189, 248, 0.35)';
+                detail.textContent = `Ao tocar em Ouvir pela 1ª vez (ou baixar abaixo), a voz neural própria ${persona.name} (${spec.label}, ${spec.sizeMB} MB) fica salva no aparelho.`;
+            }
+
+            if (preloadBtn) {
+                preloadBtn.textContent = hasLocalCached
+                    ? `✅ ${persona.name} Salva Offline`
+                    : `📥 Baixar ${persona.name} (${spec.sizeMB} MB)`;
+            }
+        }
 
         function resetSpeechTriggerButton() {
             if (activeSpeechBtn) {
@@ -20791,6 +21219,7 @@ WITH CHECK (true);</code>
                 }
                 activeSpeechBtn = null;
             }
+            updateSynapseVoiceDownloadUI(false);
         }
 
         function stopSynapseSpeech() {
@@ -20816,22 +21245,16 @@ WITH CHECK (true);</code>
 
         function cleanTextForHumanSpeech(rawText) {
             let txt = String(rawText || '');
-            // Remove blocos de código extensos ou simplifica menção
             txt = txt.replace(/```[\s\S]*?```/g, ' bloco de código. ');
             txt = txt.replace(/`([^`]+)`/g, '$1');
-            // Markdown links -> texto do link
             txt = txt.replace(/\[([^\]]+)\]\((https?:\/\/[^\)]+)\)/g, '$1');
             txt = txt.replace(/https?:\/\/[^\s]+/gi, ' link ');
-            // Remove marcações markdown
             txt = txt.replace(/[*_#~>]+/g, ' ');
-            // Converte listas em pausas faladas suaves
             txt = txt.replace(/^\s*[-•*]\s+/gm, '. ');
             txt = txt.replace(/^\s*(\d+)\.\s+/gm, '$1, ');
-            // Remove emojis para evitar leitura literal ("rosto sorridente", "foguete")
             try {
                 txt = txt.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, ' ');
             } catch (e) {}
-            // Expansões naturais para PT/EN/ES
             txt = txt
                 .replace(/R\$\s*(\d+)/gi, '$1 reais')
                 .replace(/US\$\s*(\d+)/gi, '$1 dólares')
@@ -20848,7 +21271,7 @@ WITH CHECK (true);</code>
             return txt;
         }
 
-        function segmentSpeechClauses(cleanText) {
+        function segmentSpeechClauses(cleanText, maxClauseLen = 140) {
             if (!cleanText) return [];
             const rawSentences = cleanText
                 .split(/(?<=[.!?;:\n])\s+/)
@@ -20857,7 +21280,7 @@ WITH CHECK (true);</code>
 
             const chunks = [];
             rawSentences.forEach(sentence => {
-                if (sentence.length <= 125) {
+                if (sentence.length <= maxClauseLen) {
                     chunks.push(sentence);
                 } else {
                     const subParts = sentence.split(/(?<=,)\s+|\s+(?=(?:mas|porém|porque|então|however|because|pero|porque)\b)/i);
@@ -20865,7 +21288,7 @@ WITH CHECK (true);</code>
                     subParts.forEach(part => {
                         const cleanPart = part.trim();
                         if (!cleanPart) return;
-                        if ((buffer + ' ' + cleanPart).trim().length > 125 && buffer) {
+                        if ((buffer + ' ' + cleanPart).trim().length > maxClauseLen && buffer) {
                             chunks.push(buffer.trim());
                             buffer = cleanPart;
                         } else {
@@ -20878,93 +21301,486 @@ WITH CHECK (true);</code>
             return chunks.filter(c => c.replace(/[.,!?;:\s]/g, '').length > 0);
         }
 
-        function selectBestAcousticBackendVoice(persona, langCode) {
-            if (typeof window === 'undefined' || !window.speechSynthesis) return null;
-            const voices = window.speechSynthesis.getVoices() || [];
-            if (!voices.length) return null;
-
-            const langPrefix = (langCode || 'pt').toLowerCase().substring(0, 2);
-            const langPool = voices.filter(v => {
-                const l = (v.lang || '').toLowerCase().replace('_', '-');
-                return l.startsWith(langPrefix);
-            });
-            const pool = langPool.length ? langPool : voices;
-
-            let bestVoice = pool[0];
-            let bestScore = -999;
-            const hints = persona.acousticHints || [];
-
-            pool.forEach(v => {
-                const vName = (v.name || '').toLowerCase();
-                let score = 0;
-                if ((v.lang || '').toLowerCase().replace('_', '-').startsWith('pt-br')) score += 14;
-                if (vName.includes('natural') || vName.includes('neural') || vName.includes('online')) score += 25;
-                if (!v.localService) score += 8; // Vozes online costumam soar bem mais naturais
-
-                const detectedGender = typeof getVoiceGender === 'function' ? getVoiceGender(v.name) : 'neutral';
-                if (persona.gender !== 'neutral' && detectedGender === persona.gender) score += 18;
-                if (persona.gender !== 'neutral' && detectedGender !== 'neutral' && detectedGender !== persona.gender) score -= 18;
-
-                hints.forEach((hint, idx) => {
-                    if (vName.includes(hint)) score += (16 - idx);
-                });
-
-                if (score > bestScore) {
-                    bestScore = score;
-                    bestVoice = v;
+        function groupSpeechBatches(cleanText, firstMax = 125, nextMax = 240) {
+            const clauses = segmentSpeechClauses(cleanText, 140);
+            if (!clauses.length) return [];
+            const batches = [];
+            let buf = '';
+            clauses.forEach((clause) => {
+                const limit = batches.length === 0 ? firstMax : nextMax;
+                if (buf && (buf + ' ' + clause).length > limit) {
+                    batches.push(buf.trim());
+                    buf = clause;
+                } else {
+                    buf = (buf ? buf + ' ' + clause : clause);
                 }
             });
-
-            return bestVoice;
+            if (buf.trim()) batches.push(buf.trim());
+            return batches;
         }
 
-        function pcmL16ToWavBlobUrl(base64Pcm, sampleRate = 24000) {
-            const binary = atob(base64Pcm);
-            const pcmLength = binary.length;
-            const buffer = new ArrayBuffer(44 + pcmLength);
+        function encodeFloat32ToWavBlobUrl(samples, sampleRate = 22050) {
+            const len = samples.length;
+            const buffer = new ArrayBuffer(44 + len * 2);
             const view = new DataView(buffer);
-
             const writeStr = (offset, str) => {
-                for (let i = 0; i < str.length; i++) {
-                    view.setUint8(offset + i, str.charCodeAt(i));
-                }
+                for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
             };
 
             writeStr(0, 'RIFF');
-            view.setUint32(4, 36 + pcmLength, true);
+            view.setUint32(4, 36 + len * 2, true);
             writeStr(8, 'WAVE');
             writeStr(12, 'fmt ');
             view.setUint32(16, 16, true);
-            view.setUint16(20, 1, true); // PCM
-            view.setUint16(22, 1, true); // Mono
+            view.setUint16(20, 1, true);
+            view.setUint16(22, 1, true);
             view.setUint32(24, sampleRate, true);
             view.setUint32(28, sampleRate * 2, true);
             view.setUint16(32, 2, true);
             view.setUint16(34, 16, true);
             writeStr(36, 'data');
-            view.setUint32(40, pcmLength, true);
+            view.setUint32(40, len * 2, true);
 
-            const bytes = new Uint8Array(buffer, 44);
-            for (let i = 0; i < pcmLength; i++) {
-                bytes[i] = binary.charCodeAt(i);
+            let offset = 44;
+            for (let i = 0; i < len; i++) {
+                const s = Math.max(-1, Math.min(1, samples[i]));
+                view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+                offset += 2;
             }
-            const blob = new Blob([buffer], { type: 'audio/wav' });
-            return URL.createObjectURL(blob);
+            return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
         }
 
-        async function synthesizeCloudNeuralAudio(cleanText, persona, rateScale) {
-            const cacheKey = `${persona.id}::${cleanText}`;
+        function pcmL16ToFloat32(base64Pcm) {
+            const binary = atob(base64Pcm);
+            const len = Math.floor(binary.length / 2);
+            const out = new Float32Array(len);
+            for (let i = 0; i < len; i++) {
+                const lo = binary.charCodeAt(i * 2);
+                const hi = binary.charCodeAt(i * 2 + 1);
+                let val = (hi << 8) | lo;
+                if (val >= 0x8000) val -= 0x10000;
+                out[i] = val / 32768;
+            }
+            return out;
+        }
+
+        function pcmL16ToWavBlobUrl(base64Pcm, sampleRate = 24000) {
+            const f32 = pcmL16ToFloat32(base64Pcm);
+            return encodeFloat32ToWavBlobUrl(f32, sampleRate);
+        }
+
+        function trimSilenceEdges(pcm, sampleRate) {
+            if (!pcm || pcm.length < sampleRate * 0.1) return pcm;
+            const thresh = 0.006;
+            const pad = Math.round(sampleRate * 0.04);
+            let start = 0;
+            let end = pcm.length - 1;
+            while (start < end && Math.abs(pcm[start]) < thresh) start++;
+            while (end > start && Math.abs(pcm[end]) < thresh) end--;
+            start = Math.max(0, start - pad);
+            end = Math.min(pcm.length, end + pad);
+            const sliced = pcm.slice(start, end);
+            const fadeSamples = Math.min(Math.round(sampleRate * 0.015), Math.floor(sliced.length / 4));
+            for (let i = 0; i < fadeSamples; i++) {
+                const g = i / fadeSamples;
+                sliced[i] *= g;
+                sliced[sliced.length - 1 - i] *= g;
+            }
+            return sliced;
+        }
+
+        // WSOLA Time-Domain Pitch Shift preservando a velocidade natural da fala
+        function applyWsolaPitchShift(pcm, sampleRate, pitchFactor) {
+            const clampedPitch = Math.max(0.72, Math.min(1.45, pitchFactor || 1.0));
+            if (!pcm || pcm.length < 2048 || Math.abs(clampedPitch - 1.0) <= 0.015) {
+                return pcm;
+            }
+
+            // 1. Time-stretch por WSOLA pelo fator clampedPitch
+            const winSize = Math.max(256, Math.round(sampleRate * 0.042) & ~1);
+            const hopOut = winSize >> 1;
+            const hopIn = hopOut / clampedPitch;
+            const searchRadius = Math.max(32, Math.round(sampleRate * 0.012));
+
+            const hann = new Float32Array(winSize);
+            for (let i = 0; i < winSize; i++) {
+                hann[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (winSize - 1)));
+            }
+
+            const stretchedLen = Math.max(winSize + 4, Math.ceil(pcm.length * clampedPitch));
+            const stretched = new Float32Array(stretchedLen);
+            const normBuf = new Float32Array(stretchedLen);
+
+            let outPos = 0;
+            let inCursor = 0;
+            let prevSourceEnd = 0;
+
+            while (outPos + winSize <= stretchedLen && Math.floor(inCursor) + winSize < pcm.length) {
+                const nominal = Math.round(inCursor);
+                let bestOffset = nominal;
+
+                if (outPos > 0) {
+                    const targetStart = Math.max(0, prevSourceEnd - hopOut);
+                    const minCand = Math.max(0, nominal - searchRadius);
+                    const maxCand = Math.min(pcm.length - winSize - 1, nominal + searchRadius);
+                    let bestCorr = -Infinity;
+
+                    for (let cand = minCand; cand <= maxCand; cand += 2) {
+                        let dot = 0;
+                        let e1 = 0;
+                        let e2 = 0;
+                        for (let k = 0; k < hopOut; k += 2) {
+                            const a = pcm[cand + k];
+                            const b = pcm[targetStart + k] || 0;
+                            dot += a * b;
+                            e1 += a * a;
+                            e2 += b * b;
+                        }
+                        const denom = Math.sqrt(e1 * e2) + 1e-8;
+                        const corr = dot / denom;
+                        if (corr > bestCorr) {
+                            bestCorr = corr;
+                            bestOffset = cand;
+                        }
+                    }
+                }
+
+                for (let k = 0; k < winSize; k++) {
+                    const w = hann[k];
+                    stretched[outPos + k] += pcm[bestOffset + k] * w;
+                    normBuf[outPos + k] += w;
+                }
+
+                prevSourceEnd = bestOffset + winSize;
+                outPos += hopOut;
+                inCursor += hopIn;
+            }
+
+            for (let i = 0; i < outPos; i++) {
+                if (normBuf[i] > 1e-4) stretched[i] /= normBuf[i];
+            }
+
+            // 2. Resampleamento linear de volta para a duração original (desloca o tom sem acelerar)
+            const outLen = Math.max(512, Math.floor(outPos / clampedPitch));
+            const resampled = new Float32Array(outLen);
+            for (let i = 0; i < outLen; i++) {
+                const pos = i * clampedPitch;
+                const idx = Math.floor(pos);
+                const frac = pos - idx;
+                const s0 = stretched[idx] || 0;
+                const s1 = stretched[idx + 1] !== undefined ? stretched[idx + 1] : s0;
+                resampled[i] = s0 + (s1 - s0) * frac;
+            }
+            return resampled;
+        }
+
+        async function applyStudioVocalMastering(pcm, sampleRate, persona) {
+            if (!pcm || pcm.length < 256) return pcm;
+            const OfflineCtx = typeof window !== 'undefined' && (window.OfflineAudioContext || window.webkitOfflineAudioContext);
+            if (!OfflineCtx) return pcm;
+
+            try {
+                const ctx = new OfflineCtx(1, pcm.length, sampleRate);
+                const audioBuf = ctx.createBuffer(1, pcm.length, sampleRate);
+                audioBuf.copyToChannel(pcm, 0);
+
+                const src = ctx.createBufferSource();
+                src.buffer = audioBuf;
+
+                const hp = ctx.createBiquadFilter();
+                hp.type = 'highpass';
+                hp.frequency.value = 75;
+
+                const warmth = ctx.createBiquadFilter();
+                warmth.type = 'peaking';
+                warmth.frequency.value = persona?.warmthHz || 210;
+                warmth.Q.value = 1.1;
+                warmth.gain.value = persona?.warmthDb ?? 2.0;
+
+                const presence = ctx.createBiquadFilter();
+                presence.type = 'peaking';
+                presence.frequency.value = 2900;
+                presence.Q.value = 1.25;
+                presence.gain.value = persona?.presenceDb ?? 2.2;
+
+                const air = ctx.createBiquadFilter();
+                air.type = 'highshelf';
+                air.frequency.value = 7200;
+                air.gain.value = persona?.airDb ?? 1.6;
+
+                const comp = ctx.createDynamicsCompressor();
+                comp.threshold.value = -19;
+                comp.knee.value = 18;
+                comp.ratio.value = 2.8;
+                comp.attack.value = 0.008;
+                comp.release.value = 0.14;
+
+                src.connect(hp);
+                hp.connect(warmth);
+                warmth.connect(presence);
+                presence.connect(air);
+                air.connect(comp);
+                comp.connect(ctx.destination);
+
+                src.start(0);
+                const rendered = await ctx.startRendering();
+                const out = new Float32Array(rendered.getChannelData(0));
+
+                let peak = 0;
+                for (let i = 0; i < out.length; i++) {
+                    const a = Math.abs(out[i]);
+                    if (a > peak) peak = a;
+                }
+                if (peak > 0.01) {
+                    const gain = Math.min(1.8, 0.88 / peak);
+                    for (let i = 0; i < out.length; i++) out[i] *= gain;
+                }
+                return out;
+            } catch (e) {
+                return pcm;
+            }
+        }
+
+        async function getSynapseOrt() {
+            if (!synapseOrtPromise) {
+                synapseOrtPromise = import(SYNAPSE_ORT_ESM_URL).then((mod) => {
+                    const ort = mod.default || mod;
+                    if (ort && ort.env) {
+                        ort.env.allowLocalModels = false;
+                        ort.env.logLevel = 'error';
+                        if (ort.env.wasm) {
+                            ort.env.wasm.wasmPaths = SYNAPSE_ORT_WASM_BASE;
+                            ort.env.wasm.numThreads = (typeof crossOriginIsolated !== 'undefined' && crossOriginIsolated)
+                                ? Math.min(navigator.hardwareConcurrency || 2, 4)
+                                : 1;
+                        }
+                    }
+                    return ort;
+                });
+            }
+            return synapseOrtPromise;
+        }
+
+        async function fetchWithDownloadProgress(url, onProgress) {
+            const response = await fetch(url);
+            if (!response.ok) throw new Error(`HTTP ${response.status} ao baixar pacote de voz`);
+            const total = Number(response.headers.get('Content-Length') || 0);
+            if (!response.body) {
+                const buf = await response.arrayBuffer();
+                if (onProgress) onProgress(100);
+                return buf;
+            }
+            const reader = response.body.getReader();
+            const chunks = [];
+            let loaded = 0;
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                chunks.push(value);
+                loaded += value.length;
+                if (onProgress && total > 0) {
+                    onProgress((loaded / total) * 100);
+                }
+            }
+            const merged = new Uint8Array(loaded);
+            let offset = 0;
+            for (const c of chunks) {
+                merged.set(c, offset);
+                offset += c.length;
+            }
+            if (onProgress) onProgress(100);
+            return merged.buffer;
+        }
+
+        async function ensureLocalNeuralModelLoaded(spec, allowDownload = true, labelName = 'Synapse') {
+            if (synapseOnnxSessionCache.has(spec.id) && synapseModelConfigCache.has(spec.id)) {
+                return {
+                    session: synapseOnnxSessionCache.get(spec.id),
+                    config: synapseModelConfigCache.get(spec.id)
+                };
+            }
+
+            if (synapseActiveModelDownloadPromise) {
+                return await synapseActiveModelDownloadPromise;
+            }
+
+            const loaderTask = (async () => {
+                const onnxFileName = `${spec.id}.onnx`;
+                const cfgFileName = `${spec.id}.onnx.json`;
+
+                let cfgBuf = await SynapseVoiceStorage.getFile(cfgFileName);
+                let onnxBuf = await SynapseVoiceStorage.getFile(onnxFileName);
+
+                if (!cfgBuf || !onnxBuf) {
+                    if (!allowDownload) return null;
+                    updateSynapseVoiceDownloadUI(true, `Baixando voz neural ${labelName} (1ª vez)...`, 2);
+                    if (!cfgBuf) {
+                        cfgBuf = await fetchWithDownloadProgress(spec.configUrl);
+                        await SynapseVoiceStorage.saveFile(cfgFileName, cfgBuf);
+                    }
+                    if (!onnxBuf) {
+                        onnxBuf = await fetchWithDownloadProgress(spec.url, (pct) => {
+                            updateSynapseVoiceDownloadUI(true, `Baixando voz neural ${labelName}...`, pct);
+                        });
+                        await SynapseVoiceStorage.saveFile(onnxFileName, onnxBuf);
+                    }
+                    updateSynapseVoiceDownloadUI(true, `Inicializando motor neural ${labelName}...`, 100);
+                    refreshSynapseVoiceEngineStatus();
+                }
+
+                const config = JSON.parse(new TextDecoder('utf-8').decode(cfgBuf));
+                const ort = await getSynapseOrt();
+
+                // Mantém no máximo 1 sessão ONNX em RAM para evitar estouro de memória em celulares
+                for (const [oldId, oldSession] of synapseOnnxSessionCache.entries()) {
+                    if (oldId !== spec.id) {
+                        try { if (typeof oldSession.release === 'function') await oldSession.release(); } catch (e) {}
+                        synapseOnnxSessionCache.delete(oldId);
+                    }
+                }
+
+                const session = await ort.InferenceSession.create(onnxBuf, {
+                    executionProviders: ['wasm']
+                });
+                synapseModelConfigCache.set(spec.id, config);
+                synapseOnnxSessionCache.set(spec.id, session);
+                updateSynapseVoiceDownloadUI(false);
+                return { session, config };
+            })();
+
+            synapseActiveModelDownloadPromise = loaderTask;
+            try {
+                return await loaderTask;
+            } finally {
+                if (synapseActiveModelDownloadPromise === loaderTask) {
+                    synapseActiveModelDownloadPromise = null;
+                }
+            }
+        }
+
+        async function phonemizeTextForPiper(text, modelConfig) {
+            const task = async () => {
+                if (!synapsePhonemizerFactoryPromise) {
+                    synapsePhonemizerFactoryPromise = import(SYNAPSE_PHONEMIZER_ESM_URL).then(m => m.createPiperPhonemize);
+                }
+                const createPiperPhonemize = await synapsePhonemizerFactoryPromise;
+                const espeakVoice = (modelConfig?.espeak?.voice || 'pt-br').trim();
+                const cleanInput = String(text || '').replace(/\s+/g, ' ').trim();
+                const inputJson = JSON.stringify([{ text: cleanInput }]);
+
+                const outputs = [];
+                const mod = await createPiperPhonemize({
+                    print: (line) => {
+                        if (line && line.trim().startsWith('{')) {
+                            outputs.push(line.trim());
+                        }
+                    },
+                    printErr: () => {},
+                    locateFile: (file) => {
+                        if (file.endsWith('.wasm')) return SYNAPSE_PIPER_WASM_URL;
+                        if (file.endsWith('.data')) return SYNAPSE_PIPER_DATA_URL;
+                        return file;
+                    }
+                });
+
+                mod.callMain([
+                    '-l', espeakVoice,
+                    '--input', inputJson,
+                    '--espeak_data', '/espeak-ng-data'
+                ]);
+
+                const combinedIds = [];
+                for (const rawLine of outputs) {
+                    try {
+                        const parsed = JSON.parse(rawLine);
+                        if (Array.isArray(parsed.phonemes) && modelConfig?.phoneme_id_map) {
+                            const map = modelConfig.phoneme_id_map;
+                            const bos = map['^'] || [1];
+                            const pad = map['_'] || [0];
+                            const eos = map['$'] || [2];
+                            if (combinedIds.length === 0) combinedIds.push(...bos);
+                            for (const ph of parsed.phonemes) {
+                                const mapped = map[ph];
+                                if (Array.isArray(mapped)) {
+                                    combinedIds.push(...mapped, ...pad);
+                                }
+                            }
+                            combinedIds.push(...eos);
+                        } else if (Array.isArray(parsed.phoneme_ids)) {
+                            combinedIds.push(...parsed.phoneme_ids);
+                        }
+                    } catch (e) {}
+                }
+                return combinedIds;
+            };
+
+            const next = synapsePhonemizeQueue.then(task, task);
+            synapsePhonemizeQueue = next.catch(() => {});
+            return await next;
+        }
+
+        async function synthesizeLocalNeuralBatch(batchText, persona, userRate, userPitch, allowDownload = true) {
+            const lang = typeof currentLanguage !== 'undefined' ? currentLanguage : 'pt';
+            const spec = getSynapseLocalModelSpec(persona, lang);
+            const cacheKey = `local::${spec.id}::${persona.id}::${userRate.toFixed(2)}::${userPitch.toFixed(2)}::${batchText}`;
             if (synapseSpeechCache.has(cacheKey)) {
                 return synapseSpeechCache.get(cacheKey);
             }
 
-            const geminiKey = (localStorage.getItem('apiKey_GEMINI') || '').trim();
-            const openAiKey = (localStorage.getItem('apiKey_OPENAI') || '').trim();
-            const textChunk = cleanText.substring(0, 900);
+            const loaded = await ensureLocalNeuralModelLoaded(spec, allowDownload, persona.name);
+            if (!loaded) return null;
+
+            const { session, config } = loaded;
+            const ort = await getSynapseOrt();
+            const phonemeIds = await phonemizeTextForPiper(batchText, config);
+            if (!phonemeIds || phonemeIds.length < 3) return null;
+
+            const baseLenScale = config?.inference?.length_scale || 1.0;
+            const effectiveRate = Math.max(0.55, Math.min(1.85, (persona.baseRate || 1.0) * (userRate || 1.0)));
+            const lengthScale = baseLenScale / effectiveRate;
+            const noiseScale = persona.noiseScale ?? config?.inference?.noise_scale ?? 0.667;
+            const noiseW = config?.inference?.noise_w ?? 0.8;
+
+            const feeds = {
+                input: new ort.Tensor('int64', BigInt64Array.from(phonemeIds, x => BigInt(x)), [1, phonemeIds.length]),
+                input_lengths: new ort.Tensor('int64', BigInt64Array.from([BigInt(phonemeIds.length)]), [1]),
+                scales: new ort.Tensor('float32', Float32Array.from([noiseScale, lengthScale, noiseW]), [3])
+            };
+            if (config?.speaker_id_map && Object.keys(config.speaker_id_map).length > 0) {
+                feeds.sid = new ort.Tensor('int64', BigInt64Array.from([0n]), [1]);
+            }
+
+            const result = await session.run(feeds);
+            const outKey = Object.keys(result)[0];
+            const rawAudio = new Float32Array(result[outKey].data);
+            const sr = config?.audio?.sample_rate || 22050;
+
+            let processed = trimSilenceEdges(rawAudio, sr);
+            const targetPitch = (persona.dspPitch || 1.0) * (userPitch || 1.0);
+            processed = applyWsolaPitchShift(processed, sr, targetPitch);
+            processed = await applyStudioVocalMastering(processed, sr, persona);
+
+            const audioUrl = encodeFloat32ToWavBlobUrl(processed, sr);
+            if (synapseSpeechCache.size >= 18) {
+                const firstKey = synapseSpeechCache.keys().next().value;
+                synapseSpeechCache.delete(firstKey);
+            }
+            synapseSpeechCache.set(cacheKey, audioUrl);
+            return audioUrl;
+        }
+
+        async function synthesizeCloudNeuralAudio(cleanText, persona, rateScale, userPitch = 1.0) {
+            const cacheKey = `cloud::${persona.id}::${rateScale.toFixed(2)}::${userPitch.toFixed(2)}::${cleanText}`;
+            if (synapseSpeechCache.has(cacheKey)) {
+                return synapseSpeechCache.get(cacheKey);
+            }
+
+            const { geminiKey, openAiKey } = resolveCloudNeuralCredentials();
+            const textChunk = cleanText.substring(0, 850);
 
             if (geminiKey) {
                 const controller = new AbortController();
-                const timer = setTimeout(() => controller.abort(), 6500);
+                const timer = setTimeout(() => controller.abort(), 7500);
                 try {
                     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(geminiKey)}`, {
                         method: 'POST',
@@ -20992,14 +21808,18 @@ WITH CHECK (true);</code>
                             if (mime.includes('L16') || mime.includes('pcm')) {
                                 const rateMatch = mime.match(/rate=(\d+)/);
                                 const sr = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
-                                audioUrl = pcmL16ToWavBlobUrl(inlinePart.inlineData.data, sr);
+                                let pcm = trimSilenceEdges(pcmL16ToFloat32(inlinePart.inlineData.data), sr);
+                                if (Math.abs((userPitch || 1.0) - 1.0) > 0.02) {
+                                    pcm = applyWsolaPitchShift(pcm, sr, userPitch);
+                                }
+                                audioUrl = encodeFloat32ToWavBlobUrl(pcm, sr);
                             } else {
                                 const bin = atob(inlinePart.inlineData.data);
                                 const arr = new Uint8Array(bin.length);
                                 for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
                                 audioUrl = URL.createObjectURL(new Blob([arr], { type: mime || 'audio/wav' }));
                             }
-                            if (synapseSpeechCache.size >= 12) {
+                            if (synapseSpeechCache.size >= 18) {
                                 const firstKey = synapseSpeechCache.keys().next().value;
                                 synapseSpeechCache.delete(firstKey);
                             }
@@ -21014,7 +21834,7 @@ WITH CHECK (true);</code>
 
             if (openAiKey) {
                 const controller = new AbortController();
-                const timer = setTimeout(() => controller.abort(), 6500);
+                const timer = setTimeout(() => controller.abort(), 7500);
                 try {
                     const res = await fetch('https://api.openai.com/v1/audio/speech', {
                         method: 'POST',
@@ -21034,7 +21854,7 @@ WITH CHECK (true);</code>
                     if (res.ok) {
                         const blob = await res.blob();
                         const audioUrl = URL.createObjectURL(blob);
-                        if (synapseSpeechCache.size >= 12) {
+                        if (synapseSpeechCache.size >= 18) {
                             const firstKey = synapseSpeechCache.keys().next().value;
                             synapseSpeechCache.delete(firstKey);
                         }
@@ -21048,87 +21868,107 @@ WITH CHECK (true);</code>
             return null;
         }
 
-        function speakWithHumanizedProsody(cleanText, persona, userRate, userPitch, token) {
-            if (typeof window === 'undefined' || !window.speechSynthesis) {
-                resetSpeechTriggerButton();
-                if (typeof showAppToast === 'function') {
-                    showAppToast('Leitor de voz indisponível neste navegador.', 'error');
-                }
-                return;
+        function speakWithSystemEmergencyFallback(cleanText, persona, userRate, userPitch, token) {
+            if (!isSystemTtsFallbackAllowed() || typeof window === 'undefined' || !window.speechSynthesis) {
+                return false;
             }
-
-            const chunks = segmentSpeechClauses(cleanText);
-            if (!chunks.length) {
-                resetSpeechTriggerButton();
-                return;
-            }
+            const chunks = segmentSpeechClauses(cleanText, 125);
+            if (!chunks.length) return false;
 
             const langMap = { pt: 'pt-BR', en: 'en-US', es: 'es-ES' };
-            const targetLang = langMap[currentLanguage] || 'pt-BR';
-            const backendVoice = selectBestAcousticBackendVoice(persona, currentLanguage);
-
+            const targetLang = langMap[typeof currentLanguage !== 'undefined' ? currentLanguage : 'pt'] || 'pt-BR';
             let idx = 0;
+
             const speakNextChunk = () => {
                 if (token !== activeSpeechToken) return;
                 if (idx >= chunks.length) {
                     resetSpeechTriggerButton();
                     return;
                 }
-
                 const phrase = chunks[idx];
                 const utt = new SpeechSynthesisUtterance(phrase);
-                utt.lang = (backendVoice && backendVoice.lang) ? backendVoice.lang : targetLang;
-                if (backendVoice) utt.voice = backendVoice;
-
-                // Modulação humanizada de entonação e ritmo por contexto frasal
-                const isQuestion = phrase.endsWith('?');
-                const isExclamation = phrase.endsWith('!');
-                const isAside = /^\(.*\)$/.test(phrase);
-                const drift = ((idx % 3) - 1) * (persona.pitchVariance * 0.65);
-
-                let phrasePitch = persona.basePitch * userPitch + drift;
-                let phraseRate = persona.baseRate * userRate;
-
-                if (isQuestion) {
-                    phrasePitch *= 1.06;
-                    phraseRate *= 0.97;
-                } else if (isExclamation) {
-                    phrasePitch *= 1.03;
-                    phraseRate *= 1.02;
-                } else if (isAside) {
-                    phrasePitch *= 0.95;
-                    phraseRate *= 0.95;
-                }
-
-                utt.pitch = Math.min(Math.max(phrasePitch, 0.72), 1.38);
-                utt.rate = Math.min(Math.max(phraseRate, 0.65), 1.65);
-                utt.volume = 1.0;
-
-                const isSentenceEnd = /[.!?]$/.test(phrase);
-                const pauseMs = Math.round((isSentenceEnd ? 240 : 95) * (persona.pauseFactor || 1.0));
-
+                utt.lang = targetLang;
+                utt.pitch = Math.min(Math.max((persona.basePitch || 1.0) * userPitch, 0.75), 1.35);
+                utt.rate = Math.min(Math.max((persona.baseRate || 1.0) * userRate, 0.65), 1.65);
                 utt.onend = () => {
                     if (token !== activeSpeechToken) return;
                     idx++;
-                    activeSpeechPauseTimer = setTimeout(speakNextChunk, pauseMs);
+                    activeSpeechPauseTimer = setTimeout(speakNextChunk, 120);
                 };
                 utt.onerror = () => {
                     if (token !== activeSpeechToken) return;
                     idx++;
                     activeSpeechPauseTimer = setTimeout(speakNextChunk, 60);
                 };
-
                 window.speechSynthesis.speak(utt);
             };
-
             speakNextChunk();
+            return true;
         }
 
-        async function speakText(text, triggerBtn = null) {
-            triggerPulse();
+        function playAudioUrlAwait(audioUrl, playbackRate, token) {
+            return new Promise((resolve) => {
+                if (token !== activeSpeechToken) {
+                    resolve('cancelled');
+                    return;
+                }
+                const audio = new Audio(audioUrl);
+                audio.playbackRate = playbackRate;
+                activeAudioPlayer = audio;
+                audio.onended = () => {
+                    if (activeAudioPlayer === audio) activeAudioPlayer = null;
+                    resolve('ended');
+                };
+                audio.onerror = () => {
+                    if (activeAudioPlayer === audio) activeAudioPlayer = null;
+                    resolve('error');
+                };
+                audio.play().catch(() => {
+                    if (activeAudioPlayer === audio) activeAudioPlayer = null;
+                    resolve('error');
+                });
+            });
+        }
+
+        async function preloadSelectedSynapseVoice() {
+            const voiceId = document.getElementById('speech-voice')?.value || localStorage.getItem('speech_voice_selected') || 'synapse_aurora';
+            const persona = getSynapseVoicePersona(voiceId);
+            const lang = typeof currentLanguage !== 'undefined' ? currentLanguage : 'pt';
+            const spec = getSynapseLocalModelSpec(persona, lang);
+            try {
+                await ensureLocalNeuralModelLoaded(spec, true, persona.name);
+                await refreshSynapseVoiceEngineStatus();
+                if (typeof showAppToast === 'function') {
+                    showAppToast(`Voz própria ${persona.name} (${spec.label}) pronta para uso offline! ✨`, 'success');
+                }
+            } catch (err) {
+                updateSynapseVoiceDownloadUI(false);
+                if (typeof showAppToast === 'function') {
+                    showAppToast(`Erro ao baixar voz ${persona.name}. Verifique a conexão com a internet.`, 'error');
+                }
+            }
+        }
+
+        async function clearSynapseVoiceCache() {
+            stopSynapseSpeech();
+            for (const session of synapseOnnxSessionCache.values()) {
+                try { if (typeof session.release === 'function') await session.release(); } catch (e) {}
+            }
+            synapseOnnxSessionCache.clear();
+            synapseModelConfigCache.clear();
+            synapseSpeechCache.clear();
+            await SynapseVoiceStorage.clearAll();
+            await refreshSynapseVoiceEngineStatus();
+            if (typeof showAppToast === 'function') {
+                showAppToast('Cache de vozes neurais limpo com sucesso.', 'info');
+            }
+        }
+
+        async function speakText(text, triggerBtn = null, options = {}) {
+            const autoTriggered = Boolean(options && options.autoTriggered);
+            if (!autoTriggered) triggerPulse();
             if (!text) return;
 
-            // Se tocou no botão que já está narrando, alterna para Parar
             if (triggerBtn && activeSpeechBtn === triggerBtn) {
                 stopSynapseSpeech();
                 return;
@@ -21163,55 +22003,115 @@ WITH CHECK (true);</code>
             const userPitch = inputPitch ? parseFloat(inputPitch.value) || 1.0 : 1.0;
 
             if (typeof addLog === 'function') {
-                addLog(`Voz Synapse ativada: ${persona.name} (${persona.tagline}) • ${userRate.toFixed(1)}x`, "info");
+                addLog(`Voz Própria Synapse: ${persona.name} (${persona.tagline}) • ${userRate.toFixed(1)}x`, "info");
             }
 
-            // Tenta motor Neural HD em nuvem se chave compatível estiver configurada
-            const neuralUrl = await synthesizeCloudNeuralAudio(cleanText, persona, persona.baseRate * userRate);
-            if (token !== activeSpeechToken) return;
+            const cloudCreds = resolveCloudNeuralCredentials();
+            const hasCloudKey = Boolean(cloudCreds.geminiKey || cloudCreds.openAiKey);
+            const batches = groupSpeechBatches(cleanText, 125, 240);
+            if (!batches.length) {
+                resetSpeechTriggerButton();
+                return;
+            }
 
-            if (neuralUrl) {
+            const synthesizeBatch = async (batchText) => {
+                if (token !== activeSpeechToken) return { url: null, mode: null };
+
+                if (hasCloudKey) {
+                    const cloudUrl = await synthesizeCloudNeuralAudio(batchText, persona, (persona.baseRate || 1.0) * userRate, userPitch);
+                    if (cloudUrl) return { url: cloudUrl, mode: 'cloud' };
+                }
+
                 try {
-                    const audio = new Audio(neuralUrl);
-                    audio.playbackRate = Math.min(Math.max(userRate, 0.7), 1.6);
-                    activeAudioPlayer = audio;
-                    audio.onended = () => {
-                        if (token === activeSpeechToken) {
-                            activeAudioPlayer = null;
-                            resetSpeechTriggerButton();
-                        }
-                    };
-                    audio.onerror = () => {
-                        if (token === activeSpeechToken) {
-                            activeAudioPlayer = null;
-                            speakWithHumanizedProsody(cleanText, persona, userRate, userPitch, token);
-                        }
-                    };
-                    await audio.play();
-                    return;
-                } catch (playErr) {
-                    activeAudioPlayer = null;
+                    const allowDownload = !autoTriggered;
+                    const localUrl = await synthesizeLocalNeuralBatch(batchText, persona, userRate, userPitch, allowDownload);
+                    if (localUrl) return { url: localUrl, mode: 'local' };
+                } catch (err) {
+                    console.warn('[Synapse Neural Local TTS]', err);
+                    updateSynapseVoiceDownloadUI(false);
+                }
+                return { url: null, mode: null };
+            };
+
+            let nextPromise = synthesizeBatch(batches[0]);
+            let playedAny = false;
+
+            for (let i = 0; i < batches.length; i++) {
+                if (token !== activeSpeechToken) return;
+                const result = await nextPromise;
+                if (token !== activeSpeechToken) return;
+
+                if (i + 1 < batches.length && result && result.url) {
+                    nextPromise = synthesizeBatch(batches[i + 1]);
+                } else {
+                    nextPromise = null;
+                }
+
+                if (!result || !result.url) {
+                    break;
+                }
+
+                if (triggerBtn && activeSpeechBtn === triggerBtn) {
+                    triggerBtn.innerHTML = triggerBtn.classList.contains('chat-action-pill')
+                        ? '<span>⏹️</span><span>Parar</span>'
+                        : '⏹️';
+                }
+
+                const playbackRate = result.mode === 'cloud'
+                    ? Math.min(Math.max(userRate, 0.7), 1.6)
+                    : 1.0;
+
+                const status = await playAudioUrlAwait(result.url, playbackRate, token);
+                if (token !== activeSpeechToken || status === 'cancelled') return;
+                if (status === 'error') break;
+                playedAny = true;
+
+                if (i + 1 < batches.length) {
+                    const pauseMs = Math.round(115 * (persona.pauseFactor || 1.0));
+                    await new Promise(res => {
+                        activeSpeechPauseTimer = setTimeout(() => {
+                            activeSpeechPauseTimer = null;
+                            res();
+                        }, pauseMs);
+                    });
                 }
             }
 
-            // Fallback instantâneo e offline com motor de prosódia humanizada Synapse
-            speakWithHumanizedProsody(cleanText, persona, userRate, userPitch, token);
+            if (token !== activeSpeechToken) return;
+            if (playedAny) {
+                resetSpeechTriggerButton();
+                return;
+            }
+
+            // Só utiliza voz do sistema se o usuário tiver habilitado o fallback de emergência explicitamente
+            if (speakWithSystemEmergencyFallback(cleanText, persona, userRate, userPitch, token)) {
+                return;
+            }
+
+            resetSpeechTriggerButton();
+            if (!autoTriggered && typeof showAppToast === 'function') {
+                showAppToast(
+                    'Não foi possível carregar a voz própria Synapse agora. Verifique sua conexão na 1ª utilização.',
+                    'error'
+                );
+            }
         }
 
         function testSelectedVoice() {
             const btn = document.getElementById('btn-test-voice');
             const voiceId = document.getElementById('speech-voice')?.value || localStorage.getItem('speech_voice_selected') || 'synapse_aurora';
             const persona = getSynapseVoicePersona(voiceId);
+            const isMale = persona.gender === 'male';
 
-            let testMsg = `Olá! Eu sou ${persona.name}, sua voz personalizada no Synapse. Com pausas naturais e entonação equilibrada, estou pronta para conversar com você.`;
+            let testMsg = `Olá! Eu sou ${persona.name}, sua voz personalizada no Synapse. Com pausas naturais e entonação equilibrada, estou ${isMale ? 'pronto' : 'pronta'} para conversar com você.`;
             if (typeof currentLanguage !== 'undefined') {
                 if (currentLanguage === 'en') {
                     testMsg = `Hello! I'm ${persona.name}, your custom Synapse voice. With natural pacing and balanced tone, I'm ready to assist you.`;
                 } else if (currentLanguage === 'es') {
-                    testMsg = `¡Hola! Soy ${persona.name}, tu voz personalizada en Synapse. Con pausas naturales y tono equilibrado, estoy lista para ayudarte.`;
+                    testMsg = `¡Hola! Soy ${persona.name}, tu voz personalizada en Synapse. Con pausas naturales y tono equilibrado, estoy ${isMale ? 'listo' : 'lista'} para ayudarte.`;
                 }
             }
-            speakText(testMsg, btn);
+            speakText(testMsg, btn, { autoTriggered: false });
         }
 
         let recognition = null;
@@ -25456,7 +26356,7 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem tags markdown ou wraps):
             showAppToast(`Olá, ${displayName}! Sessão segura em nuvem ativa. ✨`, "success");
             
             // 4. Ler em voz alta para confirmação por som!
-            speakText(`Olá ${displayName}! Conexão estabelecida com sucesso.`);
+            speakText(`Olá ${displayName}! Conexão estabelecida com sucesso.`, null, { autoTriggered: true });
             
             addLog(`Sessão segura ativa sincronizada e personalizada para: ${displayName}`, "success");
         }
