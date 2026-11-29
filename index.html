@@ -13373,7 +13373,7 @@ WITH CHECK (true);</code>
 
             // Registro do Service Worker (Necessário para o app baixar)
             if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('./sw.js?v=38')
+                navigator.serviceWorker.register('./sw.js?v=39')
                 .then(reg => {
                     addLog("Service Worker / PWA registrado na malha local.", "success");
                     // Força a verificação de atualizações no script do Service Worker
@@ -13391,6 +13391,9 @@ WITH CHECK (true);</code>
                     if (!activeController) {
                         // First time activation and claiming, no need to reload
                         activeController = navigator.serviceWorker.controller;
+                        return;
+                    }
+                    if (typeof isSynapsePortalModeActive === 'function' && isSynapsePortalModeActive()) {
                         return;
                     }
                     refreshing = true;
@@ -26532,7 +26535,8 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem tags markdown ou wraps):
                     
                     localStorage.setItem('supabase_last_backup_time', new Date().toLocaleString());
                     const portalOverlayEl = document.getElementById('synapse-auth-portal-overlay');
-                    if (!portalOverlayEl || portalOverlayEl.style.display !== 'flex') {
+                    const portalBusy = typeof isSynapsePortalModeActive === 'function' && isSynapsePortalModeActive();
+                    if (!portalBusy && (!portalOverlayEl || portalOverlayEl.style.display !== 'flex')) {
                         updateAuthUI();
                     }
                     
@@ -27782,6 +27786,9 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem tags markdown ou wraps):
                     if (data.session) {
                         supabaseSession = data.session;
                         localStorage.setItem('supabase_auth_session', JSON.stringify(supabaseSession));
+                        if (window.pendingSynapsePortalRequest) {
+                            window._synapseJustAuthenticatedForPortal = true;
+                        }
                         updateAuthUI();
                         addLog(`Conta criada e autenticada com sucesso como ${email}!`, "success");
                         const displayName = getDisplayName(supabaseSession);
@@ -27856,6 +27863,9 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem tags markdown ou wraps):
                     window.isPasswordRecoveryPending = false;
                     supabaseSession = data;
                     localStorage.setItem('supabase_auth_session', JSON.stringify(supabaseSession));
+                    if (window.pendingSynapsePortalRequest) {
+                        window._synapseJustAuthenticatedForPortal = true;
+                    }
                     
                     updateAuthUI();
                     
@@ -28557,6 +28567,9 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem tags markdown ou wraps):
                     // Salva a sessão localmente
                     supabaseSession = data;
                     localStorage.setItem('supabase_auth_session', JSON.stringify(supabaseSession));
+                    if (window.pendingSynapsePortalRequest) {
+                        window._synapseJustAuthenticatedForPortal = true;
+                    }
                     
                     updateAuthUI();
                     
@@ -31622,11 +31635,47 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem tags markdown ou wraps):
         const SYNAPSE_HUB_LOGS_KEY = 'synapse_connected_app_logs_v1';
         const SYNAPSE_HUB_PORTAL_URL_KEY = 'synapse_hub_portal_url_v1';
         const SYNAPSE_PENDING_PORTAL_KEY = 'synapse_pending_portal_request_v1';
+        const SYNAPSE_APPROVED_APPS_KEY = 'synapse_approved_apps_v1';
         window.pendingSynapsePortalRequest = window.pendingSynapsePortalRequest || null;
         window.activeSynapsePortalContext = window.activeSynapsePortalContext || null;
+        window._synapseJustAuthenticatedForPortal = false;
         let lastPortalSandboxCopyPayload = '';
         let currentHubTab = 'apps';
         let currentHubAppsFilter = 'all';
+
+        function getApprovedSynapseApps() {
+            try {
+                const raw = localStorage.getItem(SYNAPSE_APPROVED_APPS_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function isSynapseAppApproved(appId) {
+            if (!appId) return false;
+            return getApprovedSynapseApps().includes(String(appId));
+        }
+
+        function markSynapseAppApproved(appId) {
+            if (!appId) return;
+            try {
+                const list = getApprovedSynapseApps();
+                if (!list.includes(String(appId))) {
+                    list.push(String(appId));
+                    localStorage.setItem(SYNAPSE_APPROVED_APPS_KEY, JSON.stringify(list));
+                }
+            } catch (e) {}
+        }
+
+        function revokeSynapseAppApproval(appId) {
+            if (!appId) return;
+            try {
+                const filtered = getApprovedSynapseApps().filter(id => id !== String(appId));
+                localStorage.setItem(SYNAPSE_APPROVED_APPS_KEY, JSON.stringify(filtered));
+            } catch (e) {}
+        }
 
         function escapeSynapseHtml(value) {
             return String(value ?? '')
@@ -32078,6 +32127,7 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem tags markdown ou wraps):
             apps[idx].status = 'revoked';
             apps[idx].updatedAt = new Date().toISOString();
             saveConnectedApps(apps);
+            revokeSynapseAppApproval(appId);
             renderConnectedAppsList();
             renderOpenedAppsLog();
             if (typeof showAppToast === 'function') {
@@ -32192,6 +32242,7 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem tags markdown ou wraps):
             }
 
             saveConnectedApps(apps);
+            revokeSynapseAppApproval(appId);
             renderConnectedAppsList();
             renderOpenedAppsLog();
             if (typeof showAppToast === 'function') {
@@ -32250,6 +32301,7 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem tags markdown ou wraps):
             const performDelete = () => {
                 const updated = getConnectedApps().filter(a => a.id !== appId);
                 saveConnectedApps(updated);
+                revokeSynapseAppApproval(appId);
                 const updatedLogs = getOpenedAppsLogs().filter(l => l.appId !== appId);
                 saveOpenedAppsLogs(updatedLogs);
                 renderConnectedAppsList();
@@ -32275,6 +32327,7 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem tags markdown ou wraps):
             const doWipe = () => {
                 saveConnectedApps([]);
                 saveOpenedAppsLogs([]);
+                try { localStorage.removeItem(SYNAPSE_APPROVED_APPS_KEY); } catch (e) {}
                 renderConnectedAppsList();
                 renderOpenedAppsLog();
                 if (typeof showAppToast === 'function') showAppToast('Todos os aplicativos e logs foram apagados.', 'info');
@@ -32571,14 +32624,20 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem tags markdown ou wraps):
         function buildSynapseCompactCredentials(app) {
             const cfg = getSynapsePublicAuthConfig();
             const callbackValue = app.redirectUri || 'AUTO_CURRENT_URL';
+            const authTemplate = `${cfg.portalUrl}?synapse_auth=1&app_id=${encodeURIComponent(app.id)}&app_name=${encodeURIComponent(app.name)}&redirect_uri={URL_DESTE_APP}&state={STATE}`;
             return [
                 '=== CREDENCIAL SYNAPSE SSO ===',
                 `APP_NAME=${app.name}`,
                 `APP_ID=${app.id}`,
                 `SYNAPSE_PORTAL_URL=${cfg.portalUrl}`,
                 `CALLBACK_URL=${callbackValue}`,
+                `AUTH_URL_TEMPLATE=${authTemplate}`,
+                'RETURN_MODE=hash_or_postMessage',
+                'RETURN_HASH_KEYS=synapse_access_token,synapse_refresh_token,synapse_uid,synapse_email,synapse_name,synapse_app_id,state,synapse_error',
+                'POSTMESSAGE_EVENTS=SYNAPSE_AUTH_SUCCESS,SYNAPSE_AUTH_ERROR',
                 `AUTH_API_URL=${cfg.supabaseUrl}`,
                 `PUBLIC_ANON_KEY=${cfg.anonKey}`,
+                'NOTA_OBRIGATORIA=Ao clicar em Entrar com Synapse, abra AUTH_URL_TEMPLATE em popup (window.open) ou redirecionamento top-level (nunca em iframe e nunca sem ?synapse_auth=1). Ao retornar com #synapse_access_token ou SYNAPSE_AUTH_SUCCESS, autentique o usuario no app imediatamente.',
                 '=== FIM DA CREDENCIAL ==='
             ].join('\n');
         }
@@ -32586,45 +32645,90 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem tags markdown ou wraps):
         function buildSynapseCredentialPayload(app) {
             const cfg = getSynapsePublicAuthConfig();
             const exactName = app.name;
-            const callbackRule = app.redirectUri
-                ? `Use "${app.redirectUri}" (ou \`window.location.origin + window.location.pathname\` se o app estiver hospedado em outro endereço http/https diferente de SYNAPSE_PORTAL_URL).`
-                : 'Use `window.location.origin + window.location.pathname` quando estiver em http/https (desde que NÃO seja a própria URL do Synapse).';
+            const callbackFallbackJs = app.redirectUri
+                ? JSON.stringify(app.redirectUri)
+                : '(window.location.href.startsWith("http") ? window.location.href.split("#")[0] : "")';
 
             return [
-                `Conecte o sistema de login do aplicativo "${exactName}" à Central de Contas do Synapse usando exatamente os dados abaixo.`,
+                `Conecte o botão "Entrar com Synapse" do aplicativo "${exactName}" à Central de Contas do Synapse usando EXATAMENTE o código e as credenciais abaixo.`,
                 '',
                 buildSynapseCompactCredentials(app),
                 '',
-                'REGRAS OBRIGATÓRIAS (PARA NÃO ABRIR O SYNAPSE DENTRO DO APP E NÃO ERRAR O NOME):',
-                `1. USE EXATAMENTE o nome \`${exactName}\` no parâmetro \`app_name=${encodeURIComponent(exactName)}\` e \`app_id=${app.id}\`. Nunca envie "Synapse" como app_name.`,
-                '2. NUNCA abra `SYNAPSE_PORTAL_URL` dentro de um `<iframe>` e NUNCA navegue para `SYNAPSE_PORTAL_URL` pura sem parâmetros — isso abriria o app Synapse inteiro em vez da tela de conexão.',
-                '3. `redirect_uri` deve ser a URL DESTE aplicativo atual (para onde o usuário volta após logar), NUNCA a `SYNAPSE_PORTAL_URL`. ' + callbackRule,
+                'REGRAS CRÍTICAS (PARA NÃO ABRIR TELA INTERNA DO SYNAPSE NEM IFRAME):',
+                `1. NUNCA abra "${cfg.portalUrl}" dentro de um <iframe> e NUNCA navegue sem os parâmetros \`?synapse_auth=1&app_id=...&redirect_uri=...\`.`,
+                `2. USE EXATAMENTE \`APP_ID = "${app.id}"\` e \`APP_NAME = "${exactName}"\`.`,
+                '3. Sempre envie `redirect_uri` com a URL HTTP/HTTPS REAL deste aplicativo (onde o usuário deve retornar já logado). Se o app estiver rodando dentro de um iframe de preview, use `window.open(...)` — nunca `window.location.assign` dentro do iframe.',
+                '4. Ao voltar do Synapse (via `window.location.hash` OU `window.addEventListener("message")`), salve os dados no `localStorage` e ENTRE IMEDIATAMENTE na área logada do aplicativo (nunca deixe o usuário na tela de login).',
                 '',
-                'PASSO A PASSO DE IMPLEMENTAÇÃO DO BOTÃO "Entrar com Synapse":',
-                '1. Ao carregar a página, verifique primeiro se já existe retorno de autenticação em `window.location.hash`:',
-                '   - Leia `const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));`',
-                '   - Se houver `hashParams.get("synapse_error")`, exiba a mensagem amigável de erro/bloqueio e limpe o hash.',
-                '   - Se houver `hashParams.get("synapse_access_token")`: confira se `hashParams.get("state")` bate com o salvo em `sessionStorage`, salve os dados (`synapse_access_token`, `synapse_refresh_token`, `synapse_uid`, `synapse_email`, `synapse_name`, `synapse_app_id`) no `localStorage`, e limpe o hash com `window.history.replaceState(null, "", window.location.pathname + window.location.search)`.',
+                'CÓDIGO COMPLETO PRONTO PARA USAR NO APP (COPIE E INTEGRE):',
+                '```js',
+                `const SYNAPSE_SSO = {`,
+                `  appId: ${JSON.stringify(app.id)},`,
+                `  appName: ${JSON.stringify(exactName)},`,
+                `  portalUrl: ${JSON.stringify(cfg.portalUrl)},`,
+                `  callbackUrl: ${callbackFallbackJs}`,
+                `};`,
                 '',
-                '2. Quando o usuário clicar em "Entrar com Synapse":',
-                '   - Gere `const state = crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2);` e salve em `sessionStorage.setItem("synapse_sso_state", state)`.',
-                `   - Monte \`redirectUri\` válido com a URL deste app (não a do Synapse).`,
-                `   - Monte a URL completa do portal:`,
-                `     \`const authUrl = "${cfg.portalUrl}?synapse_auth=1&app_id=${encodeURIComponent(app.id)}&app_name=${encodeURIComponent(exactName)}&redirect_uri=" + encodeURIComponent(redirectUri) + "&state=" + encodeURIComponent(state);\``,
-                '   - Tente primeiro popup: `const popup = window.open(authUrl + "&mode=popup", "synapse_sso_login", "width=460,height=700");`',
-                '   - Se `popup` abrir, escute `window.addEventListener("message", ...)` verificando `event.origin === new URL("' + cfg.portalUrl + '").origin`:',
-                '     - Se `event.data?.type === "SYNAPSE_AUTH_SUCCESS"`, valide `state`, salve a sessão e entre no app.',
-                '     - Se `event.data?.type === "SYNAPSE_AUTH_ERROR"`, mostre o erro (`event.data.message`).',
-                '   - Se `!popup || popup.closed` (navegador móvel/PWA bloqueou popup): redirecione na mesma guia usando `window.location.assign(authUrl + "&mode=redirect")` (não acesse `window.top` sem `try/catch` para evitar erro cross-origin).',
+                `function saveSynapseSessionAndEnter(data) {`,
+                `  const session = {`,
+                `    accessToken: data.synapse_access_token,`,
+                `    refreshToken: data.synapse_refresh_token || "",`,
+                `    uid: data.synapse_uid || "",`,
+                `    email: data.synapse_email || "",`,
+                `    name: data.synapse_name || (data.synapse_email ? data.synapse_email.split("@")[0] : "Usuário Synapse"),`,
+                `    appId: data.synapse_app_id || SYNAPSE_SSO.appId`,
+                `  };`,
+                `  localStorage.setItem("synapse_sso_session", JSON.stringify(session));`,
+                `  // CHAME AQUI A FUNÇÃO DO SEU APP QUE ABRE A TELA PRINCIPAL LOGADA COM (session)`,
+                `}`,
                 '',
-                '3. (Opcional) Login/Cadastro direto por e-mail e senha na mesma base de usuários do Synapse:',
-                `   - Login: POST ${cfg.supabaseUrl}/auth/v1/token?grant_type=password (header "apikey: ${cfg.anonKey}", JSON { email, password })`,
-                `   - Cadastro: POST ${cfg.supabaseUrl}/auth/v1/signup (header "apikey: ${cfg.anonKey}", JSON { email, password })`,
-                `   - Perfil atual: GET ${cfg.supabaseUrl}/auth/v1/user (headers "apikey: ${cfg.anonKey}" e "Authorization: Bearer <ACCESS_TOKEN>")`,
+                `function handleSynapseReturnOnLoad() {`,
+                `  const rawHash = window.location.hash.replace(/^#/, "");`,
+                `  const rawSearch = window.location.search.replace(/^\\?/, "");`,
+                `  const params = rawHash.includes("synapse_") ? new URLSearchParams(rawHash) : (rawSearch.includes("synapse_") ? new URLSearchParams(rawSearch) : null);`,
+                `  if (!params) return false;`,
+                `  if (params.get("synapse_error")) {`,
+                `    alert("Falha no login Synapse: " + params.get("synapse_error"));`,
+                `    window.history.replaceState(null, "", window.location.pathname + window.location.search);`,
+                `    return false;`,
+                `  }`,
+                `  const token = params.get("synapse_access_token");`,
+                `  if (!token) return false;`,
+                `  const expectedState = sessionStorage.getItem("synapse_sso_state");`,
+                `  const returnedState = params.get("state") || "";`,
+                `  if (expectedState && returnedState && expectedState !== returnedState) return false;`,
+                `  sessionStorage.removeItem("synapse_sso_state");`,
+                `  saveSynapseSessionAndEnter(Object.fromEntries(params.entries()));`,
+                `  window.history.replaceState(null, "", window.location.pathname);`,
+                `  return true;`,
+                `}`,
                 '',
-                '4. Segurança e interface:',
-                '   - Use apenas a `PUBLIC_ANON_KEY`; nunca exponha chaves privadas/admin.',
-                '   - Mostre na tela o usuário conectado (nome, e-mail) e um botão "Sair da conta".'
+                `window.addEventListener("message", (event) => {`,
+                `  if (event.origin !== new URL(SYNAPSE_SSO.portalUrl).origin) return;`,
+                `  if (event.data?.type === "SYNAPSE_AUTH_SUCCESS" && event.data?.synapse_access_token) {`,
+                `    saveSynapseSessionAndEnter(event.data);`,
+                `  } else if (event.data?.type === "SYNAPSE_AUTH_ERROR") {`,
+                `    alert(event.data.message || "Conexão cancelada.");`,
+                `  }`,
+                `});`,
+                '',
+                `function loginWithSynapse() {`,
+                `  const state = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2));`,
+                `  sessionStorage.setItem("synapse_sso_state", state);`,
+                `  const currentHttp = window.location.href.startsWith("http") ? window.location.href.split("#")[0] : "";`,
+                `  const redirectUri = (currentHttp && !currentHttp.startsWith(SYNAPSE_SSO.portalUrl)) ? currentHttp : SYNAPSE_SSO.callbackUrl;`,
+                `  const authUrl = SYNAPSE_SSO.portalUrl + "?synapse_auth=1&app_id=" + encodeURIComponent(SYNAPSE_SSO.appId) + "&app_name=" + encodeURIComponent(SYNAPSE_SSO.appName) + "&redirect_uri=" + encodeURIComponent(redirectUri) + "&state=" + encodeURIComponent(state);`,
+                `  const popup = window.open(authUrl + "&mode=popup", "synapse_sso_login", "width=460,height=720");`,
+                `  if (!popup || popup.closed) {`,
+                `    const inIframe = window.self !== window.top;`,
+                `    if (inIframe) {`,
+                `      try { window.top.location.href = authUrl + "&mode=redirect"; } catch (e) { window.open(authUrl + "&mode=popup", "_blank"); }`,
+                `    } else {`,
+                `      window.location.assign(authUrl + "&mode=redirect");`,
+                `    }`,
+                `  }`,
+                `}`,
+                '```'
             ].join('\n');
         }
 
@@ -32676,7 +32780,7 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem tags markdown ou wraps):
             const text = buildSynapseCompactCredentials(app);
             copyTextToClipboardWithFallback(text).then(() => {
                 if (typeof showAppToast === 'function') {
-                    showAppToast(`Credenciais puras de "${app.name}" copiadas!`, 'success');
+                    showAppToast(`Credenciais completas de "${app.name}" copiadas!`, 'success');
                 }
             });
         }
@@ -32712,6 +32816,7 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem tags markdown ou wraps):
 
         function exitSynapsePortalUiMode() {
             document.body.classList.remove('synapse-sso-portal-mode');
+            window._synapseJustAuthenticatedForPortal = false;
             try {
                 sessionStorage.removeItem(SYNAPSE_PENDING_PORTAL_KEY);
             } catch (e) {}
@@ -32738,6 +32843,8 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem tags markdown ou wraps):
                 const connectFlag = getParam('synapse_connect').toLowerCase();
                 const rawAppId = getParam('app_id', 'client_id', 'appId').trim();
                 const rawRedirectParam = getParam('redirect_uri', 'redirect_url', 'callback_url', 'callback', 'return_url');
+                const promptParam = getParam('prompt').toLowerCase();
+                const explicitSandbox = getParam('sandbox', 'test_mode').toLowerCase();
 
                 const isPortal =
                     authFlag === '1' ||
@@ -32778,17 +32885,33 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem tags markdown ou wraps):
                         redirectUri = regRedirect;
                     }
                 }
+                let referrerOrigin = '';
+                try {
+                    const refUri = sanitizeSynapseRedirectUri(document.referrer || '');
+                    if (refUri && !isSameSynapsePortalUrl(refUri, cfg.portalUrl)) {
+                        referrerOrigin = new URL(refUri).origin;
+                        if (!redirectUri) {
+                            redirectUri = refUri;
+                        }
+                    }
+                } catch (e) {}
+
                 const state = getParam('state').trim().slice(0, 128);
-                const mode = getParam('mode').toLowerCase() === 'popup' || !!window.opener ? 'popup' : 'redirect';
+                const hasOpener = Boolean(window.opener);
+                const mode = (getParam('mode').toLowerCase() === 'popup' || hasOpener) ? 'popup' : 'redirect';
+                const isTestMode = explicitSandbox === '1' || explicitSandbox === 'true';
+                const forceConsent = promptParam === 'consent' || promptParam === 'select_account' || isTestMode;
 
                 const previousJson = sessionStorage.getItem(SYNAPSE_PENDING_PORTAL_KEY);
                 const reqObj = {
                     appId: appId,
                     appName: appName,
                     redirectUri: redirectUri,
+                    referrerOrigin: referrerOrigin,
                     state: state,
                     mode: mode,
-                    isTestMode: !redirectUri && !window.opener
+                    isTestMode: isTestMode,
+                    forceConsent: forceConsent
                 };
                 window.pendingSynapsePortalRequest = reqObj;
                 try {
@@ -32827,13 +32950,15 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem tags markdown ou wraps):
                 return;
             }
 
-            let hostLabel = 'Conexão externa pronta para autorizar após o login';
+            let hostLabel = 'Faça login no Synapse para entrar automaticamente no aplicativo';
             if (req.redirectUri) {
                 try {
-                    hostLabel = `Destino de retorno: ${new URL(req.redirectUri).host}`;
+                    hostLabel = `Retorno automático para: ${new URL(req.redirectUri).host}`;
                 } catch (e) {}
+            } else if (req.mode === 'popup' && window.opener) {
+                hostLabel = 'Retorno automático para a janela do aplicativo';
             } else if (req.isTestMode) {
-                hostLabel = 'Modo Sandbox (nenhuma URL de retorno informada)';
+                hostLabel = 'Modo Sandbox (teste interativo)';
             }
 
             if (titleEl) titleEl.textContent = `${req.appName} solicitou entrar com sua conta Synapse`;
@@ -32853,7 +32978,8 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem tags markdown ou wraps):
                 redirectUri: app.redirectUri || cfg.portalUrl,
                 state: 'teste_sandbox_' + Math.random().toString(36).slice(2, 8),
                 mode: 'redirect',
-                isTestMode: true
+                isTestMode: true,
+                forceConsent: true
             };
 
             window.pendingSynapsePortalRequest = req;
@@ -32876,10 +33002,16 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem tags markdown ou wraps):
             enterSynapsePortalUiMode();
             window.activeSynapsePortalContext = req;
 
+            const cfg = getSynapsePublicAuthConfig();
             const registeredApp = getConnectedApps().find(a => a.id === req.appId);
             const effectiveAppName = (registeredApp && registeredApp.name) ? registeredApp.name : req.appName;
             const isBanned = registeredApp ? isAppTemporarilyBanned(registeredApp) : false;
             const isRevoked = registeredApp ? registeredApp.status === 'revoked' : false;
+
+            const validRedirect = sanitizeSynapseRedirectUri(req.redirectUri);
+            const hasValidRedirect = Boolean(validRedirect && !isSameSynapsePortalUrl(validRedirect, cfg.portalUrl));
+            const hasOpener = Boolean((req.mode === 'popup' || window.opener) && window.opener);
+            const hasReturnChannel = !req.isTestMode && (hasValidRedirect || hasOpener);
 
             const appNameEl = document.getElementById('portal-app-name');
             const appIdEl = document.getElementById('portal-app-id');
@@ -32891,22 +33023,31 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem tags markdown ou wraps):
             const blockedBox = document.getElementById('portal-blocked-box');
             const blockedText = document.getElementById('portal-blocked-text');
             const permissionsBox = document.getElementById('portal-permissions-box');
+            const missingRedirectBox = document.getElementById('portal-missing-redirect-box');
+            const fallbackRedirectInput = document.getElementById('portal-fallback-redirect-input');
             const approveBtn = document.getElementById('btn-portal-approve');
 
             if (appNameEl) appNameEl.textContent = effectiveAppName;
             if (appIdEl) appIdEl.textContent = `App ID: ${req.appId}`;
 
-            let hostDisplay = 'Modo de Teste Interativo (Sandbox)';
-            if (!req.isTestMode && req.redirectUri) {
-                try {
-                    hostDisplay = `Retorno autorizado: ${new URL(req.redirectUri).origin}`;
-                } catch (e) {
-                    hostDisplay = req.redirectUri;
+            let hostDisplay = 'Conexão direta com o aplicativo';
+            if (req.isTestMode) {
+                hostDisplay = 'Modo de Teste Interativo (Sandbox)';
+                if (req.redirectUri) {
+                    try {
+                        hostDisplay = `Sandbox • Destino simulado: ${new URL(req.redirectUri).host}`;
+                    } catch (e) {}
                 }
-            } else if (req.isTestMode && req.redirectUri) {
+            } else if (hasValidRedirect) {
                 try {
-                    hostDisplay = `Sandbox • Destino simulado: ${new URL(req.redirectUri).host}`;
-                } catch (e) {}
+                    hostDisplay = `Retorno autorizado: ${new URL(validRedirect).origin}`;
+                } catch (e) {
+                    hostDisplay = validRedirect;
+                }
+            } else if (hasOpener) {
+                hostDisplay = 'Retorno direto para a aba do aplicativo';
+            } else {
+                hostDisplay = 'URL de retorno não informada pelo aplicativo';
             }
             if (appHostEl) appHostEl.textContent = hostDisplay;
 
@@ -32921,9 +33062,13 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem tags markdown ou wraps):
             if (userEmailEl) userEmailEl.textContent = email || 'Sessão ativa';
 
             if (sandboxBox) sandboxBox.style.display = 'none';
+            if (fallbackRedirectInput) {
+                fallbackRedirectInput.value = (registeredApp && registeredApp.redirectUri) || '';
+            }
 
             if (isBanned || isRevoked) {
                 if (permissionsBox) permissionsBox.style.display = 'none';
+                if (missingRedirectBox) missingRedirectBox.style.display = 'none';
                 if (blockedBox) blockedBox.style.display = 'block';
                 if (blockedText) {
                     if (isBanned) {
@@ -32941,14 +33086,41 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem tags markdown ou wraps):
                     approveBtn.style.opacity = '0.45';
                     approveBtn.textContent = isBanned ? '⛔ Aplicativo Banido Temporariamente' : '🚫 Acesso Removido';
                 }
-            } else {
-                if (permissionsBox) permissionsBox.style.display = 'block';
-                if (blockedBox) blockedBox.style.display = 'none';
+                overlay.style.display = 'flex';
+                return;
+            }
+
+            if (permissionsBox) permissionsBox.style.display = 'block';
+            if (blockedBox) blockedBox.style.display = 'none';
+            if (missingRedirectBox) {
+                missingRedirectBox.style.display = (!req.isTestMode && !hasReturnChannel) ? 'block' : 'none';
+            }
+
+            // Login automático sem travar em tela extra quando o app já é reconhecido/aprovado ou usuário acabou de autenticar
+            const isRegisteredActive = Boolean(registeredApp && registeredApp.status !== 'revoked');
+            const shouldAutoLogin =
+                hasReturnChannel &&
+                !req.forceConsent &&
+                (isRegisteredActive || isSynapseAppApproved(req.appId) || Boolean(window._synapseJustAuthenticatedForPortal));
+
+            if (shouldAutoLogin) {
+                window._synapseJustAuthenticatedForPortal = false;
                 if (approveBtn) {
-                    approveBtn.disabled = false;
-                    approveBtn.style.opacity = '1';
-                    approveBtn.textContent = '✅ Autorizar e Conectar';
+                    approveBtn.disabled = true;
+                    approveBtn.style.opacity = '0.9';
+                    approveBtn.textContent = `Conectando a ${effectiveAppName}...`;
                 }
+                overlay.style.display = 'flex';
+                setTimeout(() => {
+                    approveSynapseAuthPortal();
+                }, 60);
+                return;
+            }
+
+            if (approveBtn) {
+                approveBtn.disabled = false;
+                approveBtn.style.opacity = '1';
+                approveBtn.textContent = `✅ Entrar como ${displayName}`;
             }
 
             overlay.style.display = 'flex';
@@ -33067,7 +33239,7 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem tags markdown ou wraps):
                 }
                 if (approveBtn) {
                     approveBtn.disabled = false;
-                    approveBtn.textContent = '✅ Autorizar e Conectar';
+                    approveBtn.textContent = `✅ Entrar como ${displayName}`;
                 }
                 if (typeof showAppToast === 'function') {
                     showAppToast('Teste concluído! Sessão autorizada com sucesso no Sandbox.', 'success');
@@ -33075,38 +33247,89 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem tags markdown ou wraps):
                 return;
             }
 
-            const validTarget = sanitizeSynapseRedirectUri(req.redirectUri);
-            if (!validTarget || isSameSynapsePortalUrl(validTarget, getSynapsePublicAuthConfig().portalUrl)) {
+            const portalUrl = getSynapsePublicAuthConfig().portalUrl;
+            const fallbackInputVal = document.getElementById('portal-fallback-redirect-input')?.value?.trim() || '';
+            let validTarget = sanitizeSynapseRedirectUri(req.redirectUri);
+            if (!validTarget || isSameSynapsePortalUrl(validTarget, portalUrl)) {
+                const candidate = sanitizeSynapseRedirectUri(fallbackInputVal);
+                if (candidate && !isSameSynapsePortalUrl(candidate, portalUrl)) {
+                    validTarget = candidate;
+                    if (registeredApp) {
+                        const apps = getConnectedApps();
+                        const idx = apps.findIndex(a => a.id === registeredApp.id);
+                        if (idx !== -1) {
+                            apps[idx].redirectUri = validTarget;
+                            saveConnectedApps(apps);
+                        }
+                    }
+                } else {
+                    validTarget = '';
+                }
+            }
+
+            const hasOpener = Boolean((req.mode === 'popup' || window.opener) && window.opener);
+
+            if (!validTarget && !hasOpener) {
+                const missingBox = document.getElementById('portal-missing-redirect-box');
+                if (missingBox) missingBox.style.display = 'block';
                 if (approveBtn) {
                     approveBtn.disabled = false;
-                    approveBtn.textContent = '✅ Autorizar e Conectar';
+                    approveBtn.textContent = `✅ Entrar como ${displayName}`;
                 }
                 if (typeof showAppToast === 'function') {
-                    showAppToast('URL de retorno inválida ou igual ao próprio Synapse. Edite o Callback URL do app na Central de Contas.', 'error');
+                    showAppToast('Cole a URL do outro aplicativo abaixo para concluir o redirecionamento.', 'warning');
                 }
                 return;
             }
 
+            markSynapseAppApproved(req.appId);
             recordConnectedAppAccess(req, 'authorized', email);
 
-            if ((req.mode === 'popup' || window.opener) && window.opener) {
+            const authPayload = {
+                type: 'SYNAPSE_AUTH_SUCCESS',
+                synapse_access_token: supabaseSession.access_token,
+                synapse_refresh_token: supabaseSession.refresh_token || '',
+                synapse_uid: user.id || '',
+                synapse_email: email,
+                synapse_name: displayName,
+                synapse_app_id: req.appId,
+                synapse_app_name: (registeredApp && registeredApp.name) || req.appName || '',
+                state: req.state || ''
+            };
+
+            if (hasOpener) {
                 try {
-                    const targetOrigin = new URL(validTarget).origin;
-                    window.opener.postMessage({
-                        type: 'SYNAPSE_AUTH_SUCCESS',
-                        synapse_access_token: supabaseSession.access_token,
-                        synapse_refresh_token: supabaseSession.refresh_token || '',
-                        synapse_uid: user.id || '',
-                        synapse_email: email,
-                        synapse_name: displayName,
-                        synapse_app_id: req.appId,
-                        synapse_app_name: (registeredApp && registeredApp.name) || req.appName || '',
-                        state: req.state || ''
-                    }, targetOrigin);
+                    const originsToNotify = new Set();
+                    if (validTarget) {
+                        try { originsToNotify.add(new URL(validTarget).origin); } catch (e) {}
+                    }
+                    if (req.referrerOrigin) {
+                        originsToNotify.add(req.referrerOrigin);
+                    }
+                    if (originsToNotify.size > 0) {
+                        originsToNotify.forEach(origin => {
+                            try { window.opener.postMessage(authPayload, origin); } catch (e) {}
+                        });
+                    } else {
+                        window.opener.postMessage(authPayload, '*');
+                    }
+
                     window.pendingSynapsePortalRequest = null;
                     window.activeSynapsePortalContext = null;
                     exitSynapsePortalUiMode();
-                    window.close();
+                    try { window.close(); } catch (e) {}
+
+                    // Fallback para Chrome Mobile caso window.close() seja bloqueado
+                    setTimeout(() => {
+                        if (!window.closed) {
+                            if (validTarget) {
+                                window.location.replace(`${validTarget.split('#')[0]}#${hashParams.toString()}`);
+                            } else if (approveBtn) {
+                                approveBtn.disabled = true;
+                                approveBtn.textContent = '✅ Login enviado! Volte para a aba do app';
+                            }
+                        }
+                    }, 420);
                     return;
                 } catch (e) {
                     console.warn('Fallback de popup para redirect:', e);
@@ -33133,11 +33356,14 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem tags markdown ou wraps):
             const req = window.activeSynapsePortalContext || window.pendingSynapsePortalRequest;
             const overlay = document.getElementById('synapse-auth-portal-overlay');
             if (overlay) overlay.style.display = 'none';
-            window.pendingSynapsePortalRequest = req;
             if (req) {
+                req.forceConsent = true;
+                window.pendingSynapsePortalRequest = req;
                 try {
                     sessionStorage.setItem(SYNAPSE_PENDING_PORTAL_KEY, JSON.stringify(req));
                 } catch (e) {}
+            } else {
+                window.pendingSynapsePortalRequest = null;
             }
             supabaseSignOut();
             enterSynapsePortalUiMode();
@@ -33153,29 +33379,32 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem tags markdown ou wraps):
                 recordConnectedAppAccess(req, 'cancelled');
             }
 
-            if (!stayInSynapse && req && !req.isTestMode && req.redirectUri) {
+            if (!stayInSynapse && req && !req.isTestMode) {
                 const validTarget = sanitizeSynapseRedirectUri(req.redirectUri);
                 const registeredApp = getConnectedApps().find(a => a.id === req.appId);
                 const errCode = (registeredApp && isAppTemporarilyBanned(registeredApp))
                     ? 'app_banned'
                     : ((registeredApp && registeredApp.status === 'revoked') ? 'app_revoked' : 'access_denied');
+                const hasOpener = Boolean((req.mode === 'popup' || window.opener) && window.opener);
+
+                if (hasOpener) {
+                    try {
+                        const targetOrig = validTarget ? new URL(validTarget).origin : (req.referrerOrigin || '*');
+                        window.opener.postMessage({
+                            type: 'SYNAPSE_AUTH_ERROR',
+                            error: errCode,
+                            message: 'Conexão cancelada ou bloqueada pelo usuário no Synapse.',
+                            state: req.state || ''
+                        }, targetOrig);
+                        window.pendingSynapsePortalRequest = null;
+                        window.activeSynapsePortalContext = null;
+                        exitSynapsePortalUiMode();
+                        window.close();
+                        return;
+                    } catch (e) {}
+                }
 
                 if (validTarget && !isSameSynapsePortalUrl(validTarget, getSynapsePublicAuthConfig().portalUrl)) {
-                    if ((req.mode === 'popup' || window.opener) && window.opener) {
-                        try {
-                            window.opener.postMessage({
-                                type: 'SYNAPSE_AUTH_ERROR',
-                                error: errCode,
-                                message: 'Conexão cancelada ou bloqueada pelo usuário no Synapse.',
-                                state: req.state || ''
-                            }, new URL(validTarget).origin);
-                            window.pendingSynapsePortalRequest = null;
-                            window.activeSynapsePortalContext = null;
-                            exitSynapsePortalUiMode();
-                            window.close();
-                            return;
-                        } catch (e) {}
-                    }
                     const errHash = new URLSearchParams();
                     errHash.set('synapse_error', errCode);
                     if (req.state) errHash.set('state', req.state);
@@ -33195,7 +33424,7 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem tags markdown ou wraps):
             try {
                 const url = new URL(window.location.href);
                 if (url.searchParams.has('synapse_auth') || url.searchParams.has('synapse_connect') || url.searchParams.has('app_id')) {
-                    ['synapse_auth', 'synapse_connect', 'sso', 'app_id', 'client_id', 'app_name', 'appName', 'client_name', 'redirect_uri', 'redirect_url', 'callback_url', 'callback', 'return_url', 'state', 'mode'].forEach(k => {
+                    ['synapse_auth', 'synapse_connect', 'sso', 'app_id', 'client_id', 'app_name', 'appName', 'client_name', 'redirect_uri', 'redirect_url', 'callback_url', 'callback', 'return_url', 'state', 'mode', 'prompt', 'sandbox', 'test_mode'].forEach(k => {
                         url.searchParams.delete(k);
                     });
                     window.history.replaceState({}, document.title, url.pathname + url.search + url.hash);
@@ -33311,6 +33540,11 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem tags markdown ou wraps):
             <div id="portal-blocked-box" style="display: none; margin-bottom: 16px; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 14px; padding: 12px 14px;">
                 <div style="font-size: 0.8rem; font-weight: 800; color: #fca5a5; margin-bottom: 4px;">⛔ Conexão Bloqueada pela Central de Contas</div>
                 <div id="portal-blocked-text" style="font-size: 0.75rem; color: #fecaca; line-height: 1.45;"></div>
+            </div>
+
+            <div id="portal-missing-redirect-box" style="display: none; margin-bottom: 14px; background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 14px; padding: 12px;">
+                <label for="portal-fallback-redirect-input" style="display: block; font-size: 0.72rem; font-weight: 800; color: #fde68a; margin-bottom: 6px;">🌐 Cole o link do outro aplicativo para concluir o login:</label>
+                <input type="url" id="portal-fallback-redirect-input" class="form-control" placeholder="https://seu-app.com/" style="width: 100%; box-sizing: border-box; padding: 9px 11px; border-radius: 10px; background: #000000; border: 1px solid rgba(245, 158, 11, 0.35); color: #fff; font-size: 0.8rem;">
             </div>
 
             <div id="portal-sandbox-result" style="display: none; margin-bottom: 16px; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 14px; padding: 12px;">
