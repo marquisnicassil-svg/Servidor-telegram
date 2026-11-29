@@ -1692,87 +1692,130 @@
         .terminal-wrapper {
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 10px;
             height: 100%;
             min-height: 0;
         }
 
-        /* Widgets de Status de Sistema */
+        /* Widgets de Status de Sistema (Super AMOLED Telemetry Cards) */
         .terminal-stats-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 8px;
-            margin-bottom: 4px;
             flex-shrink: 0;
         }
 
         .stat-card {
-            background-color: var(--card-bg-secondary);
+            background: rgba(255, 255, 255, 0.025);
             border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 10px 8px;
-            text-align: center;
+            border-radius: 14px;
+            padding: 10px 10px 9px;
             display: flex;
             flex-direction: column;
-            gap: 4px;
-            transition: border-color 0.3s;
+            align-items: flex-start;
+            gap: 5px;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
         }
 
         .stat-card:hover {
-            border-color: var(--primary);
+            border-color: rgba(var(--primary-rgb, 129, 140, 248), 0.45);
+            background: rgba(255, 255, 255, 0.04);
         }
 
         .stat-label {
-            font-size: 0.65rem;
+            font-size: 0.64rem;
             color: var(--text-muted);
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.65px;
             font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 5px;
         }
 
         .stat-value {
-            font-size: 0.95rem;
+            font-size: 0.94rem;
             font-weight: 800;
             color: var(--text-main);
             font-family: 'Fira Code', Menlo, Monaco, monospace;
+            font-variant-numeric: tabular-nums;
             display: flex;
             align-items: center;
-            justify-content: center;
-            gap: 4px;
+            gap: 6px;
         }
 
         .pulse-dot {
-            width: 6px;
-            height: 6px;
-            background-color: var(--primary);
+            width: 7px;
+            height: 7px;
+            background-color: #10b981;
             border-radius: 50%;
             display: inline-block;
-            animation: pulse-green 1.2s infinite alternate;
+            animation: pulse-green 1.3s infinite alternate;
         }
 
         @keyframes pulse-green {
-            from { transform: scale(0.85); opacity: 0.4; }
-            to { transform: scale(1.25); opacity: 1; box-shadow: 0 0 6px var(--primary); }
+            from { transform: scale(0.85); opacity: 0.5; }
+            to { transform: scale(1.2); opacity: 1; box-shadow: 0 0 8px rgba(16, 185, 129, 0.75); }
         }
 
-        @media (max-width: 480px) {
+        @media (max-width: 520px) {
             .terminal-stats-grid {
                 grid-template-columns: repeat(2, 1fr);
             }
         }
 
-        /* Barra de Ações do Terminal */
+        /* Barra de Controles, Busca e Filtros do Terminal */
         .terminal-toolbar {
             display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            background-color: var(--card-bg-secondary);
+            flex-direction: column;
+            background: rgba(255, 255, 255, 0.02);
             border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 8px 12px;
-            gap: 8px 10px;
+            border-radius: 14px;
+            padding: 10px;
+            gap: 9px;
             flex-shrink: 0;
+        }
+
+        .terminal-toolbar-top {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .terminal-search-wrap {
+            flex: 1;
+            min-width: 170px;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .terminal-search-icon {
+            position: absolute;
+            left: 11px;
+            color: var(--text-muted);
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+        }
+
+        .terminal-search-input {
+            width: 100%;
+            box-sizing: border-box;
+            background: #000000;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 8px 12px 8px 32px;
+            color: var(--text-main);
+            font-size: 0.78rem;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .terminal-search-input:focus {
+            border-color: var(--primary);
         }
 
         .filter-tags {
@@ -1780,142 +1823,245 @@
             gap: 6px;
             overflow-x: auto;
             scrollbar-width: none;
+            padding-bottom: 1px;
         }
         .filter-tags::-webkit-scrollbar { display: none; }
 
         .filter-chip {
-            background: rgba(255,255,255,0.04);
+            background: rgba(255, 255, 255, 0.03);
             border: 1px solid var(--border-color);
             color: var(--text-muted);
-            padding: 4px 10px;
-            border-radius: 20px;
-            font-size: 0.75rem;
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 600;
             cursor: pointer;
             white-space: nowrap;
-            transition: all 0.2s;
+            transition: all 0.18s ease;
         }
 
         .filter-chip.active {
-            background: var(--primary-bg);
+            background: rgba(var(--primary-rgb, 129, 140, 248), 0.16);
             border-color: var(--primary);
             color: var(--text-main);
         }
 
         .terminal-actions {
             display: flex;
-            gap: 8px;
+            gap: 6px;
             flex-shrink: 0;
         }
 
         .terminal-act-btn {
-            background: transparent;
+            background: rgba(255, 255, 255, 0.03);
             border: 1px solid var(--border-color);
-            color: var(--text-muted);
-            border-radius: 8px;
-            padding: 6px 10px;
-            font-size: 0.75rem;
+            color: var(--text-main);
+            border-radius: 10px;
+            padding: 7px 11px;
+            font-size: 0.74rem;
+            font-weight: 600;
             cursor: pointer;
-            display: flex;
+            display: inline-flex;
             align-items: center;
-            gap: 4px;
-            transition: all 0.2s;
+            gap: 5px;
+            transition: background-color 0.18s ease, border-color 0.18s ease;
+            min-height: 34px;
         }
 
         .terminal-act-btn:hover {
-            border-color: var(--text-main);
-            color: var(--text-main);
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        /* Janela Principal do Console (Estilo DevTools AMOLED) */
+        .terminal-console-window {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-height: 220px;
+            background: #000000;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+        }
+
+        .terminal-window-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 9px 13px;
+            background: rgba(255, 255, 255, 0.025);
+            border-bottom: 1px solid var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .terminal-window-dots {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .terminal-window-dots span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .terminal-window-title {
+            font-family: 'Fira Code', Menlo, Monaco, monospace;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .terminal-count-pill {
+            font-family: 'Fira Code', Menlo, Monaco, monospace;
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: var(--primary);
+            background: rgba(var(--primary-rgb, 129, 140, 248), 0.12);
+            border: 1px solid rgba(var(--primary-rgb, 129, 140, 248), 0.28);
+            border-radius: 999px;
+            padding: 2px 8px;
+            white-space: nowrap;
         }
 
         /* Painel Digital do Terminal */
         .logs-panel {
-            background-color: rgba(var(--bg-rgb, 5, 6, 8), 0.92);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            padding: 12px !important; /* Mais largo, dando mais espaço para as mensagens */
+            background-color: #000000;
+            border: none;
+            border-radius: 0;
+            padding: 12px !important;
             flex: 1;
             overflow-y: auto;
             -webkit-overflow-scrolling: touch;
             font-family: 'Fira Code', Menlo, Monaco, Consolas, "Courier New", monospace;
-            font-size: 0.82rem;
+            font-size: 0.79rem;
             color: #d1d5db;
             min-height: 0;
-            box-shadow: inset 0 0 24px rgba(0,0,0,0.65);
-            border-left: 3px solid var(--primary);
         }
 
         .log-line {
-            margin-bottom: 8px;
+            margin-bottom: 7px;
+            padding: 5px 8px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.018);
             display: flex;
             align-items: flex-start;
-            gap: 4px; /* Reduzido de 8px para aproximar lateralmente timestamp e tags */
-            line-height: 1.4;
-            animation: terminal-line-fade 150ms ease-out forwards;
+            gap: 8px;
+            line-height: 1.42;
+            animation: terminal-line-fade 140ms ease-out forwards;
         }
 
         @keyframes terminal-line-fade {
-            from { opacity: 0; transform: translateY(5px); }
+            from { opacity: 0; transform: translateY(4px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
         .log-timestamp {
             color: #6b7280;
-            font-size: 11px !important; /* Ajustado para 11px discretos */
-            width: 75px !important; /* Coluna com largura fixa para o timestamp */
+            font-size: 10.5px !important;
+            font-variant-numeric: tabular-nums;
+            width: 60px !important;
             display: inline-block;
             flex-shrink: 0;
             user-select: none;
+            padding-top: 2px;
         }
 
         .log-badge {
-            font-size: 11px !important; /* Ajustado para 11px discretos */
-            padding: 1px 4px; /* Mais compacto nas laterais */
-            border-radius: 4px;
+            font-size: 10px !important;
+            padding: 2px 6px;
+            border-radius: 6px;
             text-transform: uppercase;
-            font-weight: bold;
-            width: 65px !important; /* Coluna com largura fixa para a tag de status */
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            min-width: 56px !important;
             display: inline-block;
             text-align: center;
             flex-shrink: 0;
             user-select: none;
         }
 
-        .badge-sys { background: rgba(255,255,255,0.08); color: #9ca3af; border: 1px solid rgba(255,255,255,0.15); }
-        .badge-info { background: rgba(59,130,246,0.15); color: #60a5fa; border: 1px solid rgba(59,130,246,0.3); }
-        .badge-success { background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
-        .badge-warning { background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
-        .badge-error { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+        .badge-sys { background: rgba(255,255,255,0.06); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.14); }
+        .badge-info { background: rgba(59,130,246,0.14); color: #60a5fa; border: 1px solid rgba(59,130,246,0.28); }
+        .badge-success { background: rgba(16,185,129,0.14); color: #34d399; border: 1px solid rgba(16,185,129,0.28); }
+        .badge-warning { background: rgba(245,158,11,0.14); color: #fbbf24; border: 1px solid rgba(245,158,11,0.28); }
+        .badge-error { background: rgba(239,68,68,0.14); color: #f87171; border: 1px solid rgba(239,68,68,0.28); }
 
         .log-content {
             flex: 1;
             min-width: 0;
-            word-break: normal !important;
+            word-break: break-word !important;
             overflow-wrap: break-word !important;
             white-space: pre-wrap !important;
-            margin-left: 3px; /* Pequeno respiro separando o texto da tag */
         }
 
-        .log-success-text { color: #34d399; }
-        .log-warning-text { color: #fbbf24; }
-        .log-info-text { color: #d1d5db; }
-        .log-error-text { color: #f87171; font-weight: bold; }
+        .log-success-text { color: #6ee7b7; }
+        .log-warning-text { color: #fde68a; }
+        .log-info-text { color: #e2e8f0; }
+        .log-error-text { color: #fca5a5; font-weight: 700; }
+
+        /* Atalhos Rápidos de Comando (Chips CLI) */
+        .terminal-quick-cmds {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            flex-shrink: 0;
+            padding: 1px 0;
+        }
+        .terminal-quick-cmds::-webkit-scrollbar { display: none; }
+
+        .terminal-quick-chip {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            border-radius: 999px;
+            padding: 5px 11px;
+            font-family: 'Fira Code', Menlo, Monaco, monospace;
+            font-size: 0.72rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+        }
+
+        .terminal-quick-chip:hover {
+            border-color: var(--primary);
+            color: var(--text-main);
+            background: rgba(var(--primary-rgb, 129, 140, 248), 0.12);
+        }
 
         /* CLI de Entrada de Terminal */
         .terminal-cli-container {
             display: flex;
             align-items: center;
-            background-color: rgba(var(--bg-rgb, 5, 6, 8), 0.92);
+            background: #000000;
             border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 8px 12px;
+            border-radius: 14px;
+            padding: 6px 8px 6px 13px;
             gap: 8px;
             flex-shrink: 0;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .terminal-cli-container:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(var(--primary-rgb, 129, 140, 248), 0.16);
         }
 
         .cli-prompt {
             color: var(--primary);
             font-family: 'Fira Code', Menlo, Monaco, monospace;
-            font-size: 0.8rem;
-            font-weight: bold;
+            font-size: 0.78rem;
+            font-weight: 800;
             user-select: none;
             flex-shrink: 0;
         }
@@ -1924,13 +2070,32 @@
             background: transparent;
             border: none;
             outline: none;
-            color: #d1d5db;
+            color: #f8fafc;
             font-family: 'Fira Code', Menlo, Monaco, monospace;
-            font-size: 0.8rem;
+            font-size: 0.82rem;
             flex: 1;
             min-width: 0;
-            padding: 0;
+            padding: 6px 0;
             caret-color: var(--primary);
+        }
+
+        .cli-run-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            border: none;
+            background: var(--btn-gradient, var(--primary));
+            color: var(--primary-contrast, #000);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: transform 0.15s ease, opacity 0.15s ease;
+        }
+
+        .cli-run-btn:active {
+            transform: scale(0.94);
         }
 
         /* ==========================================================================
@@ -9047,51 +9212,106 @@ WITH CHECK (true);</code>
         <section id="tab-logs" class="tab-section">
             <div class="terminal-wrapper">
                 
-                <!-- Grade de Sensores de Sistema (M3 Micro-Cards) -->
+                <!-- Grade de Sensores de Sistema (Super AMOLED Telemetry Cards) -->
                 <div class="terminal-stats-grid">
                     <div class="stat-card">
-                        <span class="stat-label">Servidor</span>
+                        <span class="stat-label">
+                            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/><line x1="6" y1="7" x2="6.01" y2="7"/><line x1="6" y1="17" x2="6.01" y2="17"/></svg>
+                            Servidor
+                        </span>
                         <span class="stat-value"><span class="pulse-dot"></span> Online</span>
                     </div>
                     <div class="stat-card">
-                        <span class="stat-label">Latência</span>
+                        <span class="stat-label">
+                            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                            Latência
+                        </span>
                         <span class="stat-value" id="stats-pinger">-- ms</span>
                     </div>
                     <div class="stat-card">
-                        <span class="stat-label">Módulos</span>
+                        <span class="stat-label">
+                            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                            Módulos
+                        </span>
                         <span class="stat-value">v2.1</span>
                     </div>
                     <div class="stat-card">
-                        <span class="stat-label">Requisições</span>
+                        <span class="stat-label">
+                            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                            Requisições
+                        </span>
                         <span class="stat-value" id="stats-reqs">0</span>
                     </div>
                 </div>
 
-                <!-- Barra de Ferramentas / Filtros Avançados -->
+                <!-- Barra de Busca, Filtros e Ações -->
                 <div class="terminal-toolbar">
+                    <div class="terminal-toolbar-top">
+                        <div class="terminal-search-wrap">
+                            <span class="terminal-search-icon">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            </span>
+                            <input type="search" id="terminal-log-search" class="terminal-search-input" placeholder="Filtrar logs ou eventos..." oninput="filterLogs(getActiveTerminalFilter())" aria-label="Filtrar logs do terminal">
+                        </div>
+                        <div class="terminal-actions">
+                            <button type="button" class="terminal-act-btn" onclick="simulateActivity()" title="Executar diagnóstico de rede">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                                <span>Testar</span>
+                            </button>
+                            <button type="button" id="btn-terminal-copy" class="terminal-act-btn" onclick="copyTerminalLogs()" title="Copiar logs visíveis">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                                <span>Copiar</span>
+                            </button>
+                            <button type="button" class="terminal-act-btn" onclick="clearTerminalReal(true)" title="Limpar buffer do terminal">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                                <span>Limpar</span>
+                            </button>
+                        </div>
+                    </div>
                     <div class="filter-tags">
                         <div class="filter-chip active" onclick="filterLogs('all')" id="filter-all">Tudo</div>
                         <div class="filter-chip" onclick="filterLogs('info')" id="filter-info">Info</div>
                         <div class="filter-chip" onclick="filterLogs('success')" id="filter-success">Sucesso</div>
+                        <div class="filter-chip" onclick="filterLogs('warning')" id="filter-warning">Avisos</div>
                         <div class="filter-chip" onclick="filterLogs('error')" id="filter-error">Erros</div>
-                    </div>
-                    <div class="terminal-actions">
-                        <button class="terminal-act-btn" onclick="simulateActivity()" title="Simula atividade ou chamadas de teste">
-                            ⚡ Ensaio
-                        </button>
-                        <button class="terminal-act-btn" onclick="clearTerminalReal()" title="Limpa o buffer do terminal">
-                            🗑️ Limpar
-                        </button>
+                        <div class="filter-chip" onclick="filterLogs('sys')" id="filter-sys">Sistema</div>
                     </div>
                 </div>
 
-                <!-- Terminal Monocromático de Logs -->
-                <div class="logs-panel" id="logs-panel"></div>
+                <!-- Janela Moderna do Console -->
+                <div class="terminal-console-window">
+                    <div class="terminal-window-bar">
+                        <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+                            <div class="terminal-window-dots" aria-hidden="true">
+                                <span style="background: #ef4444;"></span>
+                                <span style="background: #f59e0b;"></span>
+                                <span style="background: #10b981;"></span>
+                            </div>
+                            <span class="terminal-window-title">synapse-core://console</span>
+                        </div>
+                        <span id="terminal-log-count-pill" class="terminal-count-pill">0 logs</span>
+                    </div>
+                    <div class="logs-panel" id="logs-panel"></div>
+                </div>
+
+                <!-- Atalhos Rápidos de Comandos -->
+                <div class="terminal-quick-cmds" aria-label="Comandos rápidos do terminal">
+                    <button type="button" class="terminal-quick-chip" onclick="runQuickCliCommand('/help')">/help</button>
+                    <button type="button" class="terminal-quick-chip" onclick="runQuickCliCommand('/stats')">/stats</button>
+                    <button type="button" class="terminal-quick-chip" onclick="runQuickCliCommand('/ping')">/ping</button>
+                    <button type="button" class="terminal-quick-chip" onclick="runQuickCliCommand('/simulate')">/simulate</button>
+                    <button type="button" class="terminal-quick-chip" onclick="runQuickCliCommand('/user')">/user</button>
+                    <button type="button" class="terminal-quick-chip" onclick="runQuickCliCommand('/supabase')">/supabase</button>
+                    <button type="button" class="terminal-quick-chip" onclick="runQuickCliCommand('/clear')">/clear</button>
+                </div>
 
                 <!-- Painel de Linha de Comando (CLI) Interativo -->
                 <div class="terminal-cli-container">
                     <span class="cli-prompt">sys@core:~$</span>
-                    <input type="text" id="cli-input" class="cli-input" placeholder="Digite comandos (ex: /help)...">
+                    <input type="text" id="cli-input" class="cli-input" placeholder="Digite comandos (ex: /help)..." autocomplete="off" autocapitalize="none" spellcheck="false">
+                    <button type="button" id="btn-cli-run" class="cli-run-btn" onclick="executeCliCommand()" title="Executar comando" aria-label="Executar comando">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 10 4 15 9 20"></polyline><path d="M20 4v7a4 4 0 0 1-4 4H4"></path></svg>
+                    </button>
                 </div>
 
             </div>
@@ -13426,7 +13646,7 @@ WITH CHECK (true);</code>
 
             // Registro do Service Worker (Necessário para o app baixar)
             if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('./sw.js?v=40')
+                navigator.serviceWorker.register('./sw.js?v=41')
                 .then(reg => {
                     addLog("Service Worker / PWA registrado na malha local.", "success");
                     // Força a verificação de atualizações no script do Service Worker
@@ -15740,12 +15960,30 @@ WITH CHECK (true);</code>
         let cliHistoryIndex = -1;
         let currentCliTemp = "";
 
+        function getActiveTerminalFilter() {
+            return document.querySelector('.terminal-toolbar .filter-chip.active')?.id.replace('filter-', '') || 'all';
+        }
+
+        function getActiveTerminalSearch() {
+            return (document.getElementById('terminal-log-search')?.value || '').trim().toLowerCase();
+        }
+
+        function updateTerminalLogCountPill() {
+            const pill = document.getElementById('terminal-log-count-pill');
+            if (!pill) return;
+            const total = logsHistoryBuffer.length;
+            const visible = document.getElementById('logs-panel')?.children?.length ?? total;
+            pill.textContent = visible === total
+                ? `${total} log${total === 1 ? '' : 's'}`
+                : `${visible}/${total} logs`;
+        }
+
         function addLog(text, type = "info") {
             const container = document.getElementById('logs-panel');
             if(!container) return;
 
             const time = new Date().toTimeString().split(' ')[0];
-            
+
             // Registra no buffer de histórico global do terminal
             const logObj = { time, text, type };
             logsHistoryBuffer.push(logObj);
@@ -15757,23 +15995,28 @@ WITH CHECK (true);</code>
                 if (reqCounterEl) reqCounterEl.innerText = terminalReqCount;
             }
 
-            // Exibe o log no painel se passar pelo filtro atual
+            // Exibe o log no painel se passar pelo filtro e busca atuais
             appendLogToPanel(logObj);
+            updateTerminalLogCountPill();
         }
 
         function appendLogToPanel(logObj, forceScroll = false) {
             const container = document.getElementById('logs-panel');
             if (!container) return;
 
-            // Determina se devemos pular devido ao filtro ativo
-            const currentFilter = document.querySelector('.terminal-toolbar .filter-chip.active')?.id.replace('filter-', '') || 'all';
+            // Determina se devemos pular devido ao filtro/busca ativos
+            const currentFilter = getActiveTerminalFilter();
             if (currentFilter !== 'all' && logObj.type !== currentFilter) {
+                return;
+            }
+            const searchQuery = getActiveTerminalSearch();
+            if (searchQuery && !String(logObj.text || '').toLowerCase().includes(searchQuery) && !String(logObj.type || '').toLowerCase().includes(searchQuery)) {
                 return;
             }
 
             const div = document.createElement('div');
             div.className = 'log-line';
-            
+
             let badgeClass = "badge-info";
             let contentClass = "log-info-text";
             if (logObj.type === "success") {
@@ -15792,7 +16035,7 @@ WITH CHECK (true);</code>
 
             const tsSpan = document.createElement('span');
             tsSpan.className = 'log-timestamp';
-            tsSpan.textContent = `[${logObj.time}]`;
+            tsSpan.textContent = logObj.time;
 
             const badgeSpan = document.createElement('span');
             badgeSpan.className = `log-badge ${badgeClass}`;
@@ -15805,47 +16048,107 @@ WITH CHECK (true);</code>
             div.appendChild(tsSpan);
             div.appendChild(badgeSpan);
             div.appendChild(contentSpan);
-            
+
             // Auto-Scroll Inteligente: Verifica se o scroll já está perto do fim
-            const threshold = 50; // pixels de tolerancia
+            const threshold = 50;
             const isAtBottom = (container.scrollHeight - container.scrollTop - container.clientHeight) <= threshold;
-            
+
             container.appendChild(div);
-            
+
             if (forceScroll || isAtBottom) {
                 container.scrollTop = container.scrollHeight;
             }
         }
 
-        // Filtro rápido de logs por tags
-        function filterLogs(filterType) {
-            triggerPulse();
+        // Filtro rápido de logs por tags e busca textual
+        function filterLogs(filterType = 'all') {
             document.querySelectorAll('.terminal-toolbar .filter-chip').forEach(c => c.classList.remove('active'));
-            
+
             const selectedChip = document.getElementById('filter-' + filterType);
             if (selectedChip) selectedChip.classList.add('active');
 
             const container = document.getElementById('logs-panel');
             if (!container) return;
 
-            // Limpa o painel e reconstrói filtrando do histórico completo
+            const searchQuery = getActiveTerminalSearch();
             container.innerHTML = "";
+            let renderedCount = 0;
             logsHistoryBuffer.forEach(log => {
-                if (filterType === "all" || log.type === filterType) {
+                const matchesType = filterType === "all" || log.type === filterType;
+                const matchesSearch = !searchQuery
+                    || String(log.text || '').toLowerCase().includes(searchQuery)
+                    || String(log.type || '').toLowerCase().includes(searchQuery);
+                if (matchesType && matchesSearch) {
                     appendLogToPanel(log, true);
+                    renderedCount++;
                 }
             });
-            
-            addLog(`Filtro de terminal alterado para: ${filterType.toUpperCase()}`, "sys");
+
+            if (renderedCount === 0) {
+                const emptyDiv = document.createElement('div');
+                emptyDiv.style.cssText = 'text-align: center; padding: 28px 12px; color: var(--text-muted); font-size: 0.78rem;';
+                emptyDiv.textContent = searchQuery
+                    ? 'Nenhum log corresponde à busca atual.'
+                    : 'Nenhum registro nesta categoria ainda.';
+                container.appendChild(emptyDiv);
+            }
+            updateTerminalLogCountPill();
+        }
+
+        function copyTerminalLogs() {
+            triggerPulse();
+            const currentFilter = getActiveTerminalFilter();
+            const searchQuery = getActiveTerminalSearch();
+            const lines = logsHistoryBuffer
+                .filter(log => {
+                    const matchesType = currentFilter === 'all' || log.type === currentFilter;
+                    const matchesSearch = !searchQuery
+                        || String(log.text || '').toLowerCase().includes(searchQuery)
+                        || String(log.type || '').toLowerCase().includes(searchQuery);
+                    return matchesType && matchesSearch;
+                })
+                .map(l => `[${l.time}] [${String(l.type || 'info').toUpperCase()}] ${l.text}`);
+
+            if (lines.length === 0) {
+                if (typeof showAppToast === 'function') {
+                    showAppToast('Nenhum log para copiar.', 'info');
+                }
+                return;
+            }
+            const payload = lines.join('\n');
+            if (typeof copyTextToClipboardWithFallback === 'function') {
+                copyTextToClipboardWithFallback(payload).then(() => {
+                    if (typeof showAppToast === 'function') showAppToast(`${lines.length} linha(s) de log copiadas!`, 'success');
+                }).catch(() => {});
+            } else if (navigator.clipboard) {
+                navigator.clipboard.writeText(payload).then(() => {
+                    if (typeof showAppToast === 'function') showAppToast(`${lines.length} linha(s) de log copiadas!`, 'success');
+                }).catch(() => {});
+            }
+        }
+
+        function runQuickCliCommand(cmd) {
+            triggerPulse();
+            const input = document.getElementById('cli-input');
+            if (!input) return;
+            input.value = cmd;
+            if (typeof executeCliCommand === 'function') {
+                executeCliCommand();
+            }
         }
 
         // Limpeza real do terminal
-        function clearTerminalReal() {
+        function clearTerminalReal(showFeedback = false) {
             triggerPulse();
             logsHistoryBuffer = [];
             const container = document.getElementById('logs-panel');
             if (container) container.innerHTML = "";
+            const searchEl = document.getElementById('terminal-log-search');
+            if (searchEl) searchEl.value = "";
             addLog("Buffer de tela e memória de histórico redefinidos.", "sys");
+            if (showFeedback && typeof showAppToast === 'function') {
+                showAppToast("Terminal limpo!", "success");
+            }
         }
 
         async function forceAppUpdateAndClearCache() {
