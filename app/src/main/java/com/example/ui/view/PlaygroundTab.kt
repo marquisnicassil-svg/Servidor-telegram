@@ -28,7 +28,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.AnnotatedString
@@ -202,7 +201,7 @@ fun PlaygroundTab(
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "Teste seu prompt de sistema, envie URLs para análise ou experimente comandos rápidos abaixo.",
+                        text = "Teste seu prompt de sistema, converse com a IA ou experimente comandos rápidos abaixo.",
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.textMuted,
                         textAlign = TextAlign.Center,
@@ -250,7 +249,6 @@ fun PlaygroundTab(
                     items(messages) { message ->
                         ChatBubbleItem(
                             message = message,
-                            allMessages = messages,
                             onCopy = {
                                 onHaptic()
                                 clipboardManager.setText(AnnotatedString(message.messageText))
@@ -290,7 +288,7 @@ fun PlaygroundTab(
                 onValueChange = { inputText = it },
                 placeholder = {
                     Text(
-                        "Mensagem ou URL para analisar...",
+                        "Digite sua mensagem...",
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.textMuted.copy(alpha = 0.7f),
                         maxLines = 1,
@@ -352,7 +350,6 @@ fun PlaygroundTab(
 @Composable
 private fun ChatBubbleItem(
     message: BotMessageEntity,
-    allMessages: List<BotMessageEntity>,
     onCopy: () -> Unit,
     onSpeak: () -> Unit
 ) {
@@ -438,54 +435,6 @@ private fun ChatBubbleItem(
             )
 
             if (isAI) {
-                // Preserve Context Browser "Abrir Página Original" button detection
-                val currentIndex = allMessages.indexOf(message)
-                val urlToUse = remember(currentIndex, allMessages) {
-                    if (currentIndex > 0) {
-                        val prevUserMsg = allMessages.take(currentIndex).lastOrNull { !it.isBotReply }
-                        if (prevUserMsg != null && prevUserMsg.messageText.contains("Navegador de Contexto")) {
-                            val regex = """https?://[^\s)]+""".toRegex()
-                            val match = regex.find(prevUserMsg.messageText)?.value
-                            if (match != null) match
-                            else {
-                                val urlIndex = prevUserMsg.messageText.indexOf("de: ")
-                                if (urlIndex != -1) prevUserMsg.messageText.substring(urlIndex + 4).trim() else null
-                            }
-                        } else null
-                    } else null
-                }
-
-                if (urlToUse != null && urlToUse.startsWith("http")) {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    val uriHandler = LocalUriHandler.current
-                    Button(
-                        onClick = {
-                            try {
-                                uriHandler.openUri(urlToUse)
-                            } catch (_: Exception) {}
-                        },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = colors.accent.copy(alpha = 0.16f),
-                            contentColor = colors.accent
-                        ),
-                        border = BorderStroke(1.dp, colors.accent.copy(alpha = 0.4f)),
-                        shape = RoundedCornerShape(10.dp),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                        modifier = Modifier.testTag("open_original_page_button")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.OpenInNew,
-                            contentDescription = null,
-                            modifier = Modifier.size(15.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = "Abrir Página Original",
-                            style = MaterialTheme.typography.labelLarge
-                        )
-                    }
-                }
-
                 Spacer(modifier = Modifier.height(6.dp))
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),

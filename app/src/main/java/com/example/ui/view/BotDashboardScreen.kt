@@ -39,9 +39,6 @@ import com.example.ui.viewmodel.BotViewModel
 import com.example.ui.viewmodel.LogType
 import kotlinx.coroutines.launch
 
-data class NewsResource(val name: String, val url: String, val category: String)
-data class SimulatedNews(val title: String, val desc: String, val url: String)
-
 data class DrawerItemData(
     val index: Int,
     val title: String,
@@ -75,36 +72,35 @@ fun BotDashboardScreen(
     val hapticIntensity by viewModel.hapticIntensity.collectAsStateWithLifecycle()
     val triggerHaptic = rememberSynapseHaptic(enabled = hapticsOn, intensity = hapticIntensity)
 
-    var activeTab by remember { mutableIntStateOf(3) } // Default: Chat Playground
+    var activeTab by remember { mutableIntStateOf(2) } // Default: Chat Playground
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
 
-    BackHandler(enabled = drawerState.isOpen || activeTab != 3) {
+    BackHandler(enabled = drawerState.isOpen || activeTab != 2) {
         if (drawerState.isOpen) {
             scope.launch { drawerState.close() }
         } else {
-            activeTab = 3
+            activeTab = 2
         }
     }
 
     val menuOptions = remember {
         listOf(
-            DrawerItemData(3, "Chat & Sandbox IA", "Conversa direta com o modelo", Icons.Rounded.ChatBubbleOutline),
+            DrawerItemData(2, "Chat & Sandbox IA", "Conversa direta com o modelo", Icons.Rounded.ChatBubbleOutline),
             DrawerItemData(0, "Painel Geral", "Status do servidor e métricas", Icons.Rounded.SpaceDashboard),
-            DrawerItemData(6, "Simulador de Entrevistas", "Treino técnico com relatório", Icons.Rounded.WorkOutline),
-            DrawerItemData(2, "Navegador de Contexto", "Extração web e notícias", Icons.Rounded.Public),
-            DrawerItemData(5, "Tradutor Multilíngue", "Tradução instantânea e TTS", Icons.Rounded.Translate),
+            DrawerItemData(5, "Simulador de Entrevistas", "Treino técnico com relatório", Icons.Rounded.WorkOutline),
+            DrawerItemData(4, "Tradutor Multilíngue", "Tradução instantânea e TTS", Icons.Rounded.Translate),
             DrawerItemData(1, "Terminal de Logs", "Telemetria em tempo real", Icons.Rounded.Terminal),
-            DrawerItemData(4, "Ajustes do Sistema", "IA, Telegram, temas e voz", Icons.Rounded.Tune)
+            DrawerItemData(3, "Ajustes do Sistema", "IA, Telegram, temas e voz", Icons.Rounded.Tune)
         )
     }
 
     val bottomNavDestinations = remember {
         listOf(
-            Triple(3, "Chat", Icons.Rounded.ChatBubbleOutline),
+            Triple(2, "Chat", Icons.Rounded.ChatBubbleOutline),
             Triple(0, "Painel", Icons.Rounded.SpaceDashboard),
-            Triple(6, "Entrevistas", Icons.Rounded.WorkOutline),
-            Triple(4, "Ajustes", Icons.Rounded.Tune)
+            Triple(5, "Entrevistas", Icons.Rounded.WorkOutline),
+            Triple(3, "Ajustes", Icons.Rounded.Tune)
         )
     }
 
@@ -277,11 +273,10 @@ fun BotDashboardScreen(
                                         text = when (activeTab) {
                                             0 -> "Painel Operacional"
                                             1 -> "Terminal de Logs"
-                                            2 -> "Navegador de Contexto"
-                                            3 -> "Synapse Chat"
-                                            4 -> "Ajustes"
-                                            5 -> "Tradutor IA"
-                                            6 -> "Entrevistas IA"
+                                            2 -> "Synapse Chat"
+                                            3 -> "Ajustes"
+                                            4 -> "Tradutor IA"
+                                            5 -> "Entrevistas IA"
                                             else -> "Synapse Console"
                                         },
                                         style = MaterialTheme.typography.titleLarge,
@@ -450,15 +445,11 @@ fun BotDashboardScreen(
                                         onClearLogs = { viewModel.clearLogs() },
                                         onHaptic = triggerHaptic
                                     )
-                                    2 -> ContextBrowserTab(
+                                    2 -> PlaygroundTab(
                                         viewModel = viewModel,
                                         onHaptic = triggerHaptic
                                     )
-                                    3 -> PlaygroundTab(
-                                        viewModel = viewModel,
-                                        onHaptic = triggerHaptic
-                                    )
-                                    4 -> SettingsTab(
+                                    3 -> SettingsTab(
                                         initialToken = config?.token ?: "",
                                         initialPrompt = config?.systemPrompt ?: "",
                                         initialTemp = config?.temperature ?: 0.7f,
@@ -486,11 +477,11 @@ fun BotDashboardScreen(
                                         viewModel = viewModel,
                                         onHaptic = triggerHaptic
                                     )
-                                    5 -> TranslatorTab(
+                                    4 -> TranslatorTab(
                                         viewModel = viewModel,
                                         onHaptic = triggerHaptic
                                     )
-                                    6 -> InterviewSimulatorTab(
+                                    5 -> InterviewSimulatorTab(
                                         viewModel = viewModel,
                                         onHaptic = triggerHaptic
                                     )

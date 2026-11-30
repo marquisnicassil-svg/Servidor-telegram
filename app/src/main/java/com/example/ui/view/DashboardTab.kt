@@ -289,7 +289,7 @@ fun DashboardTab(
                         label = "Chat IA",
                         icon = Icons.Rounded.ChatBubbleOutline,
                         tint = colors.accent,
-                        onClick = { onHaptic(); onNavigateTab(3) },
+                        onClick = { onHaptic(); onNavigateTab(2) },
                         modifier = Modifier.weight(1f)
                     )
                     QuickActionTile(
@@ -303,14 +303,14 @@ fun DashboardTab(
                         label = "Entrevistas",
                         icon = Icons.Rounded.WorkOutline,
                         tint = colors.secondaryAccent,
-                        onClick = { onHaptic(); onNavigateTab(6) },
+                        onClick = { onHaptic(); onNavigateTab(5) },
                         modifier = Modifier.weight(1f)
                     )
                     QuickActionTile(
                         label = "Ajustes",
                         icon = Icons.Rounded.Tune,
                         tint = colors.warning,
-                        onClick = { onHaptic(); onNavigateTab(4) },
+                        onClick = { onHaptic(); onNavigateTab(3) },
                         modifier = Modifier.weight(1f)
                     )
                 }
