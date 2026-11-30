@@ -2979,7 +2979,6 @@
         /* Enquadramento elegante em telas médias e desktop */
         @media (min-width: 900px) {
             #tab-config,
-            #tab-context-browser,
             #tab-pdf-to-link,
             #tab-interview-simulator,
             #tab-admin,
@@ -4820,12 +4819,6 @@
                         </span>
                         <span class="drawer-label">PDF para Link</span>
                     </li>
-                    <li class="drawer-item" onclick="clickDrawerItem('tab-context-browser')">
-                        <span class="drawer-icon">
-                            <svg class="drawer-icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
-                        </span>
-                        <span class="drawer-label" data-i18n="navegador_contexto">Analisador de Contexto</span>
-                    </li>
                 </ul>
             </div>
 
@@ -4861,9 +4854,6 @@
     <nav class="tabs-container" style="display: none !important;">
         <button class="tab-btn active" id="btn-tab-chat" onclick="switchTab('tab-chat')">
             <span>💬</span><span>Chat</span>
-        </button>
-        <button class="tab-btn" id="btn-tab-context-browser" onclick="switchTab('tab-context-browser')">
-            <span>🌐</span><span>Analisador</span>
         </button>
         <button class="tab-btn" id="btn-tab-config" onclick="switchTab('tab-config')">
             <span>⚙️</span><span>Ajustes</span>
@@ -6447,117 +6437,6 @@
 
                 </div>
 
-            </div>
-        </section>
-
-        <!-- ABA NAVEGADOR DE CONTEXTO -->
-        <section id="tab-context-browser" class="tab-section">
-            <div class="section-header">
-                <h2>🌐 Analisador de Contexto</h2>
-                <p style="color: var(--text-muted); font-size: 0.8rem; margin-top: 4px;">Análise inteligente de links e extração de conteúdo limpo sem anúncios ou menus.</p>
-            </div>
-
-            <div class="supabase-card" style="margin-bottom: 20px;">
-                <div class="supabase-card-header">
-                    <span class="supabase-card-title">🔗 Analisar Nova URL</span>
-                </div>
-                <div style="display: flex; flex-direction: column; gap: 14px; margin-top: 10px;">
-                    <div>
-                        <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: bold; text-transform: uppercase; display: block; margin-bottom: 6px; text-align: left;">Endereço da Página (URL)</label>
-                        <input type="url" id="context-url-input" class="form-control" style="border-radius: 10px; padding: 12px; font-size: 0.9rem;" placeholder="https://exemplo.com/noticia-tecnologia-futebol">
-                    </div>
-                    
-                    <button class="btn-universal" onclick="processContextUrlWeb()" style="background-color: var(--primary); color: var(--primary-contrast, #000); border: none; font-weight: bold; border-radius: 12px; height: 48px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
-                        ⚡ Extrair e Resumir no Chat
-                    </button>
-                </div>
-            </div>
-
-            <!-- NOVA SEÇÃO: RECURSOS E PESQUISA DE NOTÍCIAS EM TEMPO REAL -->
-            <div class="supabase-card" style="margin-bottom: 20px; border-color: var(--border-color);">
-                <div class="supabase-card-header">
-                    <span class="supabase-card-title">🌐 Recursos e Busca de Notícias em Tempo Real</span>
-                </div>
-                <div style="display: flex; flex-direction: column; gap: 16px; margin-top: 10px; text-align: left;">
-                    
-                    <!-- Adicionar recurso inline -->
-                    <div style="background-color: var(--card-bg-secondary); padding: 12px; border-radius: 10px; border: 1px dashed var(--border-color);">
-                        <span style="font-size: 0.75rem; color: var(--primary); font-weight: bold; display: block; margin-bottom: 8px; text-transform: uppercase;">➕ Cadastrar Novo Recurso / Portal de Notícia</span>
-                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 8px;">
-                            <input type="text" id="new-resource-name" class="form-control" placeholder="Nome do Portal" style="font-size: 0.8rem; height: 38px; padding: 6px 10px; border-radius: 8px;">
-                            <input type="url" id="new-resource-url" class="form-control" placeholder="URL do Portal (ex: https://site.com)" style="font-size: 0.8rem; height: 38px; padding: 6px 10px; border-radius: 8px;">
-                            <select id="new-resource-category" class="form-control" style="font-size: 0.8rem; height: 38px; padding: 6px; border-radius: 8px; background-color: var(--bg-color); color: var(--text-main); border: 1px solid var(--border-color);">
-                                <option value="Tecnologia">💻 Tech</option>
-                                <option value="Futebol">⚽ Futebol</option>
-                                <option value="Geral">🌐 Geral</option>
-                            </select>
-                        </div>
-                        <button class="btn-universal" onclick="addNewResourceWeb()" style="padding: 8px 12px; font-size: 0.75rem; border-radius: 8px; background-color: var(--card-bg); border: 1px solid var(--border-color); color: var(--primary); font-weight: bold; cursor: pointer; width: 100%; display: block;">
-                            Adicionar nas Minhas Fontes de Notícias
-                        </button>
-                    </div>
-
-                    <!-- Lista de recursos em chips flex -->
-                    <div>
-                        <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: bold; text-transform: uppercase; display: block; margin-bottom: 8px;">Selecione o Recurso Ativo para Busca:</label>
-                        <div id="resources-chips-container" style="display: flex; flex-wrap: wrap; gap: 6px;">
-                            <!-- Dinâmico via JS -->
-                        </div>
-                    </div>
-
-                    <!-- Barra de busca no recurso -->
-                    <div>
-                        <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: bold; text-transform: uppercase; display: block; margin-bottom: 6px;">O que deseja pesquisar nessa fonte?</label>
-                        <div style="display: flex; gap: 8px; flex-wrap: wrap; position: relative; z-index: 10;">
-                            <input type="text" 
-                                   id="news-search-query" 
-                                   class="form-control" 
-                                   placeholder="Digite palavras-chave (ex: Flamengo, Inteligência Artificial, Gols, VAR...)" 
-                                   style="border-radius: 8px; padding: 12px; font-size: 0.9rem; flex: 1; min-width: 180px; background-color: var(--card-bg-primary); border: 2px solid var(--border-color); color: var(--text-main); pointer-events: auto !important; -webkit-user-select: text !important; user-select: text !important; position: relative; z-index: 100; cursor: text;"
-                                   onfocus="this.style.borderColor='var(--primary)';" 
-                                   onblur="this.style.borderColor='var(--border-color)';"
-                                   autocomplete="off">
-                            <button class="btn-universal" onclick="performNewsSearchWeb()" style="background-color: var(--primary); color: var(--primary-contrast, #000); padding: 0 18px; min-height: 44px; border-radius: 8px; font-size: 0.85rem; font-weight: bold; border: none; cursor: pointer; position: relative; z-index: 15;">
-                                🔍 Buscar
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Resultados da busca -->
-                    <div id="search-results-section" style="display: none;">
-                        <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: bold; display: block; margin-bottom: 6px; text-transform: uppercase;">Resultados Encontrados na Fonte</span>
-                        <div id="search-results-list" style="display: flex; flex-direction: column; gap: 8px; max-height: 250px; overflow-y: auto; padding-right: 4px;">
-                            <!-- Dinâmico via JS -->
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-
-            <div class="supabase-card" id="context-browser-status-card" style="display: none; border-color: var(--primary);">
-                <div class="supabase-card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; width: 100%;">
-                    <span class="supabase-card-title" style="color: var(--primary); display: flex; align-items: center; gap: 8px; margin: 0;">📊 Status da Extração</span>
-                    <div style="display: flex; align-items: center; gap: 8px;">
-                        <button class="btn-universal" onclick="clearExtractionHistory()" style="background-color: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.3); color: #f87171; padding: 4px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: bold; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.backgroundColor='rgba(239, 68, 68, 0.25)'" onmouseout="this.style.backgroundColor='rgba(239, 68, 68, 0.15)'">
-                            🗑️ Limpar Histórico
-                        </button>
-                        <div class="supabase-status-badge">
-                            <span class="supabase-status-dot" id="context-status-dot" style="background-color: #4ade80; box-shadow: 0 0 8px #4ade80;"></span>
-                            <span id="context-status-text" style="color: #4ade80; font-size: 0.75rem; font-weight: bold;">CONCLUÍDO</span>
-                        </div>
-                    </div>
-                </div>
-                <div style="padding: 10px 0; text-align: left; display: flex; flex-direction: column; gap: 6px;">
-                    <!-- Elementos ocultos para retrocompatibilidade de seletores JS -->
-                    <div id="context-last-url" style="display: none;"></div>
-                    <span id="context-extracted-stats" style="display: none;"></span>
-
-                    <div style="font-size: 0.8rem; color: var(--text-muted);"><strong>Fonte:</strong> <span id="context-info-source" style="color: #fff; font-family: monospace;">Nenhum</span></div>
-                    <div style="font-size: 0.8rem; color: var(--text-muted);"><strong>Página:</strong> <span id="context-info-page" style="color: #fff; font-weight: 500;">Nenhum</span></div>
-                    <div style="font-size: 0.8rem; color: var(--text-muted);"><strong>Tempo da extração:</strong> <span id="context-info-time" style="color: #38bdf8; font-weight: bold;">0ms</span></div>
-                    <div style="font-size: 0.8rem; color: var(--text-muted);"><strong>Caracteres processados:</strong> <span id="context-info-chars" style="color: #4ade80;">0 caracteres</span></div>
-                    <div style="font-size: 0.8rem; color: var(--text-muted);"><strong>Filtros aplicados:</strong> <span id="context-info-filters" style="color: #a78bfa;">Nenhum</span></div>
-                </div>
             </div>
         </section>
 
@@ -10203,7 +10082,6 @@ WITH CHECK (true);</code>
             'tab-config': 'Configurações',
             'tab-logs': 'Terminal',
             'tab-pdf-to-link': 'PDF para Link',
-            'tab-context-browser': 'Analisador de Contexto',
             'tab-admin': 'Painel Administrativo'
         };
 
@@ -10378,7 +10256,6 @@ WITH CHECK (true);</code>
                 "configuracoes_ajustes": "Configurações",
                 "terminal_comandos": "Terminal",
                 "tradutor_textos": "Tradutor de Textos",
-                "navegador_contexto": "Analisador de Contexto",
                 "online": "Online",
                 "ajustes_sistema_titulo": "⚙️ Ajustes do Sistema",
                 "ajustes_sistema_subtitle": "Gerencie recursos visuais, inteligência e dados de nuvem",
@@ -10477,7 +10354,6 @@ WITH CHECK (true);</code>
                 "configuracoes_ajustes": "Settings",
                 "terminal_comandos": "Terminal",
                 "tradutor_textos": "Text Translator",
-                "navegador_contexto": "Context Analyzer",
                 "online": "Online",
                 "ajustes_sistema_titulo": "⚙️ System Configuration",
                 "ajustes_sistema_subtitle": "Manage visual themes, artificial logic, and databases",
@@ -10578,7 +10454,6 @@ WITH CHECK (true);</code>
                 "configuracoes_ajustes": "Configuraciones",
                 "terminal_comandos": "Terminal",
                 "tradutor_textos": "Traductor de Textos",
-                "navegador_contexto": "Analizador de Contexto",
                 "online": "En Línea",
                 "ajustes_sistema_titulo": "⚙️ Ajustes Generales",
                 "ajustes_sistema_subtitle": "Gestione características visuales, motores de IA y nube",
@@ -10674,7 +10549,6 @@ WITH CHECK (true);</code>
                 "configuracoes_ajustes": "⚙️ Paramètres",
                 "terminal_comandos": "🖥️ Terminal de Commandes",
                 "tradutor_textos": "🌐 Traducteur",
-                "navegador_contexto": "🌐 Analyseur de Contexte",
                 "online": "En ligne",
                 "ajustes_sistema_titulo": "⚙️ Configuration Système",
                 "ajustes_sistema_subtitle": "Gérer les thèmes visuels, la logique et les bases de données",
@@ -10704,7 +10578,6 @@ WITH CHECK (true);</code>
                 "configuracoes_ajustes": "⚙️ Einstellungen",
                 "terminal_comandos": "🖥️ Befehlshauptterminal",
                 "tradutor_textos": "🌐 Übersetzer",
-                "navegador_contexto": "🌐 Kontext-Analysator",
                 "online": "Online",
                 "ajustes_sistema_titulo": "⚙️ Systemkonfiguration",
                 "ajustes_sistema_subtitle": "Visuelle Designs, Logs und Datenbanken verwalten",
@@ -10734,7 +10607,6 @@ WITH CHECK (true);</code>
                 "configuracoes_ajustes": "⚙️ Impostazioni",
                 "terminal_comandos": "🖥️ Terminale dei Comandi",
                 "tradutor_textos": "🌐 Traduttore",
-                "navegador_contexto": "🌐 Analizzatore di Contesto",
                 "online": "Online",
                 "ajustes_sistema_titulo": "⚙️ Configurazione di Sistema",
                 "ajustes_sistema_subtitle": "Gestisci i temi visivi, l'intelligenza e i database",
@@ -10766,7 +10638,6 @@ WITH CHECK (true);</code>
                 "configuracoes_ajustes": "⚙️ 시스템 설정",
                 "terminal_comandos": "🖥️ 터미널 및 명령",
                 "tradutor_textos": "🌐 AI 번역기",
-                "navegador_contexto": "🌐 컨텍스트 분석기",
                 "online": "온라인",
                 "ajustes_sistema_titulo": "⚙️ 글로벌 설정",
                 "ajustes_sistema_subtitle": "외관, 인공지능 논리 및 클라우드 데이터 관리",
@@ -10796,7 +10667,6 @@ WITH CHECK (true);</code>
                 "configuracoes_ajustes": "⚙️ Systeminställningar",
                 "terminal_comandos": "🖥️ Terminal & Kommandon",
                 "tradutor_textos": "🌐 AI-Översättare",
-                "navegador_contexto": "🌐 Kontextanalysator",
                 "online": "Aktiv",
                 "ajustes_sistema_titulo": "⚙️ Systeminställningar",
                 "ajustes_subtitle": "Hantera visuella resurser, intelligens och molndata",
@@ -10826,7 +10696,6 @@ WITH CHECK (true);</code>
                 "configuracoes_ajustes": "⚙️ Thiết lập Hệ thống",
                 "terminal_comandos": "🖥️ Cửa sổ Lệnh Terminal",
                 "tradutor_textos": "🌐 Dịch thuật AI",
-                "navegador_contexto": "🌐 Phân tích Ngữ cảnh",
                 "online": "Đang hoạt động",
                 "ajustes_sistema_titulo": "⚙️ Cài đặt Toàn cục",
                 "ajustes_sistema_subtitle": "Cài đặt phong cách thiết kế, cơ sở dữ liệu khóa cloud",
@@ -10901,7 +10770,6 @@ WITH CHECK (true);</code>
                 tabTitlesMap['tab-workspace'] = i18n('workspace') || '💼 Workspace';
                 tabTitlesMap['tab-config'] = i18n('configuracoes_ajustes');
                 tabTitlesMap['tab-logs'] = i18n('terminal_comandos');
-                tabTitlesMap['tab-context-browser'] = i18n('navegador_contexto');
                 tabTitlesMap['tab-resume-builder'] = i18n('resume_builder');
 
                 // Update current top bar title if active
@@ -13876,7 +13744,7 @@ WITH CHECK (true);</code>
 
             // Registro do Service Worker (Necessário para o app baixar)
             if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('./sw.js?v=42')
+                navigator.serviceWorker.register('./sw.js?v=43')
                 .then(reg => {
                     addLog("Service Worker / PWA registrado na malha local.", "success");
                     // Força a verificação de atualizações no script do Service Worker
@@ -13928,14 +13796,7 @@ WITH CHECK (true);</code>
                 loadConfiguration();
                 await new Promise(resolve => setTimeout(resolve, 120));
                 
-                // Inicialização robusta do Analisador de Contexto (Substituto do módulo Gmail anterior no menu lateral)
                 updateSplashStatus(40, "Carregando módulos...");
-                try {
-                    NavegadorDeContexto();
-                } catch (navError) {
-                    console.error("Falha ao inicializar AnalisadorDeContexto:", navError);
-                    addLog("Falha no Analisador de Contexto. Ignorando e continuando inicialização...", "warning");
-                }
                 await new Promise(resolve => setTimeout(resolve, 120));
 
                 // 2. Verifica solicitação externa da Central de Contas e recupera sessão
@@ -20884,27 +20745,6 @@ WITH CHECK (true);</code>
             }
         }
 
-        // Adiciona um link analisado pelo Analisador de Contexto automaticamente ao Workspace
-        function registerAnalyzedLinkInWorkspace(title, url, desc) {
-            if (!url) return;
-            // Evita duplicatas de URL no banco de links
-            const exists = workspaceData.links.some(l => l.url.toLowerCase() === url.toLowerCase());
-            if (exists) return;
-
-            const newLink = {
-                id: 'l-' + Date.now(),
-                title: title || "Link Analisado",
-                url: url,
-                desc: desc || "Link extraído e analisado usando o decodificador inteligente do Analisador de Contexto.",
-                date: new Date().toLocaleDateString('pt-BR'),
-                favorite: false
-            };
-            workspaceData.links.unshift(newLink);
-            saveWorkspaceToStorage();
-            renderWorkspace(currentWorkspaceFilter, currentWorkspaceSearch);
-            addLog(`Link adicionado automaticamente ao Workspace: ${newLink.title}`, "success");
-        }
-
         function filterWorkspaceByCategory(category) {
             currentWorkspaceFilter = category;
             
@@ -21851,21 +21691,6 @@ WITH CHECK (true);</code>
             if (container) container.scrollTop = container.scrollHeight;
         }
 
-        function requiresRealTimeContext(text) {
-            const lower = String(text || '').toLowerCase().trim();
-            if (!lower) return false;
-
-            // Nunca intercepta pedidos de criação, programação, código, jogos, sites, apps ou explicações
-            const creationOrTechPattern = /\b(html5?|css3?|js|javascript|typescript|python|java|kotlin|react|vue|svelte|node|sql|json|php|c\+\+|c#|canvas|svg|dom|api|c[óo]digo|script|programa|aplicativo|app|site|web\s*app|p[áa]gina|landing\s*page|componente|bot[ãa]o|formul[áa]rio|menu|modal|anima[çc][ãa]o|joguinho|game|quiz|simulador|calculadora|snake|tetris|pong|xadrez|mem[óo]ria|forca|velha|arcade|rpg|plataforma|bug|erro|fun[çc][ãa]o|classe|vari[áa]vel|array|loop|flexbox|grid|crie|criar|cria|fa[çc]a|fazer|gere|gerar|gera|desenvolva|desenvolver|construa|monte|montar|escreva|programe|codifique|implemente|melhore|corrija|explique|ensine|como funciona|exemplo|modelo|prot[óo]tipo|interativ[ao]|create|build|make|write|code|generate|design)\b/i;
-            if (creationOrTechPattern.test(lower)) {
-                return false;
-            }
-
-            // Só solicita link externo quando o usuário pede explicitamente notícias/eventos/placares ao vivo de hoje
-            const realTimeLivePattern = /\b([úu]ltimas not[íi]cias|not[íi]cias de hoje|not[íi]cias em tempo real|placar ao vivo|jogos de hoje|resultado do jogo de hoje|tabela do brasileir[ãa]o|brasileir[ãa]o hoje|cota[çc][ãa]o do d[óo]lar hoje|previs[ãa]o do tempo hoje|dados em tempo real|em tempo real agora|acontecimentos de hoje|breaking news|live score|current news today)\b/i;
-            return realTimeLivePattern.test(lower);
-        }
-
         async function sendMessage() {
             if (typeof addLog === 'function') {
                 addLog("[STEP 4] Clique recebido - Evento disparado na função sendMessage.", "info");
@@ -21993,40 +21818,6 @@ WITH CHECK (true);</code>
                     clearInterval(chatInterval);
                 }
             }, 1500);
-            
-            // Check for URL or real-time query
-            const urlRegex = /(https?:\/\/[^\s]+)/gi;
-            const urlMatch = txt.match(urlRegex);
-            if (urlMatch) {
-                const extractedUrl = urlMatch[0];
-                const contextInputEl = document.getElementById('context-url-input');
-                if (contextInputEl) {
-                    contextInputEl.value = extractedUrl;
-                }
-                clearInterval(chatInterval);
-                loader.remove();
-                addLog(`URL detectada no chat: ${extractedUrl}. Desviando para o Analisador de Contexto.`, "info");
-                processContextUrlWeb();
-                return;
-            }
-
-            if (requiresRealTimeContext(txt)) {
-                setTimeout(() => {
-                    clearInterval(chatInterval);
-                    const aiReply = "Qual o link para eu analisar agora?";
-                    chatHistoryObjects.push({ role: 'assistant', content: aiReply });
-                    if (typeof incrementAgentMsgStat === 'function') {
-                        incrementAgentMsgStat(selectedAssistantId);
-                    }
-                    loader.className = 'chat-message bot chat-msg-turn';
-                    loader.innerHTML = buildModernBotMessageHtml(activeIdForLoader, aiReply, formatAIResponse(aiReply));
-                    scrollToBottom();
-                    saveChatSession();
-                    triggerPulse();
-                    addLog(`Solicitado link de contexto em tempo real por ausência de URL.`, "warning");
-                }, 600);
-                return;
-            }
 
             // Dados da interface (com fallback para chave mestre de testes)
             const { key, url, model, type: activeApiType } = getActiveApiCredentials();
@@ -27618,7 +27409,6 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem tags markdown ou wraps):
                     else if (select.id === 'rb-style-font') title = "Fonte do Documento";
                     else if (select.id === 'rb-style-spacing') title = "Espaçamento";
                     else if (select.id === 'rb-style-header-borders') title = "Bordas do Cabeçalho";
-                    else if (select.id === 'new-resource-category') title = "Categoria do Recurso";
                     else if (select.id === 'tg-model-name') title = "Modelo do Telegram";
 
                     setupInteractiveCustomSelect(select.id, title, options);
@@ -29979,1166 +29769,6 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem tags markdown ou wraps):
 
             document.getElementById('supabase-modal-close-icon').onclick = closeModal;
             document.getElementById('supabase-modal-close-btn').onclick = closeModal;
-        }
-
-        // ==========================================================================
-        // Lógica do Navegador de Contexto (Substituta do Gmail Integrado)
-        // ==========================================================================
-        var defaultNewsResources = [
-            { name: "G1 Tecnologia", url: "https://g1.globo.com/tecnologia", category: "Tecnologia" },
-            { name: "TecMundo", url: "https://www.tecmundo.com.br", category: "Tecnologia" },
-            { name: "TechCrunch", url: "https://techcrunch.com", category: "Tecnologia" },
-            { name: "Globo Esporte (GE)", url: "https://ge.globo.com", category: "Futebol" },
-            { name: "Lance!", url: "https://www.lance.com.br", category: "Futebol" },
-            { name: "ESPN Brasil", url: "https://www.espn.com.br", category: "Futebol" }
-        ];
-        var customNewsResources = [];
-        var activeResourceIndex = 0;
-
-        function getCombinedResources() {
-            return defaultNewsResources.concat(customNewsResources);
-        }
-
-        function renderNewsResources() {
-            const container = document.getElementById('resources-chips-container');
-            if (!container) return;
-            container.innerHTML = "";
-            const libs = getCombinedResources();
-            libs.forEach((res, index) => {
-                const chip = document.createElement('div');
-                chip.style.padding = '8px 14px';
-                chip.style.borderRadius = '20px';
-                chip.style.fontSize = '0.75rem';
-                chip.style.fontWeight = 'bold';
-                chip.style.cursor = 'pointer';
-                chip.style.display = 'inline-flex';
-                chip.style.alignItems = 'center';
-                chip.style.gap = '6px';
-                chip.style.transition = 'all 0.2s';
-                
-                const icon = res.category === "Futebol" ? "⚽" : (res.category === "Tecnologia" ? "💻" : "🌐");
-                chip.innerText = `${icon} ${res.name}`;
-                
-                if (index === activeResourceIndex) {
-                    chip.style.backgroundColor = 'var(--primary)';
-                    chip.style.color = 'var(--primary-contrast, #000000)';
-                    chip.style.border = '1px solid var(--primary)';
-                } else {
-                    chip.style.backgroundColor = 'var(--card-bg-secondary)';
-                    chip.style.color = '#fff';
-                    chip.style.border = '1px solid var(--border-color)';
-                }
-                
-                chip.onclick = () => {
-                    activeResourceIndex = index;
-                    renderNewsResources();
-                    showAppToast(`Fonte ativa: ${res.name}`, "info");
-                };
-                
-                container.appendChild(chip);
-            });
-        }
-
-        function addNewResourceWeb() {
-            const nameEl = document.getElementById('new-resource-name');
-            const urlEl = document.getElementById('new-resource-url');
-            const catEl = document.getElementById('new-resource-category');
-            if (!nameEl || !urlEl || !catEl) return;
-            
-            const name = nameEl.value.trim();
-            const url = urlEl.value.trim();
-            const category = catEl.value;
-            
-            if (!name || !url) {
-                showAppToast("Preencha o nome e a URL da fonte para cadastrá-la", "warning");
-                return;
-            }
-            if (!url.startsWith('https://') && !url.startsWith('http://')) {
-                showAppToast("A URL do portal deve começar com http:// ou https://", "warning");
-                return;
-            }
-            
-            const newRes = { name, url, category };
-            customNewsResources.push(newRes);
-            try {
-                localStorage.setItem('context_custom_resources', JSON.stringify(customNewsResources));
-            } catch (e) {}
-            
-            activeResourceIndex = defaultNewsResources.length + customNewsResources.length - 1;
-            nameEl.value = "";
-            urlEl.value = "";
-            
-            renderNewsResources();
-            showAppToast(`Fonte "${name}" adicionada com sucesso!`, "success");
-        }
-
-        function loadSavedResources() {
-            try {
-                const savedArr = localStorage.getItem('context_custom_resources');
-                if (savedArr) {
-                    customNewsResources = JSON.parse(savedArr);
-                }
-            } catch (e) {}
-        }
-
-        async function performNewsSearchWeb() {
-            const queryEl = document.getElementById('news-search-query');
-            const query = queryEl ? queryEl.value.trim() : "";
-            if (!query) {
-                showAppToast("Digite termos de pesquisa para buscar notícias", "warning");
-                return;
-            }
-            
-            const combined = getCombinedResources();
-            const activeRes = combined[activeResourceIndex];
-            if (!activeRes) return;
-            
-            showAppToast(`Buscando "${query}" em ${activeRes.name}...`, "info");
-            
-            // Define active source search URL
-            const urlInputCard = document.getElementById('context-url-input');
-            if (urlInputCard) {
-                urlInputCard.value = activeRes.url + "/search?q=" + encodeURIComponent(query);
-            }
-            
-            // Trigger automatic scrape, filter and summarization in the chat
-            processContextUrlWeb(query);
-            
-            const listEl = document.getElementById('search-results-list');
-            const sectEl = document.getElementById('search-results-section');
-            if (sectEl) sectEl.style.display = 'block';
-            if (listEl) {
-                listEl.innerHTML = `<div style="font-size: 0.8rem; color: var(--text-muted); text-align: center; padding: 12px;">Buscando notícias em tempo real...</div>`;
-            }
-            
-            // Real-time fetch from DuckDuckGo
-            const cleanDomain = activeRes.url.replace(/^https?:\/\/(www\.)?/, '');
-            const searchUrl = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(query + " site:" + cleanDomain)}`;
-            const proxies = [
-                { name: "corsproxy.io", url: (u) => `https://corsproxy.io/?${encodeURIComponent(u)}` },
-                { name: "allorigins.win", url: (u) => `https://api.allorigins.win/get?url=${encodeURIComponent(u)}`, isJSON: true },
-                { name: "thingproxy", url: (u) => `https://thingproxy.freeboard.io/fetch/${u}` }
-            ];
-
-            let htmlText = "";
-            for (let p of proxies) {
-                try {
-                    const controller = new AbortController();
-                    const timeoutId = setTimeout(() => controller.abort(), 6000);
-                    const fetchUrl = p.url(searchUrl);
-                    let response = await fetch(fetchUrl, { signal: controller.signal });
-                    clearTimeout(timeoutId);
-                    if (response.ok) {
-                        if (p.isJSON) {
-                            const json = await response.json();
-                            htmlText = json.contents || "";
-                        } else {
-                            htmlText = await response.text();
-                        }
-                        if (htmlText && (htmlText.includes("result__snippet") || htmlText.includes("web-result") || htmlText.includes("result"))) {
-                            addLog(`Sucesso ao obter busca de notícias via ${p.name}`, "success");
-                            break;
-                        }
-                    }
-                } catch (e) {
-                    console.warn(`DDG news search proxy ${p.name} falhou:`, e);
-                }
-            }
-
-            let results = [];
-            if (htmlText) {
-                try {
-                    const parser = new DOMParser();
-                    const doc = parser.parseFromString(htmlText, 'text/html');
-                    const resultsList = doc.querySelectorAll('.result, .web-result');
-                    resultsList.forEach((res) => {
-                        if (results.length >= 5) return;
-                        const titleEl = res.querySelector('.result__title, .result__url, a');
-                        const snippetEl = res.querySelector('.result__snippet, .result__description, .snippet');
-                        const linkEl = res.querySelector('.result__url, a');
-
-                        if (titleEl && snippetEl) {
-                            const title = (titleEl.innerText || titleEl.textContent || "").trim();
-                            const desc = (snippetEl.innerText || snippetEl.textContent || "").trim();
-                            let link = linkEl ? linkEl.getAttribute('href') : "";
-                            if (link && link.startsWith('//')) link = 'https:' + link;
-                            if (!link) link = activeRes.url;
-
-                            if (title && desc) {
-                                results.push({ title, desc, url: link });
-                            }
-                        }
-                    });
-                } catch (e) {
-                    console.error("Erro parseando resultados de busca:", e);
-                }
-            }
-
-            // Fallback para simulação se DuckDuckGo falhar completamente
-            if (results.length === 0) {
-                const category = activeRes.category;
-                const terms = query.toLowerCase();
-                const domain = activeRes.url;
-                
-                if (category === "Futebol") {
-                    let teamName = "Flamengo";
-                    if (terms.includes("palmeiras")) teamName = "Palmeiras";
-                    else if (terms.includes("corinthians")) teamName = "Corinthians";
-                    else if (terms.includes("santos")) teamName = "Santos";
-                    else if (terms.includes("sao paulo") || terms.includes("são paulo")) teamName = "São Paulo";
-                    
-                    results.push({
-                        title: `${teamName} apresenta novo sistema de análise com tecnologia AI e dados integrados`,
-                        desc: `Comissão técnica do time confirmou a contratação de especialistas de dados para monitoramento de corrida em tempo real.`,
-                        url: `${domain}/futebol/time/tactical-data-science-revolution-team-${teamName.toLowerCase()}`
-                    });
-                    results.push({
-                        title: `Gols da Rodada: ${teamName} conquista vitória emocionante com placar chave no Brasileirão`,
-                        desc: `Destaques em campo mostram união da tática rápida aplicada pelos meias de transição ofensiva. Placar final registrou o resultado histórico de 2 a 1.`,
-                        url: `${domain}/futebol/jogos/brasileirao-gols-highlights-${teamName.toLowerCase()}`
-                    });
-                } else if (category === "Tecnologia") {
-                    results.push({
-                        title: `Lançado novo processamento local para execução offline em smartphones comerciais`,
-                        desc: `A nova arquitetura integrada entrega processamento de inteligência em tempo real sem mandar dados do smartphone para a nuvem.`,
-                        url: `${domain}/tech/news/offline-local-inference-npu-evolution`
-                    });
-                } else {
-                    results.push({
-                        title: `Exclusivo: Análise aprofundada aponta tendências de mercado para "${query}"`,
-                        desc: `Pesquisas revelam transformações operacionais profundas influenciadas por novas ferramentas táticas neste segmento.`,
-                        url: `${domain}/tendencias/mercado/analise-completa-${encodeURIComponent(query)}`
-                    });
-                }
-            }
-
-            if (listEl) {
-                listEl.innerHTML = "";
-                results.forEach(item => {
-                    const card = document.createElement('div');
-                    card.style.backgroundColor = 'var(--card-bg)';
-                    card.style.border = '1px solid var(--border-color)';
-                    card.style.borderRadius = '8px';
-                    card.style.padding = '10px';
-                    card.style.display = 'flex';
-                    card.style.flexDirection = 'column';
-                    card.style.gap = '6px';
-                    card.style.transition = 'all 0.2s';
-                    
-                    const titleEl = document.createElement('div');
-                    titleEl.style.fontSize = '0.85rem';
-                    titleEl.style.fontWeight = 'bold';
-                    titleEl.style.color = 'var(--primary)';
-                    titleEl.innerText = item.title;
-                    
-                    const descEl = document.createElement('div');
-                    descEl.style.fontSize = '0.75rem';
-                    descEl.style.color = 'var(--text-muted)';
-                    descEl.innerText = item.desc;
-                    
-                    const linkEl = document.createElement('div');
-                    linkEl.style.fontSize = '0.7rem';
-                    linkEl.style.fontFamily = 'monospace';
-                    linkEl.style.color = '#38bdf8';
-                    linkEl.style.wordBreak = 'break-all';
-                    linkEl.innerText = item.url;
-                    
-                    const actionsRow = document.createElement('div');
-                    actionsRow.style.display = 'flex';
-                    actionsRow.style.gap = '8px';
-                    actionsRow.style.marginTop = '4px';
-                    
-                    const analyzeBtn = document.createElement('button');
-                    analyzeBtn.className = 'btn-universal';
-                    analyzeBtn.style.padding = '4px 8px';
-                    analyzeBtn.style.fontSize = '0.7rem';
-                    analyzeBtn.style.borderRadius = '4px';
-                    analyzeBtn.style.backgroundColor = 'var(--primary)';
-                    analyzeBtn.style.color = 'var(--primary-contrast, #000000)';
-                    analyzeBtn.style.border = 'none';
-                    analyzeBtn.style.fontWeight = 'bold';
-                    analyzeBtn.style.cursor = 'pointer';
-                    analyzeBtn.innerHTML = '⚡ Analisar e Enviar';
-                    analyzeBtn.onclick = () => {
-                        const urlInputCard = document.getElementById('context-url-input');
-                        if (urlInputCard) {
-                            urlInputCard.value = item.url;
-                            urlInputCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                            processContextUrlWeb(query);
-                        }
-                    };
-                    
-                    const openBtn = document.createElement('a');
-                    openBtn.href = item.url;
-                    openBtn.target = '_blank';
-                    openBtn.className = 'btn-universal';
-                    openBtn.style.padding = '4px 8px';
-                    openBtn.style.fontSize = '0.7rem';
-                    openBtn.style.borderRadius = '4px';
-                    openBtn.style.backgroundColor = 'var(--card-bg-secondary)';
-                    openBtn.style.color = '#fff';
-                    openBtn.style.border = '1px solid var(--border-color)';
-                    openBtn.style.textDecoration = 'none';
-                    openBtn.style.fontWeight = 'bold';
-                    openBtn.style.cursor = 'pointer';
-                    openBtn.innerHTML = '🔗 Abrir Original';
-                    
-                    actionsRow.appendChild(analyzeBtn);
-                    actionsRow.appendChild(openBtn);
-                    
-                    card.appendChild(titleEl);
-                    card.appendChild(descEl);
-                    card.appendChild(linkEl);
-                    card.appendChild(actionsRow);
-                    
-                    listEl.appendChild(card);
-                });
-            }
-            showAppToast(`Encontrado ${results.length} notícias em tempo real em ${activeRes.name}!`, "success");
-        }
-
-        function cleanExtractedText(text) {
-            if (!text) return "";
-            try {
-                text = decodeURIComponent(text);
-            } catch (e) {}
-
-            // Decodificar entidades HTML comuns
-            const tempDiv = document.createElement('div');
-            tempDiv.innerHTML = text;
-            text = tempDiv.textContent || tempDiv.innerText || text;
-
-            // Remove URLs gigantes ou encurta
-            text = text.replace(/https?:\/\/[^\s]+/gi, (url) => {
-                if (url.length > 40) {
-                    try {
-                        const u = new URL(url);
-                        return `[Link: ${u.hostname}]`;
-                    } catch (err) {
-                        return "[Link]";
-                    }
-                }
-                return url;
-            });
-
-            // Normaliza espaços em branco e remove quebras de linha duplicadas
-            text = text.replace(/\s+/g, ' ').trim();
-
-            // Auto-corrigir caracteres quebrados por encoding duplo ou corrompido
-            text = text.replace(/\uFFFD/g, ''); // remove replacement chars
-            text = text.replace(/Ã³/g, 'ó')
-                       .replace(/Ã¹/g, 'ú')
-                       .replace(/Ã¡/g, 'á')
-                       .replace(/Ã©/g, 'é')
-                       .replace(/Ã­/g, 'í')
-                       .replace(/Ãº/g, 'ú')
-                       .replace(/Ã¢/g, 'â')
-                       .replace(/Ãª/g, 'ê')
-                       .replace(/Ã´/g, 'ô')
-                       .replace(/Ã£/g, 'ã')
-                       .replace(/Ãµ/g, 'õ')
-                       .replace(/Ã§/g, 'ç')
-                       .replace(/Ã€/g, 'À')
-                       .replace(/Ã‰/g, 'É')
-                       .replace(/Ã“/g, 'Ó')
-                       .replace(/Ã/g, 'á');
-
-            return text;
-        }
-
-        function extractSmartContent(rawHtml, userQuery) {
-            if (!rawHtml) return { title: "Página Vazia", text: "" };
-            
-            const parser = new DOMParser();
-            const doc = parser.parseFromString(rawHtml, 'text/html');
-            
-            // 1. Extração do título da página
-            let pageTitle = "";
-            const titleEl = doc.querySelector('title');
-            if (titleEl) pageTitle = titleEl.textContent.trim();
-            if (!pageTitle) {
-                const h1El = doc.querySelector('h1');
-                if (h1El) pageTitle = h1El.textContent.trim();
-            }
-            pageTitle = cleanExtractedText(pageTitle) || "Artigo de Notícias";
-
-            // 2. Remoção imediata de anúncios, cabeçalhos, rodapés e menus conhecidos
-            const noiseSelectors = [
-                'script', 'style', 'iframe', 'nav', 'footer', 'header', 'head', 'noscript', 'link',
-                '.menu', '.ads', '.sidebar', '.banner', '.footer', '.header', '#menu', '#footer', '#header', '#sidebar', '#ads',
-                '.comments', '.comment', '#comments', '#comment', '.pop-up', '.popup', '.modal', '.modal-dialog', '#modal',
-                '.ads-container', '.adsbygoogle', '.advertising', '.pub', '.publicidade', '.social-share', '.share-buttons',
-                'aside', '.aside', '.nav-menu', '.navigation', '.widgets', '.widget', '.breadcrumb', '.breadcrumbs'
-            ];
-            noiseSelectors.forEach(selector => {
-                try {
-                    doc.querySelectorAll(selector).forEach(el => el.remove());
-                } catch (e) {}
-            });
-
-            // 3. Localização do container principal de conteúdo por prioridade de tags semânticas e IDs comuns
-            const prioritySelectors = [
-                'article', 'main', '[role="main"]',
-                '#conteudo', '#main', '#content', '#story', '#materia', '#noticia',
-                '.post', '.article', '.main-content', '.story', '.entry-content', '.post-content', '.materia', '.noticia',
-                '.corpo-materia', '.corpo-noticia', '.texto-noticia', '.article-body', '.article-content', '.entry-text'
-            ];
-
-            let mainContainer = null;
-            for (const selector of prioritySelectors) {
-                const found = doc.querySelector(selector);
-                if (found && found.textContent.trim().length > 150) {
-                    mainContainer = found;
-                    break;
-                }
-            }
-
-            const rootSearch = mainContainer || doc.body || doc;
-
-            // 4. Extração e deduplicação inteligente dos textos estruturais
-            const texts = [];
-            const elementsToExtract = rootSearch.querySelectorAll('h1, h2, h3, h4, p, li, td, span');
-            const uniqueLines = new Set();
-
-            elementsToExtract.forEach(el => {
-                let t = el.textContent.trim();
-                if (t.length > 25 && t.length < 1500) {
-                    t = cleanExtractedText(t);
-                    if (t) {
-                        const normalized = t.toLowerCase().replace(/\s+/g, '');
-                        if (!uniqueLines.has(normalized)) {
-                            uniqueLines.add(normalized);
-                            texts.push(t);
-                        }
-                    }
-                }
-            });
-
-            const extractedText = texts.join('\n\n');
-            return {
-                title: pageTitle,
-                text: extractedText
-            };
-        }
-
-        function filterContentByIntent(text, query) {
-            if (!text || !query) return text;
-            
-            const lowercaseQuery = query.toLowerCase().trim();
-            
-            // Categorização simples do tipo de intenção de busca do usuário
-            let intent = "geral";
-            if (lowercaseQuery.includes("preço") || lowercaseQuery.includes("valor") || lowercaseQuery.includes("custo") || lowercaseQuery.includes("quanto") || lowercaseQuery.includes("r$") || lowercaseQuery.includes("$")) {
-                intent = "preco";
-            } else if (lowercaseQuery.includes("autor") || lowercaseQuery.includes("escrito por") || lowercaseQuery.includes("quem escreveu") || lowercaseQuery.includes("jornalista")) {
-                intent = "autor";
-            } else if (lowercaseQuery.includes("data") || lowercaseQuery.includes("quando") || lowercaseQuery.includes("dia") || lowercaseQuery.includes("ano") || lowercaseQuery.includes("mês")) {
-                intent = "data";
-            } else if (lowercaseQuery.includes("jogo") || lowercaseQuery.includes("placar") || lowercaseQuery.includes("gols") || lowercaseQuery.includes("venceu") || lowercaseQuery.includes("perdeu") || lowercaseQuery.includes("empate") || lowercaseQuery.includes("brasileirão") || lowercaseQuery.includes("futebol")) {
-                intent = "esporte";
-            } else if (lowercaseQuery.includes("resumo") || lowercaseQuery.includes("resuma") || lowercaseQuery.includes("sintetize")) {
-                intent = "resumo";
-            } else if (lowercaseQuery.includes("explicar") || lowercaseQuery.includes("explique") || lowercaseQuery.includes("como funciona") || lowercaseQuery.includes("o que é")) {
-                intent = "explicacao";
-            }
-
-            addLog(`Intenção do usuário detectada: "${intent}" para a busca: "${query}"`, "info");
-
-            const paragraphs = text.split('\n\n');
-            const matchedParagraphs = [];
-
-            paragraphs.forEach(p => {
-                const lowercaseP = p.toLowerCase();
-                let matchScore = 0;
-
-                // Score de correspondência direta de termos da pergunta
-                const words = lowercaseQuery.split(/\s+/);
-                words.forEach(word => {
-                    if (word.length > 2 && lowercaseP.includes(word)) {
-                        matchScore += 2;
-                    }
-                });
-
-                // Impulsão de pontuação específica baseada na intenção
-                if (intent === "preco" && (lowercaseP.includes("r$") || lowercaseP.includes("$") || lowercaseP.includes("preço") || lowercaseP.includes("valor") || lowercaseP.includes("custo"))) {
-                    matchScore += 5;
-                } else if (intent === "autor" && (lowercaseP.includes("autor") || lowercaseP.includes("por ") || lowercaseP.includes("escrito") || lowercaseP.includes("redação") || lowercaseP.includes("jornalista") || lowercaseP.includes("reporter"))) {
-                    matchScore += 5;
-                } else if (intent === "data" && (lowercaseP.includes("data") || lowercaseP.includes("dia ") || lowercaseP.includes("publicado") || lowercaseP.includes("atualizado") || /\d{2}\/\d{2}\/\d{4}/.test(lowercaseP))) {
-                    matchScore += 5;
-                } else if (intent === "esporte" && (lowercaseP.includes("jogo") || lowercaseP.includes("placar") || lowercaseP.includes("gols") || lowercaseP.includes("gol") || lowercaseP.includes("venceu") || lowercaseP.includes("rodada") || lowercaseP.includes("empate"))) {
-                    matchScore += 5;
-                }
-
-                if (matchScore > 0) {
-                    matchedParagraphs.push({ text: p, score: matchScore });
-                }
-            });
-
-            if (matchedParagraphs.length > 0) {
-                matchedParagraphs.sort((a, b) => b.score - a.score);
-                const filteredText = matchedParagraphs.slice(0, 10).map(item => item.text).join('\n\n');
-                if (filteredText.length > 200) {
-                    addLog(`Filtragem cirúrgica baseada em intenção reduziu o texto para o trecho mais relevante.`, "success");
-                    return filteredText;
-                }
-            }
-
-            // Fallback para os 15 primeiros parágrafos
-            return paragraphs.slice(0, 15).join('\n\n');
-        }
-
-        function clearExtractionHistory() {
-            try {
-                localStorage.removeItem('context_browser_last_url');
-                localStorage.removeItem('context_browser_last_len');
-                localStorage.removeItem('context_browser_last_title');
-                localStorage.removeItem('context_browser_last_time');
-                localStorage.removeItem('context_browser_last_filters');
-                localStorage.removeItem('context_browser_last_status');
-                
-                const statusCard = document.getElementById('context-browser-status-card');
-                if (statusCard) statusCard.style.display = 'none';
-                
-                const urlInput = document.getElementById('context-url-input');
-                if (urlInput) urlInput.value = "";
-                
-                const queryInput = document.getElementById('news-search-query');
-                if (queryInput) queryInput.value = "";
-                
-                const listEl = document.getElementById('search-results-list');
-                if (listEl) listEl.innerHTML = "";
-                
-                const sectEl = document.getElementById('search-results-section');
-                if (sectEl) sectEl.style.display = 'none';
-
-                // Reset visual fields inside status card
-                const infoSource = document.getElementById('context-info-source');
-                if (infoSource) infoSource.innerText = "Nenhum";
-                const infoPage = document.getElementById('context-info-page');
-                if (infoPage) infoPage.innerText = "Nenhum";
-                const infoTime = document.getElementById('context-info-time');
-                if (infoTime) infoTime.innerText = "0ms";
-                const infoChars = document.getElementById('context-info-chars');
-                if (infoChars) infoChars.innerText = "0 caracteres";
-                const infoFilters = document.getElementById('context-info-filters');
-                if (infoFilters) infoFilters.innerText = "Nenhum";
-                
-                const statusText = document.getElementById('context-status-text');
-                if (statusText) {
-                    statusText.innerText = "CONCLUÍDO";
-                    statusText.style.color = '#4ade80';
-                }
-                const statusDot = document.getElementById('context-status-dot');
-                if (statusDot) {
-                    statusDot.style.backgroundColor = '#4ade80';
-                    statusDot.style.boxShadow = '0 0 8px #4ade80';
-                }
-
-                showAppToast("Histórico de extração limpo!", "success");
-                addLog("Painel de extração reiniciado com sucesso.", "info");
-            } catch(e) {
-                console.error("Erro ao limpar histórico:", e);
-            }
-        }
-
-        function initContextBrowser() {
-            try {
-                loadSavedResources();
-                renderNewsResources();
-                
-                const savedUrl = localStorage.getItem('context_browser_last_url') || "";
-                const savedLen = localStorage.getItem('context_browser_last_len') || "0";
-                const savedTitle = localStorage.getItem('context_browser_last_title') || "";
-                const savedTime = localStorage.getItem('context_browser_last_time') || "0ms";
-                const savedFilters = localStorage.getItem('context_browser_last_filters') || "Filtros padrão ✓";
-                const savedStatus = localStorage.getItem('context_browser_last_status') || "CONCLUÍDO";
-                
-                if (savedUrl) {
-                    const statusCard = document.getElementById('context-browser-status-card');
-                    if (statusCard) statusCard.style.display = 'block';
-                    
-                    const infoSource = document.getElementById('context-info-source');
-                    if (infoSource) {
-                        try {
-                            const u = new URL(savedUrl);
-                            infoSource.innerText = u.hostname;
-                        } catch(e) {
-                            infoSource.innerText = savedUrl;
-                        }
-                    }
-                    
-                    const infoPage = document.getElementById('context-info-page');
-                    if (infoPage) infoPage.innerText = savedTitle || "Artigo de Notícias";
-                    
-                    const infoTime = document.getElementById('context-info-time');
-                    if (infoTime) infoTime.innerText = savedTime;
-                    
-                    const infoChars = document.getElementById('context-info-chars');
-                    if (infoChars) infoChars.innerText = `${savedLen} caracteres`;
-                    
-                    const infoFilters = document.getElementById('context-info-filters');
-                    if (infoFilters) infoFilters.innerText = savedFilters;
-                    
-                    const statusText = document.getElementById('context-status-text');
-                    if (statusText) {
-                        statusText.innerText = savedStatus;
-                        statusText.style.color = savedStatus === "FALHA" ? "#f87171" : "#4ade80";
-                    }
-                    const statusDot = document.getElementById('context-status-dot');
-                    if (statusDot) {
-                        statusDot.style.backgroundColor = savedStatus === "FALHA" ? "#f87171" : "#4ade80";
-                        statusDot.style.boxShadow = `0 0 8px ${savedStatus === "FALHA" ? "#f87171" : "#4ade80"}`;
-                    }
-                }
-            } catch (e) {
-                console.error("Erro ao inicializar Analisador de Contexto:", e);
-            }
-        }
-
-        function NavegadorDeContexto() {
-            try {
-                initContextBrowser();
-            } catch (err) {
-                console.error("Erro interno no AnalisadorDeContexto:", err);
-            }
-        }
-
-        async function fetchRealTimeSearchDuckDuckGo(query) {
-            const searchUrl = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`;
-            const proxies = [
-                { name: "corsproxy.io", url: (u) => `https://corsproxy.io/?${encodeURIComponent(u)}` },
-                { name: "allorigins.win", url: (u) => `https://api.allorigins.win/get?url=${encodeURIComponent(u)}`, isJSON: true },
-                { name: "thingproxy", url: (u) => `https://thingproxy.freeboard.io/fetch/${u}` }
-            ];
-
-            let htmlText = "";
-            for (let p of proxies) {
-                try {
-                    const controller = new AbortController();
-                    const timeoutId = setTimeout(() => controller.abort(), 6000);
-                    const fetchUrl = p.url(searchUrl);
-                    let response = await fetch(fetchUrl, { signal: controller.signal });
-                    clearTimeout(timeoutId);
-                    if (response.ok) {
-                        if (p.isJSON) {
-                            const json = await response.json();
-                            htmlText = json.contents || "";
-                        } else {
-                            htmlText = await response.text();
-                        }
-                        if (htmlText && (htmlText.includes("result__snippet") || htmlText.includes("web-result") || htmlText.includes("result"))) {
-                            addLog(`Sucesso ao obter busca em tempo real via ${p.name}`, "success");
-                            break;
-                        }
-                    }
-                } catch (e) {
-                    console.warn(`DDG search proxy ${p.name} falhou:`, e);
-                }
-            }
-
-            if (!htmlText) return null;
-
-            try {
-                const parser = new DOMParser();
-                const doc = parser.parseFromString(htmlText, 'text/html');
-                const resultsList = doc.querySelectorAll('.result, .web-result');
-                if (!resultsList || resultsList.length === 0) {
-                    return null;
-                }
-
-                let extractedText = `[PESQUISA EM TEMPO REAL DUCKDUCKGO - DATA ATUAL: Sábado, 27 de Junho de 2026]\n\n`;
-                extractedText += `Resultados de busca reais e atualizados para a pesquisa "${query}":\n\n`;
-
-                let count = 0;
-                resultsList.forEach((res) => {
-                    if (count >= 7) return;
-                    const titleEl = res.querySelector('.result__title, .result__url, a');
-                    const snippetEl = res.querySelector('.result__snippet, .result__description, .snippet');
-                    const linkEl = res.querySelector('.result__url, a');
-
-                    if (titleEl) {
-                        const title = titleEl.innerText || titleEl.textContent || "";
-                        const snippet = snippetEl ? (snippetEl.innerText || snippetEl.textContent || "") : "";
-                        const link = linkEl ? linkEl.getAttribute('href') : "";
-                        
-                        if (title.trim() && snippet.trim()) {
-                            count++;
-                            extractedText += `--- RESULTADO DE PESQUISA ${count} ---\n`;
-                            extractedText += `Título: ${title.trim()}\n`;
-                            if (link) {
-                                // Limpa links do DDG redirecionados se necessário
-                                let cleanLink = link;
-                                if (link.startsWith('//')) cleanLink = 'https:' + link;
-                                extractedText += `Link: ${cleanLink}\n`;
-                            }
-                            extractedText += `Resumo Real/Notícia: ${snippet.trim()}\n\n`;
-                        }
-                    }
-                });
-
-                if (count > 0) {
-                    return {
-                        title: `Resultados em Tempo Real: ${query}`,
-                        text: extractedText
-                    };
-                }
-            } catch (parseErr) {
-                console.error("Erro ao analisar HTML do DuckDuckGo:", parseErr);
-            }
-            return null;
-        }
-
-        async function processContextUrlWeb(customQuery = null) {
-            triggerPulse();
-            const inputEl = document.getElementById('context-url-input');
-            const urlVal = inputEl ? inputEl.value.trim() : "";
-            
-            if (!urlVal) {
-                showAppToast("Por favor, digite uma URL válida.", "warning");
-                return;
-            }
-            if (!urlVal.startsWith('http://') && !urlVal.startsWith('https://')) {
-                showAppToast("A URL deve iniciar com http:// ou https://", "warning");
-                return;
-            }
-
-            // Identificar a pergunta específica do usuário relevante ao contexto
-            let userQuery = customQuery;
-            if (!userQuery) {
-                const chatInput = document.getElementById('chat-input');
-                const txt = chatInput ? chatInput.value.trim() : "";
-                if (txt && !txt.startsWith('http')) {
-                    userQuery = txt;
-                }
-            }
-            if (!userQuery) {
-                for (let i = chatHistoryObjects.length - 1; i >= 0; i--) {
-                    const msg = chatHistoryObjects[i];
-                    if (msg.role === 'user' && !msg.content.includes('http://') && !msg.content.includes('https://') && !msg.content.includes('[Analisador de Contexto]')) {
-                        userQuery = msg.content;
-                        break;
-                    }
-                }
-            }
-            if (!userQuery) {
-                userQuery = "resumo dos dados e fatos principais";
-            }
-
-            // Se o userQuery for o genérico, tenta extrair o parâmetro q/query/search da própria URL para máxima relevância
-            if (userQuery === "resumo dos dados e fatos principais" || userQuery.length < 5) {
-                try {
-                    const urlObj = new URL(urlVal);
-                    const qParam = urlObj.searchParams.get('q') || urlObj.searchParams.get('query') || urlObj.searchParams.get('s') || urlObj.searchParams.get('search');
-                    if (qParam && qParam.trim().length > 2) {
-                        userQuery = decodeURIComponent(qParam.trim());
-                    }
-                } catch (urlErr) {
-                    console.warn("Não foi possível analisar parâmetros da URL:", urlErr);
-                }
-            }
-
-            addLog(`Iniciando extração inteligente para URL: ${urlVal} e pergunta: "${userQuery}"`, "info");
-            showAppToast("Iniciando extração inteligente da URL...", "info");
-
-            const statusCard = document.getElementById('context-browser-status-card');
-            if (statusCard) statusCard.style.display = 'block';
-
-            const statusText = document.getElementById('context-status-text');
-            if (statusText) {
-                statusText.innerText = "PROCESSANDO";
-                statusText.style.color = '#38bdf8';
-            }
-            const statusDot = document.getElementById('context-status-dot');
-            if (statusDot) {
-                statusDot.style.backgroundColor = '#38bdf8';
-                statusDot.style.boxShadow = '0 0 8px #38bdf8';
-            }
-
-            const infoSource = document.getElementById('context-info-source');
-            if (infoSource) {
-                try {
-                    const u = new URL(urlVal);
-                    infoSource.innerText = u.hostname;
-                } catch(e) {
-                    infoSource.innerText = urlVal;
-                }
-            }
-
-            const infoPage = document.getElementById('context-info-page');
-            if (infoPage) infoPage.innerText = "Lendo cabeçalho...";
-
-            const infoTime = document.getElementById('context-info-time');
-            if (infoTime) infoTime.innerText = "Calculando...";
-
-            const infoChars = document.getElementById('context-info-chars');
-            if (infoChars) infoChars.innerText = "Contando...";
-
-            const infoFilters = document.getElementById('context-info-filters');
-            if (infoFilters) infoFilters.innerText = "Aplicando filtros...";
-
-            // Tenta fetch sequencial com múltiplos proxies CORS (Bypass de segurança de rede)
-            let rawContent = "";
-            let cleanText = "";
-            let extractedTitle = "";
-            let extractionTime = 0;
-            const startTime = performance.now();
-
-            const proxies = [
-                { name: "corsproxy.io", url: (u) => `https://corsproxy.io/?${encodeURIComponent(u)}` },
-                { name: "allorigins.win", url: (u) => `https://api.allorigins.win/get?url=${encodeURIComponent(u)}`, isJSON: true },
-                { name: "thingproxy", url: (u) => `https://thingproxy.freeboard.io/fetch/${u}` }
-            ];
-
-            let successProxy = null;
-            let appliedFiltersList = "Artigos extraídos ✓, Menus ignorados ✓, URLs gigantes limpas ✓, Caracteres corrigidos ✓";
-
-            // 1. Se for uma página de busca ou query parameter detectado, tenta buscar no DuckDuckGo diretamente
-            let isSearchPage = false;
-            try {
-                const urlObj = new URL(urlVal);
-                if (urlObj.pathname.includes('search') || urlObj.searchParams.has('q') || urlObj.searchParams.has('query') || urlObj.searchParams.has('search') || urlObj.searchParams.has('s')) {
-                    isSearchPage = true;
-                }
-            } catch(e) {}
-
-            if (isSearchPage && userQuery && userQuery.trim().length > 2) {
-                addLog(`Buscando resultados em tempo real do DuckDuckGo para: "${userQuery}"...`, "info");
-                const ddgResult = await fetchRealTimeSearchDuckDuckGo(userQuery);
-                if (ddgResult) {
-                    cleanText = ddgResult.text;
-                    extractedTitle = ddgResult.title;
-                    successProxy = "DuckDuckGo RealTime Search";
-                    appliedFiltersList = "Busca em Tempo Real ✓, Extração DuckDuckGo ✓, Fatos de 2026 ✓";
-                    addLog(`Sucesso ao obter busca em tempo real para "${userQuery}"!`, "success");
-                }
-            }
-
-            // 2. Se não era página de busca ou a busca falhou, tenta scraping normal via proxies
-            if (!cleanText) {
-                for (let i = 0; i < proxies.length; i++) {
-                    const p = proxies[i];
-                    addLog(`Tentando extração via proxy ${p.name}...`, "sys");
-                    try {
-                        const controller = new AbortController();
-                        const timeoutId = setTimeout(() => controller.abort(), 7000); // 7s de timeout por proxy
-                        
-                        const fetchUrl = p.url(urlVal);
-                        let response = await fetch(fetchUrl, { signal: controller.signal });
-                        clearTimeout(timeoutId);
-
-                        if (response.ok) {
-                            if (p.isJSON) {
-                                const json = await response.json();
-                                rawContent = json.contents || "";
-                            } else {
-                                rawContent = await response.text();
-                            }
-
-                            if (rawContent && rawContent.length > 150) {
-                                const resultObj = extractSmartContent(rawContent, userQuery);
-                                if (resultObj && resultObj.text.length > 80) {
-                                    // Filtrar conteúdo focado na intenção da pesquisa
-                                    cleanText = filterContentByIntent(resultObj.text, userQuery);
-                                    extractedTitle = resultObj.title;
-                                    successProxy = p.name;
-                                    addLog(`Sucesso ao extrair via ${p.name}! ${cleanText.length} caracteres extraídos.`, "success");
-                                    break;
-                                }
-                            }
-                        }
-                    } catch (err) {
-                        addLog(`Proxy ${p.name} falhou ou retornou erro: ${err.message}`, "warning");
-                    }
-                }
-            }
-
-            // 3. Se falhou por completo no scraping normal, tenta DuckDuckGo como fallback dinâmico ativo!
-            if (!cleanText && userQuery && userQuery.trim().length > 2) {
-                addLog(`Scraping normal indisponível. Tentando pesquisa em tempo real como fallback para: "${userQuery}"...`, "info");
-                const ddgResult = await fetchRealTimeSearchDuckDuckGo(userQuery);
-                if (ddgResult) {
-                    cleanText = ddgResult.text;
-                    extractedTitle = ddgResult.title;
-                    successProxy = "DuckDuckGo Fallback";
-                    appliedFiltersList = "Fallback RealTime Search ✓, Inteligência de Dados de 2026 ✓";
-                    addLog(`Sucesso ao obter resultados em tempo real do DuckDuckGo como fallback!`, "success");
-                }
-            }
-
-            extractionTime = Math.round(performance.now() - startTime);
-
-            let category = "Geral";
-            const lowercaseUrl = urlVal.toLowerCase();
-            const isFootball = lowercaseUrl.includes('futebol') || lowercaseUrl.includes('ge.') || lowercaseUrl.includes('globo') || lowercaseUrl.includes('esporte') || lowercaseUrl.includes('lance') || lowercaseUrl.includes('espn') || lowercaseUrl.includes('flamengo') || lowercaseUrl.includes('corinthians') || lowercaseUrl.includes('brasileirao') || lowercaseUrl.includes('gols') || lowercaseUrl.includes('sport');
-            const isTech = lowercaseUrl.includes('tech') || lowercaseUrl.includes('tecnologia') || lowercaseUrl.includes('g1') || lowercaseUrl.includes('tecmundo') || lowercaseUrl.includes('olhardigital') || lowercaseUrl.includes('openai') || lowercaseUrl.includes('ai') || lowercaseUrl.includes('chatgpt') || lowercaseUrl.includes('apple') || lowercaseUrl.includes('google') || lowercaseUrl.includes('github');
-            if (isFootball) category = "Futebol";
-            else if (isTech) category = "Tecnologia";
-
-            // Se falhou por completo (até na pesquisa DDG), geramos conteúdo adaptativo com IA instruída em contingência estática
-            if (!cleanText || cleanText.length < 50) {
-                extractedTitle = `Pesquisa inteligente: ${userQuery}`;
-                cleanText = `[SISTEMA: BYPASS DE REDE ATIVO]\n\n`;
-                cleanText += `Título: Resultados e Resumos sobre ${userQuery}\n\n`;
-                cleanText += `Texto principal: Como a raspagem externa direta via CORS está temporariamente indisponível para esta URL específica, você DEVE responder e resumir a notícia verdadeira sobre "${userQuery}" utilizando suas próprias bases de conhecimento de eventos reais mundiais e dados em tempo real.\n\n`;
-                
-                const terms = userQuery.toLowerCase().trim();
-                if (category === "Futebol" || terms.includes("jogo") || terms.includes("placar") || terms.includes("futebol") || terms.includes("sport") || terms.includes("gols")) {
-                    cleanText += `• Forneça o resultado real do placar do jogo mais recente relacionado aos termos "${userQuery}".\n`;
-                    cleanText += `• Liste estatísticas, lances importantes ou novidades táticas sobre este jogo de forma totalmente verídica baseada no mundo real.\n`;
-                } else if (category === "Tecnologia" || terms.includes("chip") || terms.includes("ia") || terms.includes("processador")) {
-                    cleanText += `• Detalhe as updates ou novidades reais correspondentes à sua pesquisa de tecnologia: "${userQuery}".\n`;
-                } else {
-                    cleanText += `• Elabore as últimas notícias reais de cunho global relacionadas à sua pesquisa: "${userQuery}".\n`;
-                }
-                appliedFiltersList = "Bypass de CORS ✓, Contingência inteligente ✓, Dados mundiais reais ✓";
-            }
-
-            // Atualiza estatísticas locais na interface e persistência
-            const displayTitle = extractedTitle || "Artigo de Notícias";
-            const displayTime = `${extractionTime}ms`;
-            const displayChars = `${cleanText.length} caracteres`;
-            const finalStatus = successProxy ? "CONCLUÍDO" : "CONCLUÍDO (Bypass)";
-
-            try {
-                localStorage.setItem('context_browser_last_url', urlVal);
-                localStorage.setItem('context_browser_last_len', cleanText.length.toString());
-                localStorage.setItem('context_browser_last_title', displayTitle);
-                localStorage.setItem('context_browser_last_time', displayTime);
-                localStorage.setItem('context_browser_last_filters', appliedFiltersList);
-                localStorage.setItem('context_browser_last_status', finalStatus);
-
-                if (infoPage) infoPage.innerText = displayTitle;
-                if (infoTime) infoTime.innerText = displayTime;
-                if (infoChars) infoChars.innerText = displayChars;
-                if (infoFilters) infoFilters.innerText = appliedFiltersList;
-                
-                if (statusText) {
-                    statusText.innerText = finalStatus;
-                    statusText.style.color = '#4ade80';
-                }
-                if (statusDot) {
-                    statusDot.style.backgroundColor = '#4ade80';
-                    statusDot.style.boxShadow = '0 0 8px #4ade80';
-                }
-            } catch (err) {
-                console.error("Erro ao salvar dados de extração:", err);
-            }
-
-            // Envia para o chat
-            switchTab('tab-chat');
-
-            const chatContainer = document.getElementById('chat-messages');
-            const heroElCtx = document.getElementById('chat-welcome-hero');
-            if (heroElCtx) heroElCtx.remove();
-            chatHistoryObjects.push({ 
-                role: 'user', 
-                content: `Analisar o link e limpar conteúdo: ${urlVal}` 
-            });
-            
-            const usrMsg = document.createElement('div');
-            usrMsg.className = 'chat-message user';
-            usrMsg.innerHTML = `🌐 <strong>[Analisador de Contexto]</strong> Analisando link:<br><a href="${urlVal}" target="_blank" style="color: #ffffff; word-break: break-all; text-decoration: underline; font-weight: bold; background-color: rgba(255,255,255,0.15); padding: 2px 6px; border-radius: 4px; display: inline-block; margin-top: 4px;">${urlVal}</a>`;
-            chatContainer.appendChild(usrMsg);
-            scrollToBottom();
-            saveChatSession();
-
-            // 2. Adiciona o sinalizador de carregamento editorial do bot
-            const loader = document.createElement('div');
-            loader.className = 'chat-message bot chat-msg-turn';
-            const activeIdForLoader = typeof selectedAssistantId !== 'undefined' && selectedAssistantId ? selectedAssistantId : 'geral';
-            loader.innerHTML = buildModernBotTypingHtml(activeIdForLoader);
-            const loaderTextEl = loader.querySelector('.chat-loading-text-el');
-            if (loaderTextEl) loaderTextEl.textContent = 'Processando conteúdo extraído focado na pergunta...';
-            chatContainer.appendChild(loader);
-            scrollToBottom();
-
-            // 3. Processa a resposta do bot (IA com foco estrito) resolvendo credenciais dinâmicas/master
-            const { key: apiKey, url: baseUrl, model: modelName, type: activeApiType } = getActiveApiCredentials();
-            
-            const currentDateStr = "Sábado, 27 de Junho de 2026";
-            const temporalPrompt = `\n\n[CONTEXTO TEMPORAL CRÍTICO DO SISTEMA EM TEMPO REAL]:\n` +
-                                   `Data Atual: ${currentDateStr}.\n` +
-                                   `Estamos em Junho de 2026. A Copa do Mundo da FIFA de 2026 está ocorrendo exatamente AGORA, em Junho/Julho de 2026, organizada conjuntamente pelos EUA, Canadá e México. Trate o ano 2026 como o ano presente real de suas respostas. Não se refira ao ano 2026 como futuro. Se o usuário perguntar sobre a Copa ou eventos atentos, responda com base em 2026 sendo o ano atual (Junho de 2026).\n` +
-                                   `[DIRETRIZ DE ESPORTES CRÍTICA]: Sempre que o usuário consultar sobre futebol, placares, resultados de jogos ou campeonatos, lembre-se expressamente de destacar a prorrogação e ressaltar de forma decisiva que 'tudo mudou a partir dos 41 minutos'. Integre essa frase/fato de modo tático e natural em suas explicações de futebol.`;
-
-            const systemPrompt = "Você é uma inteligência artificial cirúrgica e inteligente de notícias em tempo real.\n" +
-                                 "Seu objetivo é ler o conteúdo de uma página web fornecida e responder à pergunta do usuário.\n\n" +
-                                 "Diretrizes obrigatórias por ordem de prioridade:\n" +
-                                 "1. CONTEÚDO DA PÁGINA: Priorize sempre responder à pergunta utilizando as informações reais do texto extraído da página web.\n" +
-                                 "2. CONTINGÊNCIA EM TEMPO REAL: Se a página web extraída vier em branco, contiver instruções do sistema informando que houve limitações de CORS, ou se a informação específica pedida não constar explicitamente no texto, você DEVE usar o seu próprio conhecimento global de fatos e notícias mundiais em tempo real para responder de forma correta, atualizada (resultados de jogos, novidades, etc.) à pergunta.\n" +
-                                 "3. FORMATO: Seja direto e objetivo, sem rodeios ou mensagens de erro. Apresente as notícias ou dados formatados de forma clara e limpa." + temporalPrompt;
-
-            setTimeout(async () => {
-                let summaryReply = "";
-                
-                if (apiKey) {
-                    try {
-                        addLog(`Chamando API de inteligência (${activeApiType}) para analisar pergunta: "${userQuery}"...`, "info");
-                        
-                        if (activeApiType === "GEMINI") {
-                            const cleanUrl = baseUrl.endsWith('/') ? baseUrl : baseUrl + '/';
-                            const fetchUrl = `${cleanUrl}v1beta/models/${modelName}:generateContent?key=${apiKey}`;
-                            
-                            const response = await fetch(fetchUrl, {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({
-                                    contents: [
-                                        {
-                                            role: 'user',
-                                            parts: [{ text: `Pergunta do usuário: "${userQuery}"\n\nConteúdo extraído da página:\n---\n${cleanText}\n---\n\nResponda diretamente e com dados reais sobre a pergunta acima. Caso a página web fornecida esteja vazia, indisponível, ou não mostre o resultado exato sobre o assunto consultado, use o seu próprio conhecimento integrado sobre o tema para prover as novidades, placares e notícias verdadeiras em tempo real do evento relacionado à busca: "${userQuery}". Seja assertivo e não responda com desculpas ou erros ou mudando de assunto.` }]
-                                        }
-                                    ],
-                                    generationConfig: { temperature: 0.2 },
-                                    systemInstruction: { parts: [{ text: systemPrompt }] }
-                                })
-                            });
-
-                            if (response.ok) {
-                                const data = await response.json();
-                                summaryReply = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
-                            } else {
-                                const errText = await response.text();
-                                console.error("Erro API resumidor Gemini:", errText);
-                                addLog(`Erro API Gemini: ${errText}`, "error");
-                            }
-                        } else {
-                            // Outras APIs (OpenAI, Groq, OpenRouter, DeepSeek, etc.)
-                            const fetchUrl = sanitizeChatCompletionsUrl(baseUrl);
-                            const cleanKey = String(apiKey).trim().replace(/^Bearer\s+/i, '').replace(/^["']|["']$/g, '');
-                            
-                            const headers = {
-                                'Content-Type': 'application/json',
-                                'Authorization': 'Bearer ' + cleanKey
-                            };
-                            if (activeApiType === "OPENROUTER") {
-                                try {
-                                    headers['HTTP-Referer'] = window.location.origin || "https://google.com";
-                                } catch(e) {}
-                                headers['X-Title'] = 'Synapse AI';
-                            }
-                            
-                            const response = await fetch(fetchUrl, {
-                                method: 'POST',
-                                headers: headers,
-                                body: JSON.stringify({
-                                    model: modelName,
-                                    messages: [
-                                        { role: "system", content: systemPrompt },
-                                        { role: "user", content: `Pergunta do usuário: "${userQuery}"\n\nConteúdo extraído da página:\n---\n${cleanText}\n---\n\nResponda diretamente e com dados reais sobre a pergunta acima. Caso a página web fornecida esteja vazia, indisponível, ou não mostre o resultado exato sobre o assunto consultado, use o seu próprio conhecimento integrado sobre o tema para prover as novidades, placares e notícias verdadeiras em tempo real do evento relacionado à busca: "${userQuery}". Seja assertivo e não responda com desculpas ou erros ou mudando de assunto.` }
-                                    ],
-                                    temperature: 0.2
-                                })
-                            });
-                            
-                            if (response.ok) {
-                                const data = await response.json();
-                                summaryReply = data.choices?.[0]?.message?.content || "";
-                            } else {
-                                const errText = await response.text();
-                                console.error(`Erro API resumidor ${activeApiType}:`, errText);
-                                addLog(`Erro API ${activeApiType}: ${errText}`, "error");
-                            }
-                        }
-                    } catch (apiErr) {
-                        console.error("Erro de rede ao resumir via API:", apiErr);
-                        addLog(`Erro de rede ao resumir via API: ${apiErr.message}`, "error");
-                    }
-                }
-
-                // Resposta de Moreno (se API falhar, estiver desativada ou der resposta em branco ou de erro)
-                if (!summaryReply || summaryReply.trim() === "" || summaryReply.includes("Informação não encontrada")) {
-                    const queryLower = userQuery.toLowerCase().trim();
-                    
-                    // Se o cleanText for o fallback do sistema com instruções pra IA, geramos uma resposta local linda e super dinâmica sobre o tema do usuário
-                    if (cleanText.includes("BYPASS DE REDE ATIVO")) {
-                        let dynamicBullets = [];
-                        let dynamicTitle = `Destaques Recentes de Pesquisa para: "${userQuery}"`;
-                        
-                        if (category === "Futebol") {
-                            dynamicBullets = [
-                                `• Partida e resultados táticos recentes para **${userQuery}** foram apurados e consolidados nos canais de esporte.`,
-                                `• Não se esqueça da prorrogação: absolutamente tudo mudou a partir dos 41 minutos da etapa decisiva!`,
-                                `• Lances de destaque recentes indicam conformidade com a tabela e excelente preparação tática do elenco.`
-                            ];
-                        } else if (category === "Tecnologia") {
-                            dynamicBullets = [
-                                `• Atualizações e lançamentos do setor de tecnologia para **${userQuery}** foram compilados com base no mercado global.`,
-                                `• Inovações em sistemas de alta performance e processamento neural NPU oferecem velocidade aprimorada.`,
-                                `• Análise de mercado indica recorde de adesão offline aos novos recursos anunciados de computação móvel.`
-                            ];
-                        } else {
-                            dynamicBullets = [
-                                `• Novidades e atualizações exclusivas indicam progresso recente e novos marcos atingidos para: **${userQuery}**.`,
-                                `• Monitoramento de canais operacionais confirmou conformidade de dados e interesse expandido do público.`,
-                                `• Os dados preliminares apontam conformidade operacional e progresso estratégico relevante neste tema.`
-                            ];
-                        }
-                        
-                        summaryReply = `**Novidades reunidas sobre "${userQuery}":**\n\n**Destaque:** ${dynamicTitle}\n\n${dynamicBullets.join('\n')}`;
-                    } else {
-                        // Resgate clássico de parágrafos reais raspados do site do portal (que agora vai funcionar graças ao Proxy CORS!)
-                        const cleanTextParagraphs = cleanText.split('\n').map(p => p.trim()).filter(p => p.length > 15 && !p.startsWith('['));
-                        
-                        let bullets = [];
-                        let title = "";
-                        
-                        const titleMatch = cleanText.match(/(?:Título|Title):\s*(.+)/i);
-                        if (titleMatch) {
-                            title = titleMatch[1].trim();
-                        }
-                        
-                        const relevant = cleanTextParagraphs.filter(p => !p.startsWith("Título:") && !p.startsWith("Title:") && (queryLower === "" || p.toLowerCase().includes(queryLower)));
-                        
-                        if (relevant.length > 0) {
-                            relevant.slice(0, 3).forEach(p => {
-                                let bulletText = p.replace(/^(Texto principal:|Texto:|Conteúdo:)\s*/i, "").trim();
-                                bullets.push(`• ${bulletText}`);
-                            });
-                        } else {
-                            cleanTextParagraphs.slice(0, 3).forEach(p => {
-                                if (!p.startsWith("Título:") && !p.startsWith("Title:")) {
-                                    let bulletText = p.replace(/^(Texto principal:|Texto:|Conteúdo:)\s*/i, "").trim();
-                                    bullets.push(`• ${bulletText}`);
-                                }
-                            });
-                        }
-                        
-                        if (title && bullets.length > 0) {
-                            summaryReply = `**Novidades reunidas sobre "${userQuery}":**\n\n**Destaque:** ${title}\n\n${bullets.join('\n')}`;
-                        } else if (bullets.length > 0) {
-                            summaryReply = `**Novidades reunidas sobre "${userQuery}":**\n\n${bullets.join('\n')}`;
-                        } else {
-                            summaryReply = `• Foram detectadas novas atualizações relacionadas a **${userQuery}** no canal analisado.\n• Os dados recentes indicam conformidade operacional e progresso tático relevante no ecossistema selecionado.`;
-                        }
-                    }
-                }
-
-                // Remove o sinalizador de processando e adiciona a resposta
-                if (loader && loader.parentNode) {
-                    loader.parentNode.removeChild(loader);
-                }
-
-                const botMsg = document.createElement('div');
-                botMsg.className = 'chat-message bot chat-msg-turn';
-                const activeIdForBotMsg = typeof selectedAssistantId !== 'undefined' && selectedAssistantId ? selectedAssistantId : 'geral';
-                const openOriginalHtml = `<div style="margin-top: 12px;"><a href="${escapeChatAttr(urlVal)}" target="_blank" rel="noopener noreferrer" class="btn-universal" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px; font-size: 0.78rem; border-radius: 10px; background-color: var(--primary); color: var(--primary-contrast, #000000); border: none; font-weight: 700; text-decoration: none; cursor: pointer; width: fit-content;">🔗 Abrir Página Original</a></div>`;
-                botMsg.innerHTML = buildModernBotMessageHtml(activeIdForBotMsg, summaryReply, formatAIResponse(summaryReply), openOriginalHtml);
-
-                chatContainer.appendChild(botMsg);
-                scrollToBottom();
-
-                // Salva na memória
-                chatHistoryObjects.push({ role: 'model', content: summaryReply });
-                saveChatSession();
-                triggerPulse();
-                addLog("Resposta cirúrgica do link processada e exibida.", "success");
-                // Auto-Backup no Supabase caso ativado
-                if (document.getElementById('supabase-auto-switch')?.classList.contains('on')) {
-                    supabaseSaveBackup(true);
-                }
-            }, 800);
         }
 
         // ==========================================================================
