@@ -4073,6 +4073,236 @@
             color: #000;
         }
 
+        /* Tela Cheia de Pré-visualização de Código (Super AMOLED) */
+        .prog-fullscreen-preview-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 210000;
+            background: #000000;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        .prog-preview-topbar {
+            background: #07070a;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 8px 12px;
+            padding-top: max(8px, env(safe-area-inset-top));
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+            flex-shrink: 0;
+        }
+
+        .prog-preview-back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 8px 12px;
+            min-height: 40px;
+            border-radius: 10px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .prog-preview-back-btn:hover {
+            background: rgba(255, 255, 255, 0.16);
+        }
+
+        .prog-preview-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .prog-preview-title {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: #f8fafc;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .prog-preview-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: #34d399;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            padding: 3px 8px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .prog-preview-viewports {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 3px;
+            border-radius: 10px;
+        }
+
+        .prog-preview-viewport-btn {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 6px 8px;
+            min-height: 34px;
+            border-radius: 7px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .prog-preview-viewport-btn.active {
+            background: rgba(56, 189, 248, 0.18);
+            color: #38bdf8;
+        }
+
+        .prog-preview-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .prog-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #e2e8f0;
+            font-size: 0.74rem;
+            font-weight: 700;
+            padding: 7px 10px;
+            min-height: 38px;
+            border-radius: 9px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .prog-btn:hover {
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+        }
+
+        .prog-preview-canvas-container {
+            flex: 1;
+            min-height: 0;
+            background: #020307;
+            display: flex;
+            align-items: stretch;
+            justify-content: center;
+            padding: 8px;
+            overflow: auto;
+        }
+
+        .prog-preview-frame-holder {
+            width: 100%;
+            max-width: 100%;
+            height: 100%;
+            background: #ffffff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            transition: width 0.2s ease;
+        }
+
+        .prog-preview-live-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+            background: #ffffff;
+        }
+
+        .prog-preview-console-drawer {
+            background: #07070a;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            display: flex;
+            flex-direction: column;
+            max-height: 34vh;
+            flex-shrink: 0;
+        }
+
+        .prog-preview-console-header {
+            padding: 8px 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .prog-preview-console-logs {
+            padding: 8px 12px;
+            overflow-y: auto;
+            font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+            font-size: 0.74rem;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-height: 90px;
+        }
+
+        .prog-console-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+            color: #cbd5e1;
+        }
+
+        .prog-console-time {
+            color: #64748b;
+            flex-shrink: 0;
+        }
+
+        .prog-console-tag {
+            background: rgba(56, 189, 248, 0.18);
+            color: #38bdf8;
+            font-size: 0.64rem;
+            font-weight: 800;
+            padding: 1px 5px;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 640px) {
+            .prog-preview-viewports {
+                display: none;
+            }
+            .prog-preview-canvas-container {
+                padding: 0;
+            }
+            .prog-preview-frame-holder {
+                border-radius: 0;
+                border-left: none;
+                border-right: none;
+            }
+        }
+
         /* ========================================================================= */
         /* Central de Contas & Modo Portal SSO Isolado (Super AMOLED)               */
         /* ========================================================================= */
@@ -13646,7 +13876,7 @@ WITH CHECK (true);</code>
 
             // Registro do Service Worker (Necessário para o app baixar)
             if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('./sw.js?v=41')
+                navigator.serviceWorker.register('./sw.js?v=42')
                 .then(reg => {
                     addLog("Service Worker / PWA registrado na malha local.", "success");
                     // Força a verificação de atualizações no script do Service Worker
@@ -18487,6 +18717,107 @@ WITH CHECK (true);</code>
 </html>`;
         }
 
+        function synapseGetCodeBlockState(blockId) {
+            const container = document.getElementById(blockId);
+            const reg = (window.SYNAPSE_CODE_REGISTRY && window.SYNAPSE_CODE_REGISTRY[blockId]) || null;
+            const textarea = document.getElementById(`${blockId}-textarea`);
+            const rawStorage = document.getElementById(`${blockId}-raw-code`);
+            const preCodeEl = document.querySelector(`#${blockId}-pre code`);
+
+            let code = '';
+            if (textarea && typeof textarea.value === 'string' && textarea.value.length > 0) {
+                code = textarea.value;
+            } else if (reg && typeof reg.currentCode === 'string' && reg.currentCode.length > 0) {
+                code = reg.currentCode;
+            } else if (rawStorage && typeof rawStorage.value === 'string' && rawStorage.value.length > 0) {
+                code = rawStorage.value;
+            } else if (preCodeEl) {
+                code = preCodeEl.textContent || preCodeEl.innerText || '';
+            }
+
+            const attrLang = container ? (container.getAttribute('data-lang') || '') : '';
+            const meta = (reg && reg.meta) ? reg.meta : getLanguageMeta(attrLang, code);
+            const restored = {
+                originalCode: (reg && reg.originalCode) || (rawStorage ? rawStorage.value : code) || code,
+                currentCode: code,
+                meta: meta,
+                logs: (reg && Array.isArray(reg.logs)) ? reg.logs : []
+            };
+            window.SYNAPSE_CODE_REGISTRY = window.SYNAPSE_CODE_REGISTRY || {};
+            window.SYNAPSE_CODE_REGISTRY[blockId] = restored;
+            return restored;
+        }
+
+        function synapseBuildStandaloneHtml(meta, rawCode) {
+            const code = String(rawCode || '');
+            const codeLower = code.toLowerCase();
+            if (codeLower.includes('<!doctype') || codeLower.includes('<html') || codeLower.includes('<body') || codeLower.includes('<head>')) {
+                return code;
+            }
+            if (meta && meta.type === 'js') {
+                return `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Synapse App Preview</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+        body { margin: 0; padding: 16px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; }
+    </style>
+</head>
+<body>
+    <div id="app-runner-container"></div>
+    <script>
+        try {
+            ${code}
+        } catch (err) {
+            console.error(err);
+        }
+    <\/script>
+</body>
+</html>`;
+            }
+            if (meta && meta.type === 'css') {
+                return `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estilos CSS - Synapse</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+        body { margin: 0; padding: 16px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #0f172a; }
+        ${code}
+    </style>
+</head>
+<body>
+    <h2>Prévia de Estilos CSS</h2>
+    <button class="btn btn-primary">Botão Primário</button>
+    <div class="card" style="margin-top: 12px; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px;">
+        <h3>Cartão de Exemplo</h3>
+        <p>Texto demonstrativo aplicando classes e seletores definidos.</p>
+    </div>
+</body>
+</html>`;
+            }
+            return `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Synapse Web Preview</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+        body { margin: 0; padding: 16px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #ffffff; color: #0f172a; }
+    </style>
+</head>
+<body>
+    ${code}
+</body>
+</html>`;
+        }
+
         function synapseBuildCodeBlockHtml(blockId, lang, rawCode) {
             const meta = getLanguageMeta(lang, rawCode);
             const lines = rawCode.split('\n').length;
@@ -18511,24 +18842,23 @@ WITH CHECK (true);</code>
                     </div>
                     <div class="synapse-code-header-actions">
                         ${meta.isExecutable ? `
-                            <button type="button" class="synapse-code-btn synapse-code-btn-run" onclick="synapseRunCodeBlock('${blockId}')" title="Executar código em tempo real no aplicativo">
+                            <button type="button" class="synapse-code-btn synapse-code-btn-run" onclick="synapseOpenFullscreenPreview('${blockId}')" title="Abrir tela de preview interativo no chat">
                                 <span>▶</span>
-                                <span>Executar</span>
+                                <span>Preview</span>
+                            </button>
+                            <button type="button" class="synapse-code-btn" onclick="synapseOpenCodeInBrowser('${blockId}')" title="Abrir código renderizado no navegador">
+                                <span>🌐</span>
+                                <span>Navegador</span>
                             </button>
                         ` : ''}
                         <button type="button" class="synapse-code-btn" onclick="synapseCopyCodeBlock('${blockId}', this)" title="Copiar código para a área de transferência">
                             <span>📋</span>
-                            <span>Copiar</span>
+                            <span>Copiar Código</span>
                         </button>
                         <button type="button" class="synapse-code-btn" onclick="synapseToggleCodeEditor('${blockId}')" title="Editar código diretamente">
                             <span>✏️</span>
                             <span>Editar</span>
                         </button>
-                        ${meta.isExecutable ? `
-                            <button type="button" class="synapse-code-btn" onclick="synapseOpenFullscreenPreview('${blockId}')" title="Abrir em Tela Cheia">
-                                <span>⛶</span>
-                            </button>
-                        ` : ''}
                     </div>
                 </div>
 
@@ -18703,11 +19033,9 @@ WITH CHECK (true);</code>
             if (targetTab === 'preview') {
                 const iframe = document.getElementById(`${blockId}-iframe`);
                 if (iframe && (!iframe.srcdoc || iframe.srcdoc === 'about:blank')) {
-                    const reg = window.SYNAPSE_CODE_REGISTRY[blockId];
-                    if (reg) {
-                        const code = reg.currentCode || reg.originalCode;
-                        iframe.srcdoc = synapseBuildSandboxHarness(blockId, reg.meta, code);
-                    }
+                    const reg = synapseGetCodeBlockState(blockId);
+                    const code = reg.currentCode || reg.originalCode;
+                    iframe.srcdoc = synapseBuildSandboxHarness(blockId, reg.meta, code);
                 }
             }
         }
@@ -18745,8 +19073,7 @@ WITH CHECK (true);</code>
         }
 
         function synapseResetCodeBlock(blockId) {
-            const reg = window.SYNAPSE_CODE_REGISTRY[blockId];
-            if (!reg) return;
+            const reg = synapseGetCodeBlockState(blockId);
             const orig = reg.originalCode || '';
             reg.currentCode = orig;
 
@@ -18763,12 +19090,13 @@ WITH CHECK (true);</code>
         }
 
         function synapseCopyCodeBlock(blockId, btnEl) {
-            const reg = window.SYNAPSE_CODE_REGISTRY[blockId];
-            const textarea = document.getElementById(`${blockId}-textarea`);
-            const rawStorage = document.getElementById(`${blockId}-raw-code`);
-            const codeToCopy = (textarea && textarea.value) ? textarea.value : (reg ? reg.currentCode : (rawStorage ? rawStorage.value : ''));
+            const reg = synapseGetCodeBlockState(blockId);
+            const codeToCopy = reg ? reg.currentCode : '';
 
-            if (!codeToCopy) return;
+            if (!codeToCopy) {
+                if (typeof showAppToast === 'function') showAppToast("Nenhum código encontrado para copiar.", "warning");
+                return;
+            }
 
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(codeToCopy).then(() => {
@@ -18796,6 +19124,9 @@ WITH CHECK (true);</code>
         }
 
         function showCopiedFeedback(btnEl) {
+            if (typeof showAppToast === 'function') {
+                showAppToast("Código copiado para a área de transferência!", "success");
+            }
             if (!btnEl) return;
             const orig = btnEl.innerHTML;
             btnEl.innerHTML = '<span>✓</span> <span>Copiado!</span>';
@@ -18808,11 +19139,43 @@ WITH CHECK (true);</code>
             }, 2000);
         }
 
+        function synapseOpenCodeInBrowser(blockId) {
+            const reg = synapseGetCodeBlockState(blockId);
+            const code = reg ? reg.currentCode : '';
+            if (!code) {
+                if (typeof showAppToast === 'function') showAppToast("Nenhum código disponível para abrir.", "warning");
+                return;
+            }
+
+            const htmlDoc = synapseBuildStandaloneHtml(reg.meta, code);
+            try {
+                const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+                const blobUrl = URL.createObjectURL(blob);
+                const openedWin = window.open(blobUrl, '_blank', 'noopener,noreferrer');
+
+                if (openedWin) {
+                    if (typeof showAppToast === 'function') showAppToast("Preview aberto em nova aba do navegador.", "success");
+                    setTimeout(() => { try { URL.revokeObjectURL(blobUrl); } catch (e) {} }, 60000);
+                    return;
+                }
+
+                // Fallback caso popup esteja bloqueado: tenta clique em <a> e abre preview interno se necessário
+                const link = document.createElement('a');
+                link.href = blobUrl;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                setTimeout(() => { try { URL.revokeObjectURL(blobUrl); } catch (e) {} }, 60000);
+            } catch (e) {
+                synapseOpenFullscreenPreview(blockId);
+            }
+        }
+
         function synapseReloadSandbox(blockId) {
-            const reg = window.SYNAPSE_CODE_REGISTRY[blockId];
-            const textarea = document.getElementById(`${blockId}-textarea`);
-            const rawStorage = document.getElementById(`${blockId}-raw-code`);
-            const code = (textarea && textarea.value) ? textarea.value : (reg ? reg.currentCode : (rawStorage ? rawStorage.value : ''));
+            const reg = synapseGetCodeBlockState(blockId);
+            const code = reg ? reg.currentCode : '';
 
             const iframe = document.getElementById(`${blockId}-iframe`);
             if (iframe && reg) {
@@ -18935,54 +19298,129 @@ WITH CHECK (true);</code>
         function synapseOpenFullscreenPreview(blockId) {
             activeFullscreenBlockId = blockId;
             const modal = document.getElementById('synapse-fullscreen-code-modal');
-            const iframe = document.getElementById('synapse-modal-iframe');
-            if (!modal || !iframe) return;
+            const primaryIframe = document.getElementById('prog-fullscreen-preview-iframe');
+            const compatIframe = document.getElementById('synapse-modal-iframe');
+            const targetIframe = primaryIframe || compatIframe;
+            if (!modal || !targetIframe) return;
 
-            const reg = window.SYNAPSE_CODE_REGISTRY[blockId];
-            const textarea = document.getElementById(`${blockId}-textarea`);
-            const rawStorage = document.getElementById(`${blockId}-raw-code`);
-            const code = (textarea && textarea.value) ? textarea.value : (reg ? reg.currentCode : (rawStorage ? rawStorage.value : ''));
+            const reg = synapseGetCodeBlockState(blockId);
+            const code = reg.currentCode || '';
+            const meta = reg.meta || getLanguageMeta('', code);
+            const bundleHtml = synapseBuildSandboxHarness(blockId, meta, code);
 
-            const meta = reg ? reg.meta : getLanguageMeta('', code);
-            iframe.srcdoc = synapseBuildSandboxHarness(blockId, meta, code);
+            targetIframe.srcdoc = bundleHtml;
+            if (compatIframe && compatIframe !== targetIframe) {
+                compatIframe.srcdoc = 'about:blank';
+            }
 
-            const titleEl = document.getElementById('synapse-modal-title');
-            const iconEl = document.getElementById('synapse-modal-icon');
-            if (titleEl) titleEl.innerText = `Pré-visualização: ${meta.name}`;
-            if (iconEl) iconEl.innerText = meta.icon || '🌐';
+            const titleEl = document.getElementById('prog-preview-modal-title') || document.getElementById('synapse-modal-title');
+            if (titleEl) titleEl.innerText = `Preview: ${meta.name}`;
+
+            const holder = document.getElementById('prog-preview-frame-holder');
+            if (holder) holder.style.width = '100%';
+            document.querySelectorAll('.prog-preview-viewport-btn').forEach((btn, idx, arr) => {
+                btn.classList.toggle('active', idx === arr.length - 1);
+            });
+
+            const modalLogs = document.getElementById('synapse-modal-console-logs');
+            if (modalLogs) {
+                if (Array.isArray(reg.logs) && reg.logs.length > 0) {
+                    modalLogs.innerHTML = reg.logs.map(item => `
+                        <div class="synapse-log-item ${item.level || 'log'}">
+                            <span class="synapse-log-time">${item.time || ''}</span>
+                            <span class="synapse-log-tag ${item.level || 'log'}">${item.level || 'log'}</span>
+                            <span class="synapse-log-text">${synapseEscapeHtml(item.message || '')}</span>
+                        </div>
+                    `).join('');
+                } else {
+                    modalLogs.innerHTML = '<div class="synapse-log-empty">Console pronto. Todos os logs e exceções JavaScript aparecem aqui.</div>';
+                }
+            }
 
             modal.style.display = 'flex';
         }
 
         function synapseCloseFullscreenPreview() {
             const modal = document.getElementById('synapse-fullscreen-code-modal');
-            const iframe = document.getElementById('synapse-modal-iframe');
+            const primaryIframe = document.getElementById('prog-fullscreen-preview-iframe');
+            const compatIframe = document.getElementById('synapse-modal-iframe');
+            try {
+                if (document.fullscreenElement && document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                }
+            } catch (e) {}
             if (modal) modal.style.display = 'none';
-            if (iframe) iframe.srcdoc = 'about:blank';
+            if (primaryIframe) primaryIframe.srcdoc = 'about:blank';
+            if (compatIframe) compatIframe.srcdoc = 'about:blank';
+            const consoleDrawer = document.getElementById('prog-preview-console-drawer');
+            if (consoleDrawer) consoleDrawer.style.display = 'none';
             activeFullscreenBlockId = null;
         }
 
-        function synapseSetFullscreenViewport(width, btnEl) {
-            const holder = document.getElementById('synapse-modal-frame-holder');
+        function closeProgFullscreenPreview() {
+            synapseCloseFullscreenPreview();
+        }
+
+        function setProgPreviewViewport(width, btnEl) {
+            const holder = document.getElementById('prog-preview-frame-holder');
             if (holder) {
-                holder.style.width = width;
+                holder.style.width = width || '100%';
             }
-            const btns = document.querySelectorAll('.synapse-viewport-btn');
-            btns.forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.prog-preview-viewport-btn').forEach(b => b.classList.remove('active'));
             if (btnEl) btnEl.classList.add('active');
         }
 
-        function synapseReloadFullscreenModal() {
+        function reloadProgrammingPreview() {
             if (activeFullscreenBlockId) {
                 synapseOpenFullscreenPreview(activeFullscreenBlockId);
             }
         }
 
-        function synapseToggleModalConsole() {
-            const drawer = document.getElementById('synapse-modal-console-drawer');
+        function toggleProgPreviewConsoleDrawer() {
+            const drawer = document.getElementById('prog-preview-console-drawer');
             if (drawer) {
                 drawer.style.display = (drawer.style.display === 'none' || !drawer.style.display) ? 'flex' : 'none';
             }
+        }
+
+        function clearProgConsoleLogs() {
+            synapseClearModalLogs();
+        }
+
+        function toggleBrowserFullscreen() {
+            const modal = document.getElementById('synapse-fullscreen-code-modal');
+            if (!modal) return;
+            try {
+                if (!document.fullscreenElement) {
+                    if (modal.requestFullscreen) {
+                        modal.requestFullscreen().catch(() => {});
+                    }
+                } else if (document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                }
+            } catch (e) {}
+        }
+
+        function copyFullscreenPreviewCode(btnEl) {
+            if (!activeFullscreenBlockId) return;
+            synapseCopyCodeBlock(activeFullscreenBlockId, btnEl);
+        }
+
+        function openFullscreenPreviewInBrowser() {
+            if (!activeFullscreenBlockId) return;
+            synapseOpenCodeInBrowser(activeFullscreenBlockId);
+        }
+
+        function synapseSetFullscreenViewport(width, btnEl) {
+            setProgPreviewViewport(width, btnEl);
+        }
+
+        function synapseReloadFullscreenModal() {
+            reloadProgrammingPreview();
+        }
+
+        function synapseToggleModalConsole() {
+            toggleProgPreviewConsoleDrawer();
         }
 
         function synapseClearModalLogs() {
@@ -19009,13 +19447,29 @@ WITH CHECK (true);</code>
 
             // 1. Extrai blocos de código markdown delimitados por ```
             const codeBlocks = [];
-            const codeBlockRegex = /```([a-zA-Z0-9_\-\+\#]*)\s*\n?([\s\S]*?)```/g;
+            const codeBlockRegex = /```([a-zA-Z0-9_\-\+\#]*)[ \t]*\r?\n?([\s\S]*?)```/g;
 
             rawStr = rawStr.replace(codeBlockRegex, (match, lang, code) => {
                 const blockId = 'synapse-code-' + Math.random().toString(36).substring(2, 9) + '_' + Date.now().toString(36);
                 codeBlocks.push({ blockId, lang: (lang || '').trim(), code: code || '' });
                 return `%%%SYNAPSE_CODE_BLOCK_${codeBlocks.length - 1}%%%`;
             });
+
+            // Trata bloco de código final aberto sem fechamento ``` (ex.: resposta longa interrompida)
+            rawStr = rawStr.replace(/```([a-zA-Z0-9_\-\+\#]*)[ \t]*\r?\n([\s\S]+)$/, (match, lang, code) => {
+                const blockId = 'synapse-code-' + Math.random().toString(36).substring(2, 9) + '_' + Date.now().toString(36);
+                codeBlocks.push({ blockId, lang: (lang || '').trim(), code: code || '' });
+                return `%%%SYNAPSE_CODE_BLOCK_${codeBlocks.length - 1}%%%`;
+            });
+
+            // Fallback: se o modelo retornar um documento HTML completo fora de crases ```
+            if (codeBlocks.length === 0) {
+                rawStr = rawStr.replace(/(<!DOCTYPE\s+html[\s\S]*?<\/html>|<html[\s\S]*?<\/html>)/gi, (match) => {
+                    const blockId = 'synapse-code-' + Math.random().toString(36).substring(2, 9) + '_' + Date.now().toString(36);
+                    codeBlocks.push({ blockId, lang: 'html', code: match });
+                    return `%%%SYNAPSE_CODE_BLOCK_${codeBlocks.length - 1}%%%`;
+                });
+            }
 
             // 2. Escapa e formata o restante do markdown (texto não-código)
             let formatted = rawStr
@@ -21398,15 +21852,18 @@ WITH CHECK (true);</code>
         }
 
         function requiresRealTimeContext(text) {
-            const lower = text.toLowerCase();
-            const keywords = [
-                "notícia", "noticia", "notícias", "noticias", "futebol", "tempo real", 
-                "atual", "atuais", "campeonato", "brasileirão", "brasileirao", "jogo", 
-                "gols", "resultado", "novidade", "novidades", "news", "soccer", "football", 
-                "real-time", "current events", "latest", "acontecimentos", "rodada", "tabela",
-                "informações sobre eventos", "dados em tempo real"
-            ];
-            return keywords.some(kw => lower.includes(kw));
+            const lower = String(text || '').toLowerCase().trim();
+            if (!lower) return false;
+
+            // Nunca intercepta pedidos de criação, programação, código, jogos, sites, apps ou explicações
+            const creationOrTechPattern = /\b(html5?|css3?|js|javascript|typescript|python|java|kotlin|react|vue|svelte|node|sql|json|php|c\+\+|c#|canvas|svg|dom|api|c[óo]digo|script|programa|aplicativo|app|site|web\s*app|p[áa]gina|landing\s*page|componente|bot[ãa]o|formul[áa]rio|menu|modal|anima[çc][ãa]o|joguinho|game|quiz|simulador|calculadora|snake|tetris|pong|xadrez|mem[óo]ria|forca|velha|arcade|rpg|plataforma|bug|erro|fun[çc][ãa]o|classe|vari[áa]vel|array|loop|flexbox|grid|crie|criar|cria|fa[çc]a|fazer|gere|gerar|gera|desenvolva|desenvolver|construa|monte|montar|escreva|programe|codifique|implemente|melhore|corrija|explique|ensine|como funciona|exemplo|modelo|prot[óo]tipo|interativ[ao]|create|build|make|write|code|generate|design)\b/i;
+            if (creationOrTechPattern.test(lower)) {
+                return false;
+            }
+
+            // Só solicita link externo quando o usuário pede explicitamente notícias/eventos/placares ao vivo de hoje
+            const realTimeLivePattern = /\b([úu]ltimas not[íi]cias|not[íi]cias de hoje|not[íi]cias em tempo real|placar ao vivo|jogos de hoje|resultado do jogo de hoje|tabela do brasileir[ãa]o|brasileir[ãa]o hoje|cota[çc][ãa]o do d[óo]lar hoje|previs[ãa]o do tempo hoje|dados em tempo real|em tempo real agora|acontecimentos de hoje|breaking news|live score|current news today)\b/i;
+            return realTimeLivePattern.test(lower);
         }
 
         async function sendMessage() {
@@ -34283,8 +34740,14 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem tags markdown ou wraps):
                 <button type="button" class="prog-preview-viewport-btn active" onclick="setProgPreviewViewport('100%', this)" title="Visualização Tela Cheia (100%)">💻 100%</button>
             </div>
 
-            <!-- Ações: Recarregar, Console, Tela Cheia do Navegador -->
+            <!-- Ações: Navegador, Copiar, Recarregar, Console, Tela Cheia -->
             <div class="prog-preview-actions">
+                <button type="button" class="prog-btn" onclick="openFullscreenPreviewInBrowser()" title="Abrir em nova aba do navegador">
+                    <span>🌐</span> <span>Navegador</span>
+                </button>
+                <button type="button" class="prog-btn" onclick="copyFullscreenPreviewCode(this)" title="Copiar código">
+                    <span>📋</span> <span>Copiar Código</span>
+                </button>
                 <button type="button" class="prog-btn" onclick="reloadProgrammingPreview()" title="Recarregar Execução">
                     <span>↻</span> <span>Recarregar</span>
                 </button>
