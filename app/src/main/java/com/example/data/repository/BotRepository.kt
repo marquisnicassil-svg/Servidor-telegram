@@ -202,11 +202,19 @@ class BotRepository(private val botDao: BotDao) {
             return getSmartFallbackResponse(userMessage)
         }
 
-        // Injeção de contexto temporal em tempo real
-        val currentDateStr = "Sábado, 27 de Junho de 2026"
-        val temporalPrompt = "\n\n[CONTEXTO TEMPORAL CRÍTICO DO SISTEMA EM TEMPO REAL]:\n" +
-                             "Data Atual: ${currentDateStr}.\n" +
-                             "Estamos em Junho de 2026. A Copa do Mundo da FIFA de 2026 está ocorrendo exatamente AGORA, em Junho/Julho de 2026, organizada conjuntamente pelos EUA, Canadá e México. Trate o ano 2026 como o ano presente real de suas respostas. Não se refira ao ano 2026 como futuro. Se o usuário perguntar sobre a Copa ou eventos atuais, responda com base em 2026 sendo o ano atual (Junho de 2026)."
+        // Injeção de contexto temporal dinâmico conforme a data do sistema
+        val ptBrLocale = java.util.Locale("pt", "BR")
+        val now = java.util.Date()
+        val currentDateStr = java.text.SimpleDateFormat("EEEE, dd 'de' MMMM 'de' yyyy", ptBrLocale)
+            .format(now)
+            .replaceFirstChar { if (it.isLowerCase()) it.titlecase(ptBrLocale) else it.toString() }
+        val currentMonthYearStr = java.text.SimpleDateFormat("MMMM 'de' yyyy", ptBrLocale)
+            .format(now)
+            .replaceFirstChar { if (it.isLowerCase()) it.titlecase(ptBrLocale) else it.toString() }
+        val currentYearStr = java.text.SimpleDateFormat("yyyy", ptBrLocale).format(now)
+        val temporalPrompt = "\n\n[CONTEXTO TEMPORAL DO SISTEMA EM TEMPO REAL]:\n" +
+                             "Data Atual: $currentDateStr.\n" +
+                             "Mês/Ano Atual: $currentMonthYearStr. Considere o ano de $currentYearStr e a data atual do sistema ($currentDateStr) como o presente real ao responder sobre datas ou eventos atuais."
         val finalSystemPrompt = systemPrompt + temporalPrompt
 
         return try {
@@ -255,16 +263,12 @@ class BotRepository(private val botDao: BotDao) {
                 val cleanApiKey = finalApiKey.replace(Regex("(?i)^Bearer\\s+"), "").replace(Regex("^[\"']|[\"']$"), "").trim()
 
                 val keyLength = cleanApiKey.length
-                val firstSix = if (keyLength >= 6) cleanApiKey.substring(0, 6) else cleanApiKey
-                val lastSix = if (keyLength >= 6) cleanApiKey.substring(keyLength - 6) else cleanApiKey
                 val hasControlCharsOrWhitespace = cleanApiKey.any { it.isWhitespace() || it.isISOControl() }
                 val isExactlySaved = cleanApiKey == finalApiKey.trim()
 
                 Log.d("BotRepository", "== [DIAGNÓSTICO DETALHADO CHAVE OPENROUTER - KOTLIN] ==")
                 Log.d("BotRepository", "[DIAGNÓSTICO] Provedor Ativo: $aiApiType")
                 Log.d("BotRepository", "[DIAGNÓSTICO] Tamanho Total da Chave Carregada: $keyLength caracteres")
-                Log.d("BotRepository", "[DIAGNÓSTICO] Primeiros 6 caracteres da Chave: $firstSix")
-                Log.d("BotRepository", "[DIAGNÓSTICO] Últimos 6 caracteres da Chave: $lastSix")
                 Log.d("BotRepository", "[DIAGNÓSTICO] Chave Original equivale à Sanitizada? $isExactlySaved")
                 Log.d("BotRepository", "[DIAGNÓSTICO] Contém caracteres em branco ou de controle invisíveis? $hasControlCharsOrWhitespace")
                 Log.d("BotRepository", "[DIAGNÓSTICO] Confirmação de Sincronia: Chave utilizada equivale à carregada em tempo real da configuração.")
@@ -284,10 +288,8 @@ class BotRepository(private val botDao: BotDao) {
 
                 val req = reqBuilder.build()
 
-                val maskedApiKey = if (cleanApiKey.length > 10) {
-                    cleanApiKey.substring(0, 10) + "..." + cleanApiKey.substring(cleanApiKey.length - 4)
-                } else if (cleanApiKey.isNotEmpty()) {
-                    "..."
+                val keyDiagnosticStatus = if (cleanApiKey.isNotEmpty()) {
+                    "[PRESENTE - ${cleanApiKey.length} caracteres]"
                 } else {
                     "vazio/ausente"
                 }
@@ -297,7 +299,7 @@ class BotRepository(private val botDao: BotDao) {
                 Log.d("BotRepository", "[DIAGNÓSTICO] Endpoint Utilizado (finalUrl): $finalUrl")
                 Log.d("BotRepository", "[DIAGNÓSTICO] Método HTTP: POST")
                 Log.d("BotRepository", "[DIAGNÓSTICO] Modelo Escolhido: $aiModel")
-                Log.d("BotRepository", "[DIAGNÓSTICO] API Key Sanitizada: $maskedApiKey")
+                Log.d("BotRepository", "[DIAGNÓSTICO] API Key Sanitizada: $keyDiagnosticStatus")
                 Log.d("BotRepository", "[DIAGNÓSTICO] Corpo enviado (Payload JSON): $jsonBody")
                 Log.d("BotRepository", "=============================")
 
