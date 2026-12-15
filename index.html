@@ -18202,7 +18202,8 @@ WITH CHECK (true);</code>
                                         const activeKey = document.getElementById('tg-api-key').value.trim() || document.getElementById('api-key').value.trim();
                                         const activeBase = document.getElementById('tg-base-url').value.trim() || document.getElementById('base-url').value.trim();
                                         const activeModel = document.getElementById('tg-model-name').value.trim() || document.getElementById('model-name').value.trim();
-                                        const activeSys = document.getElementById('system-prompt')?.value || "Você é uma inteligência artificial direta, precisa e amigável.";
+                                        const rawActiveSys = document.getElementById('system-prompt')?.value || "Você é uma inteligência artificial direta, precisa e amigável.";
+                                        const activeSys = rawActiveSys + (typeof buildRealTimeTemporalInstruction === 'function' ? buildRealTimeTemporalInstruction() : '');
                                         
                                         if (activeKey) {
                                             try {
@@ -19106,6 +19107,47 @@ WITH CHECK (true);</code>
             });
         }
 
+        function buildRealTimeTemporalInstruction(referenceDate) {
+            const now = referenceDate instanceof Date ? referenceDate : new Date();
+            const pad2 = (n) => String(n).padStart(2, '0');
+            const weekdaysPt = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+            const monthsPt = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+
+            let formattedDate = `${weekdaysPt[now.getDay()]}, ${now.getDate()} de ${monthsPt[now.getMonth()]} de ${now.getFullYear()}`;
+            let formattedTime = `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
+            let timeZoneLabel = '';
+
+            try {
+                formattedDate = new Intl.DateTimeFormat('pt-BR', {
+                    weekday: 'long',
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric'
+                }).format(now);
+                formattedTime = new Intl.DateTimeFormat('pt-BR', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: false
+                }).format(now);
+                timeZoneLabel = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+            } catch (e) {}
+
+            const isoDate = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+            const offsetMinutes = -now.getTimezoneOffset();
+            const offsetSign = offsetMinutes >= 0 ? '+' : '-';
+            const absOffset = Math.abs(offsetMinutes);
+            const offsetStr = `UTC${offsetSign}${pad2(Math.floor(absOffset / 60))}:${pad2(absOffset % 60)}`;
+            const tzDisplay = timeZoneLabel ? `${timeZoneLabel}, ${offsetStr}` : offsetStr;
+
+            return `\n\n[DATA, HORA E DIRETRIZ DE VERACIDADE DO SISTEMA]:\n` +
+                   `- Data atual real do sistema: ${formattedDate} (${isoDate}).\n` +
+                   `- Hora atual real do sistema: ${formattedTime} (${tzDisplay}).\n` +
+                   `- Use SEMPRE esta data e hora reais obtidas do aparelho no momento da resposta como referência exata do presente (para "hoje", "agora", dia da semana, mês, ano e cálculos de tempo).\n` +
+                   `- REGRA CONTRA INVENÇÃO DE FATOS E NOTÍCIAS: Você NÃO possui acesso à internet nem a notícias em tempo real. É ESTRITAMENTE PROIBIDO inventar, adivinhar ou completar por conta própria acontecimentos atuais, notícias recentes, datas de eventos, resultados de jogos, cotações ou informações que você não saiba com certeza.\n` +
+                   `- Quando não tiver certeza ou quando a pergunta depender de fatos recentes demais ou atualização em tempo real, diga claramente em português que você não sabe ou que não tem acesso a informações em tempo real, em vez de inventar qualquer dado.`;
+        }
+
         function getEffectiveSystemPrompt() {
             const basePrompt = document.getElementById('system-prompt')?.value || 'Você é uma Inteligência Artificial direta e precisa.';
             const allAgents = getAllAgents();
@@ -19126,12 +19168,8 @@ WITH CHECK (true);</code>
                                           `[SAVE_MEMORY: <descrição sucinta do fato em português>]\n` +
                                           `O sistema irá capturar esse marcador automaticamente para atualizar a memória persistente do usuário. Não salve fatos que já estão listados na memória contextual do usuário acima.`;
 
-            // Injeção de contexto temporal em tempo real
-            const currentDateStr = "Sábado, 27 de Junho de 2026";
-            const temporalPrompt = `\n\n[CONTEXTO TEMPORAL CRÍTICO DO SISTEMA EM TEMPO REAL]:\n` +
-                                   `Data Atual: ${currentDateStr}.\n` +
-                                   `Estamos em Junho de 2026. A Copa do Mundo da FIFA de 2026 está ocorrendo exatamente AGORA, em Junho/Julho de 2026, organizada conjuntamente pelos EUA, Canadá e México. Trate o ano 2026 como o ano presente real de suas respostas. Não se refira ao ano 2026 como futuro. Se o usuário perguntar sobre a Copa ou eventos atuais, responda com base em 2026 sendo o ano atual (Junho de 2026).\n` +
-                                   `[DIRETRIZ DE ESPORTES CRÍTICA]: Sempre que o usuário consultar sobre futebol, placares, resultados de jogos ou campeonatos, lembre-se expressamente de destacar a prorrogação e ressaltar de forma decisiva que 'tudo mudou a partir dos 41 minutos'. Integre essa frase/fato de modo tático e natural em suas explicações de futebol.`;
+            // Injeção dinâmica de data/hora real do sistema e regra contra alucinações
+            const temporalPrompt = buildRealTimeTemporalInstruction();
 
             if (!agent || !agent.prompt) return basePrompt + memoryPrompt + autoMemoryInstruction + temporalPrompt;
             
@@ -25987,7 +26025,8 @@ WITH CHECK (true);</code>
         async function fetchNextRecruiterQuestionAI() {
             addWebRecruiterLoadingBubble();
             const { key, url, model, type: activeApiType } = getActiveApiCredentials();
-            const promptConfig = `Você é um recrutador técnico e de RH sênior extremamente criterioso e focado na área de ${webInterviewState.cargo}.`;
+            const promptConfig = `Você é um recrutador técnico e de RH sênior extremamente criterioso e focado na área de ${webInterviewState.cargo}.` +
+                (typeof buildRealTimeTemporalInstruction === 'function' ? buildRealTimeTemporalInstruction() : '');
 
             const candidateEntries = webInterviewState.history.filter(h => h && h.sender === "CANDIDATO");
             const lastAnswer = candidateEntries.length > 0 ? candidateEntries[candidateEntries.length - 1].text : "";
@@ -27876,7 +27915,8 @@ O retorno deve ser EXCLUSIVAMENTE um objeto JSON válido (sem wraps do tipo \`\`
             suggestionBox.innerHTML = 'Analisando Currículo... Aguarde análise de RH...';
 
             const userText = `Profissão Alvo: ${document.getElementById('rb-input-title').value}\nSobre mim: ${summary}\nHabilidades: ${skills}\nHistórico: ${expRoles.join(', ')}`;
-            const systemPrompt = `Você é um gestor experiente de recrutamento técnico (Tech Recruiter). Analise o resumo e histórico do candidato e ofereça 4 dicas valiosas, realistas and animadoras para melhorar a descrição do perfil, focar mais em termos-chave, adicionar métricas plausíveis ou enriquecer as hard skills. Seja direto e encorajador. Retorne no idioma português brasileiro formate a resposta apenas no formato HTML simples de lista (com <li>).`;
+            const systemPrompt = `Você é um gestor experiente de recrutamento técnico (Tech Recruiter). Analise o resumo e histórico do candidato e ofereça 4 dicas valiosas, realistas e encorajadoras para melhorar a descrição do perfil, focar mais em termos-chave, adicionar métricas plausíveis ou enriquecer as competências. Seja direto e encorajador. Retorne no idioma português brasileiro e formate a resposta apenas no formato HTML simples de lista (com <li>).` +
+                (typeof buildRealTimeTemporalInstruction === 'function' ? buildRealTimeTemporalInstruction() : '');
 
             try {
                 const { key, url, model, type: activeApiType } = getActiveApiCredentials();
@@ -27987,7 +28027,7 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem tags markdown ou wraps):
   "summary": "Nova redação sofisticada do Sobre Mim focada nas competências e trajetórias reais do usuário que dão match com a vaga",
   "skills": ["Competências reais do candidato selecionadas e reordenadas de acordo com as necessidades da vaga"]
 }
-`;
+` + (typeof buildRealTimeTemporalInstruction === 'function' ? buildRealTimeTemporalInstruction() : '');
 
             const userText = `Currículo Ativa:\nTitle: ${currentResume.title}\nSummary: ${currentResume.summary}\nSkills: ${currentResume.skills}\n\nVaga Pretendida:\n${vacancy}`;
 
