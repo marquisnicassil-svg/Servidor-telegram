@@ -5296,6 +5296,10 @@
                                 <button onclick="handleAttachmentOption('audio')" class="attachment-menu-item">
                                     <span>🎵</span> <span data-i18n="attach_audio">Selecionar áudio</span>
                                 </button>
+                                <div style="height: 1px; background: rgba(255,255,255,0.08); margin: 4px 0;"></div>
+                                <button type="button" id="btn-toggle-realtime-search" onclick="cycleRealtimeWebSearchMode()" class="attachment-menu-item" title="Alternar busca de informações em tempo real na internet">
+                                    <span>🌐</span> <span id="realtime-search-mode-label">Busca na internet: Automática</span>
+                                </button>
                             </div>
                         </div>
 
@@ -14894,7 +14898,19 @@ WITH CHECK (true);</code>
                     safeSetVal('telegram-webhook', data.telegramWebhook !== undefined ? data.telegramWebhook : '');
                     if (data.baseUrl) safeSetVal('base-url', data.baseUrl);
                     if (data.modelName) safeSetVal('model-name', data.modelName);
-                    if (data.systemPrompt) safeSetVal('system-prompt', data.systemPrompt);
+                    if (data.systemPrompt) {
+                        const sanitizedSysPrompt = typeof sanitizeLegacySystemPrompt === 'function'
+                            ? sanitizeLegacySystemPrompt(data.systemPrompt)
+                            : data.systemPrompt;
+                        if (sanitizedSysPrompt !== data.systemPrompt) {
+                            data.systemPrompt = sanitizedSysPrompt;
+                            localStorage.setItem('ai_console_settings', JSON.stringify(data));
+                        }
+                        safeSetVal('system-prompt', sanitizedSysPrompt);
+                    }
+                    if (typeof updateRealtimeWebSearchLabel === 'function') {
+                        updateRealtimeWebSearchLabel();
+                    }
                     
                     // Restaura os campos secundários de Telegram AI settings para congruência instantânea
                     if (data.apiType) {
@@ -18203,7 +18219,19 @@ WITH CHECK (true);</code>
                                         const activeBase = document.getElementById('tg-base-url').value.trim() || document.getElementById('base-url').value.trim();
                                         const activeModel = document.getElementById('tg-model-name').value.trim() || document.getElementById('model-name').value.trim();
                                         const rawActiveSys = document.getElementById('system-prompt')?.value || "Você é uma inteligência artificial direta, precisa e amigável.";
-                                        const activeSys = rawActiveSys + (typeof buildRealTimeTemporalInstruction === 'function' ? buildRealTimeTemporalInstruction() : '');
+                                        const cleanedActiveSys = typeof sanitizeLegacySystemPrompt === 'function' ? sanitizeLegacySystemPrompt(rawActiveSys) : rawActiveSys;
+                                        let activeSys = cleanedActiveSys + (typeof buildRealTimeTemporalInstruction === 'function' ? buildRealTimeTemporalInstruction() : '');
+                                        const tgNeedsWebSearch = typeof shouldPerformRealTimeWebSearch === 'function' && shouldPerformRealTimeWebSearch(msgText);
+                                        if (tgNeedsWebSearch && typeof fetchRealTimeWebContext === 'function') {
+                                            try {
+                                                const tgWebRes = await fetchRealTimeWebContext(msgText);
+                                                if (tgWebRes && tgWebRes.hasResults) {
+                                                    activeSys += `\n\n[INFORMAÇÕES BUSCADAS NA WEB EM TEMPO REAL AGORA]:\n${tgWebRes.contextText}\n\nINSTRUÇÃO: Use estes dados reais buscados agora na internet junto à data atual do sistema para responder com precisão. Nunca invente fatos além dos confirmados.`;
+                                                } else {
+                                                    activeSys += `\n\n[BUSCA NA WEB EM TEMPO REAL]: Busca executada agora sem resultados conclusivos. Se precisar de fatos recentes não confirmados, diga claramente que não conseguiu confirmar em tempo real agora.`;
+                                                }
+                                            } catch (tgWebErr) {}
+                                        }
                                         
                                         if (activeKey) {
                                             try {
@@ -18215,11 +18243,22 @@ WITH CHECK (true);</code>
                                                         contents: [{ role: 'user', parts: [{ text: msgText }] }],
                                                         systemInstruction: { parts: [{ text: activeSys }] }
                                                     };
-                                                    const geminiRes = await fetch(geminiUrl, {
+                                                    if (tgNeedsWebSearch) {
+                                                        postBody.tools = [{ google_search: {} }];
+                                                    }
+                                                    let geminiRes = await fetch(geminiUrl, {
                                                         method: 'POST',
                                                         headers: { 'Content-Type': 'application/json' },
                                                         body: JSON.stringify(postBody)
                                                     });
+                                                    if (!geminiRes.ok && geminiRes.status === 400 && postBody.tools) {
+                                                        delete postBody.tools;
+                                                        geminiRes = await fetch(geminiUrl, {
+                                                            method: 'POST',
+                                                            headers: { 'Content-Type': 'application/json' },
+                                                            body: JSON.stringify(postBody)
+                                                        });
+                                                    }
                                                     if (geminiRes.ok) {
                                                         const gData = await geminiRes.json();
                                                         reply = gData.candidates?.[0]?.content?.parts?.[0]?.text || "";
@@ -18714,9 +18753,24 @@ WITH CHECK (true);</code>
             }
 
             const customMap = new Map();
+            let customAgentsSanitized = false;
             custom.forEach(c => {
-                if (c && c.id) customMap.set(c.id, c);
+                if (c && c.id) {
+                    if (typeof c.prompt === 'string' && typeof sanitizeLegacySystemPrompt === 'function') {
+                        const cleanAgentPrompt = sanitizeLegacySystemPrompt(c.prompt);
+                        if (cleanAgentPrompt !== c.prompt) {
+                            c.prompt = cleanAgentPrompt;
+                            customAgentsSanitized = true;
+                        }
+                    }
+                    customMap.set(c.id, c);
+                }
             });
+            if (customAgentsSanitized) {
+                try {
+                    localStorage.setItem('synapse_custom_agents', JSON.stringify(custom));
+                } catch (e) {}
+            }
 
             const defaultsMapped = smartAssistants
                 .filter(a => !deletedDefaults.includes(a.id))
@@ -19107,6 +19161,51 @@ WITH CHECK (true);</code>
             });
         }
 
+        function hasLegacyTemporalHallucination(text) {
+            if (!text) return false;
+            const str = String(text);
+            if (/copa\s+do\s+mundo(\s+da\s+fifa)?\s*2026/i.test(str)) return true;
+            if (/fifa\s*2026|world\s+cup\s*2026/i.test(str)) return true;
+            if (/tudo\s+mudou\s+a\s+partir\s+dos\s*41\s*minutos|a\s+partir\s+dos\s*41\s*minutos/i.test(str)) return true;
+            if (/27\s+de\s+junho\s*(de\s*)?2026|s[aá]bado,\s*27\s*de\s*junho/i.test(str)) return true;
+            if (/2026/i.test(str) && /em\s+pleno\s+andamento/i.test(str) && /estados\s+unidos,\s*canad[aá]\s*e\s*m[eé]xico/i.test(str)) return true;
+            return false;
+        }
+
+        function sanitizeLegacySystemPrompt(rawPrompt) {
+            const fallback = 'Você é uma Inteligência Artificial direta e precisa. Responda sucintamente como um aplicativo nativo faria.';
+            if (!rawPrompt || typeof rawPrompt !== 'string') return rawPrompt || '';
+            if (!hasLegacyTemporalHallucination(rawPrompt)) return rawPrompt;
+
+            const nameMatch = rawPrompt.match(/O usu[aá]rio chama-se\s+([^.\n]+)\.\s*Refira-se a ele amigavelmente por este nome nas respostas\./i);
+            const nameSuffix = nameMatch
+                ? ` O usuário chama-se ${nameMatch[1].trim()}. Refira-se a ele amigavelmente por este nome nas respostas.`
+                : '';
+
+            const cleanedLines = rawPrompt
+                .split(/\r?\n/)
+                .filter(line => !hasLegacyTemporalHallucination(line) && !/(data fixa|placares|copa do mundo|41\s*minutos|estados unidos,\s*canad[aá]\s*e\s*m[eé]xico)/i.test(line))
+                .map(line => line.trim())
+                .filter(Boolean);
+
+            const joined = cleanedLines.join('\n').trim();
+            const remainingWithoutName = nameMatch ? joined.replace(nameMatch[0], '').trim() : joined;
+            if (!remainingWithoutName || hasLegacyTemporalHallucination(joined)) {
+                return fallback + nameSuffix;
+            }
+            if (nameSuffix && !joined.includes(nameMatch[1].trim())) {
+                return joined + nameSuffix;
+            }
+            return joined;
+        }
+
+        function shouldBlockMemoryPersistence(factText) {
+            if (!factText) return true;
+            if (hasLegacyTemporalHallucination(factText)) return true;
+            if (/(copa\s+do\s+mundo|fifa\s*202[0-9]|placar|jogo\s+em\s+andamento|not[ií]cia\s+atual|41\s*minutos)/i.test(String(factText))) return true;
+            return false;
+        }
+
         function buildRealTimeTemporalInstruction(referenceDate) {
             const now = referenceDate instanceof Date ? referenceDate : new Date();
             const pad2 = (n) => String(n).padStart(2, '0');
@@ -19144,18 +19243,396 @@ WITH CHECK (true);</code>
                    `- Data atual real do sistema: ${formattedDate} (${isoDate}).\n` +
                    `- Hora atual real do sistema: ${formattedTime} (${tzDisplay}).\n` +
                    `- Use SEMPRE esta data e hora reais obtidas do aparelho no momento da resposta como referência exata do presente (para "hoje", "agora", dia da semana, mês, ano e cálculos de tempo).\n` +
-                   `- REGRA CONTRA INVENÇÃO DE FATOS E NOTÍCIAS: Você NÃO possui acesso à internet nem a notícias em tempo real. É ESTRITAMENTE PROIBIDO inventar, adivinhar ou completar por conta própria acontecimentos atuais, notícias recentes, datas de eventos, resultados de jogos, cotações ou informações que você não saiba com certeza.\n` +
-                   `- Quando não tiver certeza ou quando a pergunta depender de fatos recentes demais ou atualização em tempo real, diga claramente em português que você não sabe ou que não tem acesso a informações em tempo real, em vez de inventar qualquer dado.`;
+                   `- PRIORIDADE TEMPORAL ABSOLUTA: Esta data do sistema supera qualquer suposição antiga ou data de treinamento. NUNCA diga que um evento de meses anteriores (como junho de 2026 ou qualquer Copa do Mundo) está acontecendo hoje ou "em pleno andamento" agora. Só fale de futebol ou Copa se o usuário perguntar explicitamente.\n` +
+                   `- USO DE BUSCA EM TEMPO REAL E REGRA CONTRA INVENÇÃO DE FATOS: Sempre que o sistema anexar o bloco [INFORMAÇÕES BUSCADAS NA WEB EM TEMPO REAL AGORA] ou resultados da Busca Google, use esses dados atualizados como fonte prioritária para responder e cite brevemente a fonte quando útil. Se NÃO houver dados buscados confirmando fatos recentes, notícias, placares, datas futuras/recentes ou cotações, é ESTRITAMENTE PROIBIDO inventar ou adivinhar — diga claramente em português que você não sabe ou que não conseguiu confirmar em tempo real.`;
+        }
+
+        function getRealtimeWebSearchMode() {
+            try {
+                const mode = localStorage.getItem('synapse_realtime_web_search') || 'auto';
+                return ['auto', 'always', 'off'].includes(mode) ? mode : 'auto';
+            } catch (e) {
+                return 'auto';
+            }
+        }
+
+        function updateRealtimeWebSearchLabel() {
+            const labelEl = document.getElementById('realtime-search-mode-label');
+            if (!labelEl) return;
+            const mode = getRealtimeWebSearchMode();
+            if (mode === 'always') {
+                labelEl.textContent = 'Busca na internet: Sempre ligada';
+            } else if (mode === 'off') {
+                labelEl.textContent = 'Busca na internet: Desligada';
+            } else {
+                labelEl.textContent = 'Busca na internet: Automática';
+            }
+        }
+
+        function cycleRealtimeWebSearchMode() {
+            const current = getRealtimeWebSearchMode();
+            const next = current === 'auto' ? 'always' : (current === 'always' ? 'off' : 'auto');
+            try {
+                localStorage.setItem('synapse_realtime_web_search', next);
+            } catch (e) {}
+            updateRealtimeWebSearchLabel();
+            const menu = document.getElementById('attachment-menu');
+            if (menu) {
+                menu.classList.remove('show');
+                setTimeout(() => { menu.style.display = 'none'; }, 220);
+            }
+            const toastMsg = next === 'always'
+                ? '🌐 Busca em tempo real: Sempre ligada para todas as perguntas.'
+                : (next === 'off'
+                    ? '🌐 Busca em tempo real desligada.'
+                    : '🌐 Busca em tempo real: Automática quando precisar de dados atuais.');
+            if (typeof showAppToast === 'function') showAppToast(toastMsg, 'info');
+        }
+
+        function shouldPerformRealTimeWebSearch(queryText, options = {}) {
+            const mode = options.mode || getRealtimeWebSearchMode();
+            if (mode === 'off') return false;
+            const text = String(queryText || '').trim();
+            if (!text) return false;
+            if (mode === 'always') return true;
+
+            if (/^(oi|ol[aá]|bom dia|boa tarde|boa noite|tudo bem|td bem|beleza|valeu|obrigad[oa]|em que data estamos|que dia [eé] hoje|que horas s[aã]o|qual [eé] a data)\s*[!?.]*$/i.test(text)) {
+                return false;
+            }
+            if (/\b(pesquise|busque|procure|pesquisar|buscar|procurar|na internet|na web|online|em tempo real|no google)\b/i.test(text)) {
+                return true;
+            }
+            if (/\b(not[ií]cias?|acontecendo|aconteceu|acabou|terminou|venceu|ganhou|campe[ãa]o|campe[ãa]|placar|placares|resultado|resultados|copa|olimp[ií]adas|elei[çc][ãa]o|elei[çc][õo]es|presidente|lan[çc]amento|atualiza[çc][ãa]o|hoje|agora|atualmente|recente|recentemente|[úu]ltim[ao]s?|ainda est[aá]|202[4-9]|2030)\b/i.test(text)) {
+                return true;
+            }
+            if (/\b(d[oó]lar|euro|libra|bitcoin|btc|ethereum|eth|cota[çc][ãa]o|c[aâ]mbio|pre[çc]o|clima|previs[ãa]o do tempo|temperatura|chuva|vai chover|selic|ibovespa|a[çc][õo]es)\b/i.test(text)) {
+                return true;
+            }
+            return false;
+        }
+
+        function extractRealtimeSearchKeywords(queryText) {
+            const stopWords = new Set([
+                'a', 'o', 'as', 'os', 'um', 'uma', 'uns', 'umas', 'de', 'da', 'do', 'das', 'dos',
+                'em', 'na', 'no', 'nas', 'nos', 'para', 'pra', 'por', 'com', 'sem', 'sobre', 'entre',
+                'e', 'ou', 'que', 'qual', 'quais', 'quem', 'quando', 'onde', 'como', 'porque', 'porquê',
+                'entao', 'então', 'ja', 'já', 'ainda', 'esta', 'está', 'estao', 'estão', 'foi', 'ser',
+                'sao', 'são', 'tem', 'ter', 'vai', 'me', 'diga', 'fale', 'conte', 'explique', 'saber',
+                'pesquise', 'busque', 'procure', 'pesquisar', 'buscar', 'procurar', 'internet', 'web',
+                'google', 'tempo', 'real', 'hoje', 'agora', 'atualmente', 'acabou', 'terminou', 'aconteceu',
+                'muito', 'mais', 'menos', 'esse', 'essa', 'isso', 'isto', 'aqui', 'ali', 'la', 'lá'
+            ]);
+            const cleaned = String(queryText || '')
+                .replace(/[^\p{L}\p{N}\s-]/gu, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+            const tokens = cleaned.split(' ').filter(w => {
+                const lower = w.toLowerCase();
+                return lower.length > 1 && !stopWords.has(lower);
+            });
+            const uniqueTokens = [];
+            tokens.forEach(t => {
+                if (!uniqueTokens.some(u => u.toLowerCase() === t.toLowerCase())) uniqueTokens.push(t);
+            });
+            const result = uniqueTokens.slice(0, 6).join(' ').trim();
+            return result || cleaned.slice(0, 80);
+        }
+
+        async function fetchJsonWithTimeout(url, timeoutMs = 4500) {
+            const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            const timer = controller ? setTimeout(() => {
+                try { controller.abort(); } catch (e) {}
+            }, timeoutMs) : null;
+            try {
+                const resp = await fetch(url, controller ? { signal: controller.signal } : {});
+                if (!resp || !resp.ok) return null;
+                return await resp.json();
+            } catch (e) {
+                return null;
+            } finally {
+                if (timer) clearTimeout(timer);
+            }
+        }
+
+        function mapWmoWeatherCodePt(code) {
+            const c = Number(code);
+            if (c === 0) return 'Céu limpo';
+            if (c === 1 || c === 2) return 'Parcialmente nublado';
+            if (c === 3) return 'Nublado';
+            if (c === 45 || c === 48) return 'Nevoeiro';
+            if (c >= 51 && c <= 57) return 'Garoa';
+            if (c >= 61 && c <= 67) return 'Chuva';
+            if (c >= 71 && c <= 77) return 'Neve';
+            if (c >= 80 && c <= 82) return 'Pancadas de chuva';
+            if (c >= 95) return 'Tempestade com raios';
+            return 'Condição variável';
+        }
+
+        async function fetchWeatherRealtimeSnippet(queryText) {
+            if (!/\b(clima|previs[ãa]o do tempo|tempo\s+em|tempo\s+hoje|temperatura|chuva|vai chover)\b/i.test(queryText)) {
+                return null;
+            }
+            const cityMatch = String(queryText).match(/\b(?:em|de|no|na|para)\s+([\p{L}\s-]{2,36})/iu);
+            let city = cityMatch ? cityMatch[1].replace(/\b(hoje|agora|amanh[ãa]|por favor|semana)\b/gi, '').trim() : '';
+            if (!city) {
+                const kw = extractRealtimeSearchKeywords(queryText).replace(/\b(clima|previsao|tempo|temperatura|chuva|chover|hoje|agora)\b/gi, '').trim();
+                city = kw;
+            }
+            if (!city || city.length < 2) return null;
+
+            const geo = await fetchJsonWithTimeout(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=pt&format=json`, 4000);
+            const loc = geo && Array.isArray(geo.results) && geo.results[0];
+            if (!loc) return null;
+
+            const weather = await fetchJsonWithTimeout(
+                `https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,wind_speed_10m,weather_code&timezone=auto`,
+                4000
+            );
+            const cur = weather && weather.current;
+            if (!cur) return null;
+
+            const placeLabel = [loc.name, loc.admin1, loc.country].filter(Boolean).join(', ');
+            const summary = `Clima atual em ${placeLabel} (${cur.time || 'agora'}): ${cur.temperature_2m}°C (sensação ${cur.apparent_temperature}°C), ${mapWmoWeatherCodePt(cur.weather_code)}, umidade ${cur.relative_humidity_2m}%, vento ${cur.wind_speed_10m} km/h, precipitação ${cur.precipitation} mm.`;
+            return {
+                title: `Clima em ${placeLabel}`,
+                snippet: summary,
+                url: `https://open-meteo.com/`,
+                source: 'Open-Meteo',
+                date: cur.time || ''
+            };
+        }
+
+        async function fetchCurrencyRealtimeSnippet(queryText) {
+            if (!/\b(d[oó]lar|euro|libra|bitcoin|btc|ethereum|eth|cota[çc][ãa]o|c[aâ]mbio|moeda)\b/i.test(queryText)) {
+                return null;
+            }
+            const data = await fetchJsonWithTimeout('https://economia.awesomeapi.com.br/json/last/USD-BRL,EUR-BRL,GBP-BRL,BTC-BRL,ETH-BRL', 4200);
+            if (data && typeof data === 'object') {
+                const parts = [];
+                let latestDate = '';
+                const mapPairs = [
+                    ['USDBRL', 'Dólar (USD/BRL)'],
+                    ['EURBRL', 'Euro (EUR/BRL)'],
+                    ['GBPBRL', 'Libra (GBP/BRL)'],
+                    ['BTCBRL', 'Bitcoin (BTC/BRL)'],
+                    ['ETHBRL', 'Ethereum (ETH/BRL)']
+                ];
+                mapPairs.forEach(([key, label]) => {
+                    const item = data[key];
+                    if (item && item.bid) {
+                        parts.push(`${label}: R$ ${Number(item.bid).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 4 })} (variação ${item.pctChange || '0'}%)`);
+                        if (item.create_date) latestDate = item.create_date;
+                    }
+                });
+                if (parts.length > 0) {
+                    return {
+                        title: 'Cotações em tempo real (BRL)',
+                        snippet: parts.join(' | '),
+                        url: 'https://economia.awesomeapi.com.br/',
+                        source: 'AwesomeAPI Economia',
+                        date: latestDate
+                    };
+                }
+            }
+            const fallback = await fetchJsonWithTimeout('https://open.er-api.com/v6/latest/USD', 4000);
+            if (fallback && fallback.rates && fallback.rates.BRL) {
+                return {
+                    title: 'Taxa de câmbio USD/BRL',
+                    snippet: `1 USD = R$ ${Number(fallback.rates.BRL).toFixed(4)} | 1 EUR = R$ ${(Number(fallback.rates.BRL) / Number(fallback.rates.EUR || 1)).toFixed(4)}`,
+                    url: 'https://www.exchangerate-api.com/',
+                    source: 'ExchangeRate-API',
+                    date: fallback.time_last_update_utc || ''
+                };
+            }
+            return null;
+        }
+
+        async function fetchWikipediaRealtimeSnippets(queryText) {
+            const keywords = extractRealtimeSearchKeywords(queryText);
+            if (!keywords) return [];
+            const currentYear = new Date().getFullYear();
+            let searchQuery = keywords;
+            if (/\bcopa\b/i.test(searchQuery) && !/\b20\d{2}\b/.test(searchQuery)) {
+                searchQuery = `${searchQuery} ${currentYear}`;
+            }
+
+            const results = [];
+            const langs = ['pt', 'en'];
+            for (const lang of langs) {
+                const searchData = await fetchJsonWithTimeout(
+                    `https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(searchQuery)}&srlimit=3&utf8=1&format=json&origin=*`,
+                    4200
+                );
+                const hits = searchData?.query?.search;
+                if (!Array.isArray(hits) || hits.length === 0) continue;
+
+                const pageIds = hits.map(h => h.pageid).filter(Boolean).slice(0, 2).join('|');
+                let pagesMap = {};
+                if (pageIds) {
+                    const extractData = await fetchJsonWithTimeout(
+                        `https://${lang}.wikipedia.org/w/api.php?action=query&prop=extracts|info&inprop=url&exintro=1&explaintext=1&exchars=750&pageids=${pageIds}&format=json&origin=*`,
+                        4200
+                    );
+                    pagesMap = extractData?.query?.pages || {};
+                }
+
+                hits.slice(0, 2).forEach(hit => {
+                    const page = pagesMap[String(hit.pageid)];
+                    const rawSnippet = (page && page.extract) ? page.extract : String(hit.snippet || '').replace(/<[^>]+>/g, '');
+                    const cleanSnippet = rawSnippet.replace(/\s+/g, ' ').trim();
+                    if (cleanSnippet) {
+                        results.push({
+                            title: hit.title,
+                            snippet: cleanSnippet.slice(0, 650),
+                            url: (page && page.fullurl) ? page.fullurl : `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(String(hit.title || '').replace(/\s+/g, '_'))}`,
+                            source: lang === 'pt' ? 'Wikipedia PT' : 'Wikipedia EN',
+                            date: hit.timestamp ? hit.timestamp.slice(0, 10) : ''
+                        });
+                    }
+                });
+                if (results.length >= 2) break;
+            }
+            return results;
+        }
+
+        async function fetchGdeltNewsSnippets(queryText) {
+            const keywords = extractRealtimeSearchKeywords(queryText);
+            if (!keywords || keywords.length < 3) return [];
+            const gdeltQuery = keywords.split(' ').filter(Boolean).slice(0, 4).join(' ');
+            const url = `https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent(gdeltQuery)}&mode=ArtList&maxrecords=4&sort=DateDesc&format=json`;
+            const data = await fetchJsonWithTimeout(url, 4200);
+            const articles = data && Array.isArray(data.articles) ? data.articles : [];
+            return articles.slice(0, 3).map(art => {
+                const seen = art.seendate ? `${art.seendate.slice(0, 4)}-${art.seendate.slice(4, 6)}-${art.seendate.slice(6, 8)}` : '';
+                return {
+                    title: String(art.title || '').trim(),
+                    snippet: `Notícia publicada em ${art.domain || 'veículo web'}${seen ? ' (' + seen + ')' : ''}: ${String(art.title || '').trim()}`,
+                    url: art.url || '',
+                    source: art.domain || 'GDELT Notícias',
+                    date: seen
+                };
+            }).filter(item => item.title && item.url);
+        }
+
+        async function fetchDuckDuckGoSnippet(queryText) {
+            const keywords = extractRealtimeSearchKeywords(queryText);
+            if (!keywords) return null;
+            const data = await fetchJsonWithTimeout(
+                `https://api.duckduckgo.com/?q=${encodeURIComponent(keywords)}&format=json&no_html=1&skip_disambig=1`,
+                3800
+            );
+            if (!data) return null;
+            const text = String(data.AbstractText || data.Answer || '').trim();
+            if (!text) return null;
+            return {
+                title: data.Heading || keywords,
+                snippet: text.slice(0, 500),
+                url: data.AbstractURL || 'https://duckduckgo.com/',
+                source: data.AbstractSource || 'DuckDuckGo',
+                date: ''
+            };
+        }
+
+        async function fetchRealTimeWebContext(queryText) {
+            const cleanQuery = String(queryText || '').trim();
+            if (!cleanQuery) {
+                return { performed: false, hasResults: false, contextText: '', sources: [] };
+            }
+
+            const settled = await Promise.allSettled([
+                fetchWeatherRealtimeSnippet(cleanQuery),
+                fetchCurrencyRealtimeSnippet(cleanQuery),
+                fetchWikipediaRealtimeSnippets(cleanQuery),
+                fetchGdeltNewsSnippets(cleanQuery),
+                fetchDuckDuckGoSnippet(cleanQuery)
+            ]);
+
+            const items = [];
+            settled.forEach(res => {
+                if (res.status !== 'fulfilled' || !res.value) return;
+                if (Array.isArray(res.value)) {
+                    res.value.forEach(v => { if (v && v.snippet) items.push(v); });
+                } else if (res.value && res.value.snippet) {
+                    items.push(res.value);
+                }
+            });
+
+            const seenUrls = new Set();
+            const uniqueItems = [];
+            items.forEach(item => {
+                const key = (item.url || item.title || '').toLowerCase();
+                if (key && !seenUrls.has(key)) {
+                    seenUrls.add(key);
+                    uniqueItems.push(item);
+                }
+            });
+
+            const topItems = uniqueItems.slice(0, 5);
+            if (topItems.length === 0) {
+                return { performed: true, hasResults: false, contextText: '', sources: [] };
+            }
+
+            const contextText = topItems.map((it, idx) => {
+                const dateTag = it.date ? ` | Data: ${it.date}` : '';
+                const urlTag = it.url ? ` | Link: ${it.url}` : '';
+                return `${idx + 1}. [${it.source}${dateTag}] ${it.title}: ${it.snippet}${urlTag}`;
+            }).join('\n');
+
+            return {
+                performed: true,
+                hasResults: true,
+                contextText,
+                sources: topItems.map(it => ({
+                    title: it.title || it.source || 'Fonte Web',
+                    url: it.url || '',
+                    source: it.source || 'Web'
+                }))
+            };
+        }
+
+        function buildRealTimeSourcesFooterHtml(sources) {
+            if (!Array.isArray(sources) || sources.length === 0) return '';
+            const safeEsc = typeof synapseEscapeHtml === 'function'
+                ? synapseEscapeHtml
+                : (s) => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+            const chips = sources.slice(0, 4).map(src => {
+                const label = safeEsc(src.source || src.title || 'Fonte');
+                const safeTitle = safeEsc(src.title || label);
+                if (src.url && /^https?:\/\//i.test(src.url)) {
+                    return `<a href="${safeEsc(src.url)}" target="_blank" rel="noopener noreferrer" title="${safeTitle}" style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.28);color:#7dd3fc;font-size:0.72rem;font-weight:600;text-decoration:none;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🔗 ${label}</a>`;
+                }
+                return `<span style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:var(--text-muted);font-size:0.72rem;font-weight:600;">🌐 ${label}</span>`;
+            }).join('');
+
+            return `<div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.07); display: flex; flex-wrap: wrap; align-items: center; gap: 6px;"><span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 600;">🌐 Fontes em tempo real:</span>${chips}</div>`;
         }
 
         function getEffectiveSystemPrompt() {
-            const basePrompt = document.getElementById('system-prompt')?.value || 'Você é uma Inteligência Artificial direta e precisa.';
+            const systemPromptEl = document.getElementById('system-prompt');
+            const rawBasePrompt = systemPromptEl?.value || 'Você é uma Inteligência Artificial direta e precisa.';
+            const basePrompt = sanitizeLegacySystemPrompt(rawBasePrompt);
+            if (systemPromptEl && basePrompt !== rawBasePrompt) {
+                systemPromptEl.value = basePrompt;
+                try {
+                    const savedRaw = localStorage.getItem('ai_console_settings');
+                    if (savedRaw) {
+                        const parsed = JSON.parse(savedRaw);
+                        parsed.systemPrompt = basePrompt;
+                        localStorage.setItem('ai_console_settings', JSON.stringify(parsed));
+                    }
+                } catch (e) {}
+            }
+
             const allAgents = getAllAgents();
             const agent = allAgents.find(a => a.id === selectedAssistantId);
+            const cleanAgentPrompt = agent && agent.prompt ? sanitizeLegacySystemPrompt(agent.prompt) : '';
             
-            // Injeção de Memória Contextual
+            // Injeção de Memória Contextual (filtrando memórias antigas inconsistentes)
             let memoryPrompt = "";
-            const memorias = (window.workspaceData && window.workspaceData.memorias) ? window.workspaceData.memorias : [];
+            const wsSource = (typeof workspaceData !== 'undefined' && workspaceData) ? workspaceData : window.workspaceData;
+            const memorias = (wsSource && Array.isArray(wsSource.memorias))
+                ? wsSource.memorias.filter(m => m && m.fact && !shouldBlockMemoryPersistence(m.fact))
+                : [];
             if (memorias.length > 0) {
                 memoryPrompt = `\n\n[MEMÓRIA CONTEXTUAL DO USUÁRIO (VOCÊ DEVE LEMBRAR DISSO)]:\n` +
                                `Abaixo estão fatos e preferências que você LEMBRA sobre o usuário com quem está conversando. Use-os sutilmente para personalizar e adaptar suas respostas (por exemplo, idioma, estilo de resposta, termos técnicos preferidos, etc.) de forma natural, sem precisar citar explicitamente de onde obteve a informação:\n` +
@@ -19166,14 +19643,14 @@ WITH CHECK (true);</code>
             const autoMemoryInstruction = `\n\n[DIRETRIZ DE GRAVAÇÃO AUTOMÁTICA DE MEMÓRIA]:\n` +
                                           `Se o usuário compartilhar novos fatos pessoais relevantes (ex: nome, preferências, ferramentas que prefere, estilo de resposta que gosta), responda à mensagem dele normalmente e insira de forma discreta ao final de sua resposta o marcador especial formatado como:\n` +
                                           `[SAVE_MEMORY: <descrição sucinta do fato em português>]\n` +
-                                          `O sistema irá capturar esse marcador automaticamente para atualizar a memória persistente do usuário. Não salve fatos que já estão listados na memória contextual do usuário acima.`;
+                                          `O sistema irá capturar esse marcador automaticamente para atualizar a memória persistente do usuário. Nunca salve suposições sobre datas, notícias, campeonatos ou eventos atuais. Não salve fatos que já estão listados na memória contextual do usuário acima.`;
 
             // Injeção dinâmica de data/hora real do sistema e regra contra alucinações
             const temporalPrompt = buildRealTimeTemporalInstruction();
 
-            if (!agent || !agent.prompt) return basePrompt + memoryPrompt + autoMemoryInstruction + temporalPrompt;
+            if (!cleanAgentPrompt) return `${temporalPrompt}\n\n${basePrompt}${memoryPrompt}${autoMemoryInstruction}`.trim();
             
-            return `${agent.prompt}\n\nMantenha também as seguintes diretrizes gerais do sistema:\n${basePrompt}${memoryPrompt}${autoMemoryInstruction}${temporalPrompt}`;
+            return `${temporalPrompt}\n\n${cleanAgentPrompt}\n\nMantenha também as seguintes diretrizes gerais do sistema:\n${basePrompt}${memoryPrompt}${autoMemoryInstruction}`.trim();
         }
 
         function getSimulationReplyByAssistant(id, lang) {
@@ -20592,6 +21069,10 @@ WITH CHECK (true);</code>
                             modifiedHistory = true;
                             return false;
                         }
+                        if (obj.role === 'assistant' && typeof hasLegacyTemporalHallucination === 'function' && hasLegacyTemporalHallucination(obj.content)) {
+                            modifiedHistory = true;
+                            return false;
+                        }
                         return true;
                     });
                     if (modifiedHistory) {
@@ -20614,6 +21095,9 @@ WITH CHECK (true);</code>
                 const fact = match[1].trim();
                 // Remove o bloco especial de gravação de memória do texto renderizado
                 let cleaned = text.replace(regex, '').trim();
+                if (typeof shouldBlockMemoryPersistence === 'function' && shouldBlockMemoryPersistence(fact)) {
+                    return cleaned;
+                }
                 
                 // Evita duplicados na memória
                 const exists = workspaceData.memorias.some(m => m.fact.toLowerCase() === fact.toLowerCase());
@@ -21617,6 +22101,18 @@ WITH CHECK (true);</code>
                     ]
                 };
                 saveWorkspaceToStorage();
+            }
+
+            if (workspaceData && Array.isArray(workspaceData.memorias)) {
+                const beforeMemLen = workspaceData.memorias.length;
+                workspaceData.memorias = workspaceData.memorias.filter(m => {
+                    if (!m || typeof m.fact !== 'string') return false;
+                    if (typeof shouldBlockMemoryPersistence === 'function' && shouldBlockMemoryPersistence(m.fact)) return false;
+                    return true;
+                });
+                if (workspaceData.memorias.length !== beforeMemLen) {
+                    saveWorkspaceToStorage();
+                }
             }
 
             if (workspaceData && !isCurrentUserAdmin()) {
@@ -23011,8 +23507,28 @@ WITH CHECK (true);</code>
                         if (!m || !m.content || m.isSystemNotice) return false;
                         const c = String(m.content).trim();
                         if (/^(Erro\s*\[|Erro Gemini:|Falha de conexão)/i.test(c)) return false;
+                        if (m.role === 'assistant' && typeof hasLegacyTemporalHallucination === 'function' && hasLegacyTemporalHallucination(c)) return false;
                         return true;
                     });
+
+                    let effectivePromptForRequest = prompt;
+                    let webSearchSources = [];
+                    const needsWebLookup = typeof shouldPerformRealTimeWebSearch === 'function' && shouldPerformRealTimeWebSearch(txt);
+                    if (needsWebLookup && typeof fetchRealTimeWebContext === 'function') {
+                        const textEl = loader.querySelector('.chat-loading-text-el');
+                        if (textEl) textEl.textContent = "🌐 Buscando informações em tempo real...";
+                        try {
+                            const webRes = await fetchRealTimeWebContext(txt);
+                            if (webRes && webRes.hasResults) {
+                                effectivePromptForRequest += `\n\n[INFORMAÇÕES BUSCADAS NA WEB EM TEMPO REAL AGORA]:\n${webRes.contextText}\n\nINSTRUÇÃO: Use estes resultados reais buscados na internet neste instante junto à data atual do sistema para dar uma resposta precisa e atualizada. Cite as fontes de forma natural e não invente dados além do que foi confirmado.`;
+                                webSearchSources = webRes.sources || [];
+                            } else if (activeApiType !== "GEMINI") {
+                                effectivePromptForRequest += `\n\n[BUSCA NA WEB EM TEMPO REAL]: A consulta em tempo real foi executada agora, mas não retornou dados conclusivos para este tema. Se não tiver certeza absoluta de fatos recentes, informe claramente que não foi possível confirmar na internet neste momento.`;
+                            }
+                        } catch (webErr) {
+                            console.warn("Falha na busca em tempo real:", webErr);
+                        }
+                    }
 
                     try {
                         if (activeApiType === "GEMINI") {
@@ -23025,19 +23541,51 @@ WITH CHECK (true);</code>
                                 parts: [{ text: msg.content }]
                             }));
 
-                            const response = await fetch(fetchUrl, {
+                            const geminiBody = {
+                                contents: geminiContents,
+                                generationConfig: { temperature: 0.7 },
+                                systemInstruction: { parts: [{ text: effectivePromptForRequest }] }
+                            };
+                            if (needsWebLookup) {
+                                geminiBody.tools = [{ google_search: {} }];
+                            }
+
+                            let response = await fetch(fetchUrl, {
                                 method: 'POST',
                                 headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({
-                                    contents: geminiContents,
-                                    generationConfig: { temperature: 0.7 },
-                                    systemInstruction: { parts: [{ text: prompt }] }
-                                })
+                                body: JSON.stringify(geminiBody)
                             });
+
+                            if (!response.ok && response.status === 400 && geminiBody.tools) {
+                                delete geminiBody.tools;
+                                response = await fetch(fetchUrl, {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify(geminiBody)
+                                });
+                            }
                             
                             if (response.ok) {
                                 const data = await response.json();
                                 aiReply = data.candidates?.[0]?.content?.parts?.[0]?.text || "Mudo.";
+                                const chunks = data.candidates?.[0]?.groundingMetadata?.groundingChunks;
+                                if (Array.isArray(chunks)) {
+                                    chunks.forEach(ch => {
+                                        if (ch && ch.web && ch.web.uri) {
+                                            const exists = webSearchSources.some(s => s.url === ch.web.uri);
+                                            if (!exists) {
+                                                webSearchSources.push({
+                                                    title: ch.web.title || 'Fonte Web',
+                                                    url: ch.web.uri,
+                                                    source: ch.web.title || 'Google Search'
+                                                });
+                                            }
+                                        }
+                                    });
+                                }
+                                if (webSearchSources.length > 0 && typeof buildRealTimeSourcesFooterHtml === 'function') {
+                                    extraFooterHtml = buildRealTimeSourcesFooterHtml(webSearchSources);
+                                }
                             } else {
                                 const rawErr = await response.text();
                                 if (isCurrentUserAdmin()) {
@@ -23052,7 +23600,7 @@ WITH CHECK (true);</code>
                             const fetchUrl = sanitizeChatCompletionsUrl(url);
                             
                             // Monta payload OpenAI/Groq com higienização estrita contra erros e overflow de tokens
-                            let openAiMessages = [{ role: "system", content: prompt }];
+                            let openAiMessages = [{ role: "system", content: effectivePromptForRequest }];
                             const boundedHistory = cleanHistory.slice(-6);
                             boundedHistory.forEach(msg => {
                                 openAiMessages.push({
@@ -23140,6 +23688,9 @@ WITH CHECK (true);</code>
                                     addLog(`[DIAGNÓSTICO] Resposta Completa: ${JSON.stringify(data)}`, "success");
                                 }
                                 aiReply = data.choices?.[0]?.message?.content || "Mudo.";
+                                if (webSearchSources.length > 0 && typeof buildRealTimeSourcesFooterHtml === 'function') {
+                                    extraFooterHtml = buildRealTimeSourcesFooterHtml(webSearchSources);
+                                }
                             } else {
                                 const rawErr = await response.text();
                                 if (isCurrentUserAdmin()) {
@@ -30039,6 +30590,9 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem tags markdown ou wraps):
                                 let settings = backup.settings_json;
                                 if (typeof settings === 'string') {
                                     try { settings = JSON.parse(settings); } catch(e){}
+                                }
+                                if (settings && typeof settings.systemPrompt === 'string' && typeof sanitizeLegacySystemPrompt === 'function') {
+                                    settings.systemPrompt = sanitizeLegacySystemPrompt(settings.systemPrompt);
                                 }
                                 localStorage.setItem('ai_console_settings', JSON.stringify(settings));
                                 loadConfiguration();

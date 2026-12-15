@@ -1,4 +1,4 @@
-const CACHE_NAME = 'console-ia-cache-v44';
+const CACHE_NAME = 'console-ia-cache-v45';
 const urlsToCache = [
   './',
   './index.html',
