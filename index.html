@@ -5206,7 +5206,7 @@
             <div class="drawer-section">
                 <div class="drawer-section-title" data-i18n="menu_sec_ferramentas">Ferramentas</div>
                 <ul class="drawer-menu">
-                    <li class="drawer-item" onclick="clickDrawerItem('tab-logs')">
+                    <li id="drawer-item-logs" class="drawer-item" style="display: none;" onclick="clickDrawerItem('tab-logs')">
                         <span class="drawer-icon">
                             <svg class="drawer-icon-svg" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
                         </span>
@@ -5257,7 +5257,7 @@
         <button class="tab-btn" id="btn-tab-config" onclick="switchTab('tab-config')">
             <span>⚙️</span><span>Ajustes</span>
         </button>
-        <button class="tab-btn" id="btn-tab-logs" onclick="switchTab('tab-logs')">
+        <button class="tab-btn" id="btn-tab-logs" style="display: none;" onclick="switchTab('tab-logs')">
             <span>📜</span><span>Terminal</span>
         </button>
     </nav>
@@ -7523,9 +7523,9 @@ CREATE TRIGGER on_synapse_user_signed_up
                     <!-- Pílulas de controle de layout do menu de configurações -->
                     <div style="display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); padding: 4px; border-radius: 10px; box-shadow: var(--glow-shadow);">
                         <span style="font-size: 0.68rem; color: var(--text-muted); font-weight: 700; padding: 0 4px; text-transform: uppercase; letter-spacing: 0.5px;">Visual:</span>
-                        <button onclick="applySettingsLayoutStyle('cards', true)" class="layout-pill" id="layout-pill-cards" style="background: var(--primary); color: var(--primary-contrast, #000); border: none; border-radius: 6px; padding: 4px 8px; font-size: 0.72rem; font-weight: 700; cursor: pointer; transition: all 0.2s;">Cards</button>
-                        <button onclick="applySettingsLayoutStyle('grid', true)" class="layout-pill" id="layout-pill-grid" style="background: transparent; color: var(--text-muted); border: none; border-radius: 6px; padding: 4px 8px; font-size: 0.72rem; font-weight: 700; cursor: pointer; transition: all 0.2s;">Grid</button>
-                        <button onclick="applySettingsLayoutStyle('compact', true)" class="layout-pill" id="layout-pill-compact" style="background: transparent; color: var(--text-muted); border: none; border-radius: 6px; padding: 4px 8px; font-size: 0.72rem; font-weight: 700; cursor: pointer; transition: all 0.2s;">Compact</button>
+                        <button onclick="applySettingsLayoutStyle('cards', true)" class="layout-pill" id="layout-pill-cards" style="background: var(--primary); color: var(--primary-contrast, #000); border: none; border-radius: 6px; padding: 4px 8px; font-size: 0.72rem; font-weight: 700; cursor: pointer; transition: all 0.2s;">Cartões</button>
+                        <button onclick="applySettingsLayoutStyle('grid', true)" class="layout-pill" id="layout-pill-grid" style="background: transparent; color: var(--text-muted); border: none; border-radius: 6px; padding: 4px 8px; font-size: 0.72rem; font-weight: 700; cursor: pointer; transition: all 0.2s;">Grade</button>
+                        <button onclick="applySettingsLayoutStyle('compact', true)" class="layout-pill" id="layout-pill-compact" style="background: transparent; color: var(--text-muted); border: none; border-radius: 6px; padding: 4px 8px; font-size: 0.72rem; font-weight: 700; cursor: pointer; transition: all 0.2s;">Compacto</button>
                     </div>
                 </div>
 
@@ -7546,7 +7546,7 @@ CREATE TRIGGER on_synapse_user_signed_up
                             </div>
                             <div style="display: flex; flex-direction: column; gap: 2px;">
                                 <span style="font-weight: 600; font-size: 0.95rem; color: var(--text-main);" data-i18n="aparencia_temas">Aparência</span>
-                                <span style="color: var(--text-muted); font-size: 0.75rem; line-height: 1.3;" data-i18n="aparencia_temas_desc">Modo AMOLED, cores de destaque e customização visual</span>
+                                <span style="color: var(--text-muted); font-size: 0.75rem; line-height: 1.3;" data-i18n="aparencia_temas_desc">Fundo preto absoluto, cores de destaque e personalização visual</span>
                             </div>
                         </div>
                         <svg style="width: 16px; height: 16px; stroke: var(--text-muted); fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0;" viewBox="0 0 24 24">
@@ -7645,8 +7645,8 @@ CREATE TRIGGER on_synapse_user_signed_up
                         </svg>
                     </div>
 
-                    <!-- 6. Central de Contas (Exclusivo para Apps Conectados, Abertos e Bloqueios) -->
-                    <div class="config-index-item" onclick="openConfigSubView('account-hub')">
+                    <!-- 6. Central de Contas (Exclusivo para administrador) -->
+                    <div id="config-index-account-hub" class="config-index-item" style="display: none;" onclick="openConfigSubView('account-hub')">
                         <div style="display: flex; align-items: center; gap: 14px; text-align: left; min-width: 0;">
                             <div style="display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 10px; background: rgba(var(--primary-rgb, 255,255,255), 0.08); flex-shrink: 0;">
                                 <svg style="width: 20px; height: 20px; stroke: var(--primary); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;" viewBox="0 0 24 24">
@@ -7698,7 +7698,7 @@ CREATE TRIGGER on_synapse_user_signed_up
                             </div>
                             <div style="display: flex; flex-direction: column; gap: 2px;">
                                 <span style="font-weight: 600; font-size: 0.95rem; color: var(--text-main);" data-i18n="menu_advanced_title">Avançado</span>
-                                <span style="color: var(--text-muted); font-size: 0.75rem; line-height: 1.3;" data-i18n="menu_advanced_desc">Conexões técnicas, cache do sistema e ferramentas avançadas</span>
+                                <span style="color: var(--text-muted); font-size: 0.75rem; line-height: 1.3;" data-i18n="menu_advanced_desc">Memória temporária, atualização e instalação no aparelho</span>
                             </div>
                         </div>
                         <svg style="width: 16px; height: 16px; stroke: var(--text-muted); fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0;" viewBox="0 0 24 24">
@@ -7732,11 +7732,11 @@ CREATE TRIGGER on_synapse_user_signed_up
 
                 <!-- Botões secundários que ficam no índice principal de ajustes -->
                 <button class="btn-universal btn-install" id="btn-install" onclick="installPWA()" style="display: none; margin-bottom: 12px;" data-i18n="baixar_pwa">
-                    ⬇️ Baixar / Instalar App (PWA)
+                    ⬇️ Instalar Aplicativo no Aparelho
                 </button>
 
                 <button class="btn-universal" style="background: rgba(245, 158, 11, 0.08); border-color: rgba(245, 158, 11, 0.4); color: #fbbf24; margin-top: 10px;" onclick="forceAppUpdateAndClearCache()" data-i18n="limpar_cache">
-                    🔄 Limpar Cache & Forçar Atualização
+                    🔄 Atualizar App e Limpar Memória Temporária
                 </button>
             </div>
 
@@ -7746,7 +7746,7 @@ CREATE TRIGGER on_synapse_user_signed_up
                 
                 <div class="section-header" style="text-align: left; margin-bottom: 12px;">
                     <h2 style="font-size: 1.4rem; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 8px;">🔔 Notificações e Alertas</h2>
-                    <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; line-height: 1.3;">Gerencie de forma granular como e quando deseja receber alertas, pop-ups visuais e relatórios de atividades.</p>
+                    <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; line-height: 1.3;">Escolha como e quando deseja receber alertas, avisos na tela e resumos de atividades.</p>
                 </div>
 
                 <div class="supabase-card" style="margin-bottom: 20px; text-align: left; background: rgba(255,255,255,0.01); border: 1px dashed var(--border-color); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 14px;">
@@ -7755,7 +7755,7 @@ CREATE TRIGGER on_synapse_user_signed_up
                     <div class="theme-toggle" onclick="toggleNotificationUI('notif-system-switch')" style="padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.01); border: 1px solid rgba(255,255,255,0.03); display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: background 0.15s;">
                         <div style="text-align: left; display: flex; flex-direction: column; gap: 2px;">
                             <span style="font-weight: 600; display: block; font-size: 0.85rem; color: #fff;">📢 Notificações Gerais</span>
-                            <span style="color: var(--text-muted); font-size: 0.70rem;">Alertas globais do sistema, status do robô e inicialização</span>
+                            <span style="color: var(--text-muted); font-size: 0.70rem;">Avisos gerais de funcionamento e início do aplicativo</span>
                         </div>
                         <div class="toggle-switch on" id="notif-system-switch"></div>
                     </div>
@@ -7764,7 +7764,7 @@ CREATE TRIGGER on_synapse_user_signed_up
                     <div class="theme-toggle" onclick="toggleNotificationUI('notif-messages-switch')" style="padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.01); border: 1px solid rgba(255,255,255,0.03); display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: background 0.15s;">
                         <div style="text-align: left; display: flex; flex-direction: column; gap: 2px;">
                             <span style="font-weight: 600; display: block; font-size: 0.85rem; color: #fff;">💬 Notificações de Mensagens</span>
-                            <span style="color: var(--text-muted); font-size: 0.70rem;">Popups de novas mensagens enviadas e respostas da IA</span>
+                            <span style="color: var(--text-muted); font-size: 0.70rem;">Avisos de novas mensagens enviadas e respostas da IA</span>
                         </div>
                         <div class="toggle-switch on" id="notif-messages-switch"></div>
                     </div>
@@ -7773,7 +7773,7 @@ CREATE TRIGGER on_synapse_user_signed_up
                     <div class="theme-toggle" onclick="toggleNotificationUI('notif-updates-switch')" style="padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.01); border: 1px solid rgba(255,255,255,0.03); display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: background 0.15s;">
                         <div style="text-align: left; display: flex; flex-direction: column; gap: 2px;">
                             <span style="font-weight: 600; display: block; font-size: 0.85rem; color: #fff;">🔄 Notificações de Atualizações</span>
-                            <span style="color: var(--text-muted); font-size: 0.70rem;">Informações de novidades, sincronização de cache e patches</span>
+                            <span style="color: var(--text-muted); font-size: 0.70rem;">Novidades do aplicativo, sincronização e melhorias</span>
                         </div>
                         <div class="toggle-switch on" id="notif-updates-switch"></div>
                     </div>
@@ -7782,7 +7782,7 @@ CREATE TRIGGER on_synapse_user_signed_up
                     <div class="theme-toggle" onclick="toggleNotificationUI('notif-integrations-switch')" style="padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.01); border: 1px solid rgba(255,255,255,0.03); display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: background 0.15s;">
                         <div style="text-align: left; display: flex; flex-direction: column; gap: 2px;">
                             <span style="font-weight: 600; display: block; font-size: 0.85rem; color: #fff;">🔌 Notificações de Integrações</span>
-                            <span style="color: var(--text-muted); font-size: 0.70rem;">Mensagens de webhooks externos, Telegram, Discord, Make e Zapier</span>
+                            <span style="color: var(--text-muted); font-size: 0.70rem;">Avisos de aplicativos e serviços externos conectados</span>
                         </div>
                         <div class="toggle-switch on" id="notif-integrations-switch"></div>
                     </div>
@@ -7791,7 +7791,7 @@ CREATE TRIGGER on_synapse_user_signed_up
                     <div class="theme-toggle" onclick="toggleNotificationUI('notif-security-switch')" style="padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.01); border: 1px solid rgba(255,255,255,0.03); display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: background 0.15s;">
                         <div style="text-align: left; display: flex; flex-direction: column; gap: 2px;">
                             <span style="font-weight: 600; display: block; font-size: 0.85rem; color: #fff;">🔑 Notificações de Segurança</span>
-                            <span style="color: var(--text-muted); font-size: 0.70rem;">Status de autenticação, expiração de tokens e backup Postgres</span>
+                            <span style="color: var(--text-muted); font-size: 0.70rem;">Avisos de entrada na conta, validade do acesso e cópia de segurança</span>
                         </div>
                         <div class="toggle-switch on" id="notif-security-switch"></div>
                     </div>
@@ -7800,19 +7800,19 @@ CREATE TRIGGER on_synapse_user_signed_up
                     <div class="theme-toggle" onclick="toggleNotificationUI('notif-silent-switch')" style="padding: 10px 12px; border-radius: 12px; background: rgba(239, 68, 68, 0.03); border: 1px solid rgba(239, 68, 68, 0.15); display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: background 0.15s;">
                         <div style="text-align: left; display: flex; flex-direction: column; gap: 2px;">
                             <span style="font-weight: 700; display: block; font-size: 0.85rem; color: #f43f5e;">🔇 Modo Silencioso</span>
-                            <span style="color: rgba(244, 63, 94, 0.75); font-size: 0.70rem;">Desativa sons e alertas visuais temporariamente do console</span>
+                            <span style="color: rgba(244, 63, 94, 0.75); font-size: 0.70rem;">Desativa sons e alertas visuais temporariamente no aplicativo</span>
                         </div>
                         <div class="toggle-switch" id="notif-silent-switch"></div>
                     </div>
 
-                    <!-- Notificações Push no Sistema / APK -->
+                    <!-- Notificações Push no Sistema / Celular -->
                     <div style="margin-top: 10px; padding: 14px; background: rgba(56, 189, 248, 0.04); border: 1px solid rgba(56, 189, 248, 0.2); border-radius: 12px; display: flex; flex-direction: column; gap: 10px;">
                         <div style="display: flex; align-items: center; justify-content: space-between;">
                             <div style="display: flex; align-items: center; gap: 8px;">
                                 <span style="font-size: 1.1rem;">📲</span>
                                 <div>
-                                    <div style="font-size: 0.85rem; font-weight: 700; color: #fff;">Notificações & Alertas do App / APK</div>
-                                    <div style="font-size: 0.70rem; color: var(--text-muted);">Compatível com APK convertido, WebView e Web PWA</div>
+                                    <div style="font-size: 0.85rem; font-weight: 700; color: #fff;">Notificações no Aparelho</div>
+                                    <div style="font-size: 0.70rem; color: var(--text-muted);">Funciona no aplicativo instalado e no navegador</div>
                                 </div>
                             </div>
                             <span id="notif-permission-badge" style="font-size: 0.70rem; padding: 3px 8px; border-radius: 6px; font-weight: 600; background: rgba(255,255,255,0.06); color: #94a3b8;">Verificando</span>
@@ -7821,7 +7821,7 @@ CREATE TRIGGER on_synapse_user_signed_up
                             <button type="button" class="btn-universal" id="btn-toggle-app-notif" onclick="toggleAppNotificationPermission()" style="flex: 1; min-width: 140px; font-size: 0.78rem; padding: 9px 12px; background: linear-gradient(135deg, #0284c7, #38bdf8); color: #fff; border: none; border-radius: 8px; font-weight: 700; cursor: pointer;">
                                 🔔 Ativar / Gerenciar Notificações
                             </button>
-                            <button type="button" class="btn-universal" onclick="sendSystemNotification('⚡ Synapse Console', 'Sistema de notificações conectado com sucesso no seu APK!', 'system')" style="flex: 1; min-width: 140px; font-size: 0.78rem; padding: 9px 12px; background: rgba(255,255,255,0.06); border: 1px solid var(--border-color); color: #fff; border-radius: 8px; font-weight: 600; cursor: pointer;">
+                            <button type="button" class="btn-universal" onclick="sendSystemNotification('⚡ Synapse', 'Alertas do aplicativo ativados com sucesso!', 'system')" style="flex: 1; min-width: 140px; font-size: 0.78rem; padding: 9px 12px; background: rgba(255,255,255,0.06); border: 1px solid var(--border-color); color: #fff; border-radius: 8px; font-weight: 600; cursor: pointer;">
                                 🧪 Testar Alerta
                             </button>
                         </div>
@@ -7836,7 +7836,7 @@ CREATE TRIGGER on_synapse_user_signed_up
                 
                 <div class="section-header" style="text-align: left; margin-bottom: 12px;">
                     <h2 data-i18n="idiomas_title">🌐 Idiomas do Sistema</h2>
-                    <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; line-height: 1.3;" data-i18n="idiomas_subtitle">Escolha o idioma de exibição do console, configurações, botões e controles nativos.</p>
+                    <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; line-height: 1.3;" data-i18n="idiomas_subtitle">Escolha o idioma de exibição do aplicativo, configurações, botões e menus.</p>
                 </div>
 
                 <div class="supabase-card" style="margin-bottom: 20px; text-align: left; background: rgba(255,255,255,0.01); border: 1px dashed var(--border-color); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 14px;">
@@ -7877,7 +7877,7 @@ CREATE TRIGGER on_synapse_user_signed_up
                 
                 <div class="section-header" style="text-align: left; margin-bottom: 16px;">
                     <h2 style="font-size: 1.4rem; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 8px;">🎨 Aparência e Personalização</h2>
-                    <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; line-height: 1.3;">Ajuste temas, tipografias, efeitos visuais, densidades de tela e perfis estéticos em tempo real.</p>
+                    <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; line-height: 1.3;">Ajuste temas, estilo das letras, efeitos visuais, espaçamento da tela e perfis visuais em tempo real.</p>
                 </div>
 
                 <!-- Barra de Abas das Categorias -->
@@ -7925,11 +7925,11 @@ CREATE TRIGGER on_synapse_user_signed_up
                             </div>
                         </div>
 
-                        <!-- Sincronização de Cores Coesas (Smart Sync) -->
+                        <!-- Sincronização de Cores Coesas (Sincronização Inteligente) -->
                         <div style="display: flex; justify-content: space-between; align-items: center; background: var(--primary-bg, rgba(var(--primary-rgb), 0.05)); border: 1px dashed rgba(var(--primary-rgb), 0.2); padding: 12px; border-radius: 12px; cursor: pointer;" onclick="toggleCohesiveSync()">
                             <div style="text-align: left; display: flex; flex-direction: column; gap: 2px; padding-right: 12px; flex: 1;">
                                 <span style="font-weight: 700; font-size: 0.82rem; color: var(--primary, #38bdf8); display: flex; align-items: center; gap: 6px;">✨ Sincronização Inteligente (Recomendado)</span>
-                                <span style="color: var(--text-muted); font-size: 0.68rem;">Garante harmonia absoluta adaptando cartões, botões e glows automaticamente ao tom selecionado.</span>
+                                <span style="color: var(--text-muted); font-size: 0.68rem;">Garante harmonia automática adaptando cartões, botões e brilhos à cor escolhida.</span>
                             </div>
                             <div class="toggle-switch on" id="custom-theme-sync-toggle"></div>
                         </div>
@@ -7941,7 +7941,7 @@ CREATE TRIGGER on_synapse_user_signed_up
                                 <input type="color" id="custom-theme-primary" value="#818cf8" style="width: 56px; height: 42px; border: 1px solid var(--border-color); border-radius: 8px; background: none; cursor: pointer; padding: 0;" oninput="onPrimaryColorInput(this.value)">
                                 <div style="display: flex; flex-direction: column; gap: 2px;">
                                     <span style="font-size: 0.72rem; color: #fff; font-weight: 600;">Selecione o tom base</span>
-                                    <span style="font-size: 0.66rem; color: var(--text-muted);">As outras cores se harmonizarão a esta se o Smart Sync estiver ativo.</span>
+                                    <span style="font-size: 0.66rem; color: var(--text-muted);">As outras cores se harmonizarão a esta se a Sincronização Inteligente estiver ativa.</span>
                                 </div>
                             </div>
                         </div>
@@ -7969,8 +7969,8 @@ CREATE TRIGGER on_synapse_user_signed_up
                         <!-- Brilho Neon Toggle (Sempre Visível) -->
                         <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.01); border: 1px solid rgba(255,255,255,0.04); padding: 12px; border-radius: 12px; cursor: pointer;" onclick="toggleNeonGlow()">
                             <div style="text-align: left; display: flex; flex-direction: column; gap: 2px;">
-                                <span style="font-weight: 700; font-size: 0.8rem; color: #fff;">Efeito de Brilho Neon (Glow)</span>
-                                <span style="color: var(--text-muted); font-size: 0.68rem;">Ativa sombreados e destaques com brilho fluorescente.</span>
+                                <span style="font-weight: 700; font-size: 0.8rem; color: #fff;">Efeito de Brilho Luminoso</span>
+                                <span style="color: var(--text-muted); font-size: 0.68rem;">Ativa contornos e destaques com brilho suave ao redor dos botões.</span>
                             </div>
                             <div class="toggle-switch" id="custom-theme-neon-toggle"></div>
                         </div>
@@ -7988,26 +7988,26 @@ CREATE TRIGGER on_synapse_user_signed_up
                                 </div>
                             </div>
 
-                            <!-- Cor do Brilho Neon -->
+                            <!-- Cor do Brilho Luminoso -->
                             <div class="form-group" style="display: flex; flex-direction: column; gap: 6px;">
-                                <label style="font-size: 0.78rem; font-weight: 700; color: #fff;">Cor do Brilho Glow</label>
+                                <label style="font-size: 0.78rem; font-weight: 700; color: #fff;">Cor do Brilho Luminoso</label>
                                 <div style="display: flex; align-items: center; gap: 10px;">
                                     <input type="color" id="custom-theme-glow-color" value="#818cf8" style="width: 44px; height: 34px; border: 1px solid var(--border-color); border-radius: 6px; background: none; cursor: pointer; padding: 0;" oninput="onAdvancedColorInput()">
-                                    <span style="font-size: 0.68rem; color: var(--text-muted);">Tom da aura luminosa nos botões e bordas.</span>
+                                    <span style="font-size: 0.68rem; color: var(--text-muted);">Tom da luz suave nos botões e bordas.</span>
                                 </div>
                             </div>
 
-                            <!-- Cores dos Cards -->
+                            <!-- Cores dos Cartões -->
                             <div class="form-group" style="display: flex; flex-direction: column; gap: 6px;">
                                 <label style="font-size: 0.78rem; font-weight: 700; color: #fff;">Cores dos Cartões (Tons de Fundo)</label>
                                 <div style="display: flex; gap: 12px; flex-wrap: wrap;">
                                     <div style="display: flex; align-items: center; gap: 6px;">
                                         <input type="color" id="custom-theme-card1" value="#070709" style="width: 38px; height: 32px; border: 1px solid var(--border-color); border-radius: 6px; background: none; cursor: pointer; padding: 0;" oninput="onAdvancedColorInput()">
-                                        <span style="font-size: 0.68rem; color: var(--text-main);">Card Primário</span>
+                                        <span style="font-size: 0.68rem; color: var(--text-main);">Cartão Principal</span>
                                     </div>
                                     <div style="display: flex; align-items: center; gap: 6px;">
                                         <input type="color" id="custom-theme-card2" value="#0d0d11" style="width: 38px; height: 32px; border: 1px solid var(--border-color); border-radius: 6px; background: none; cursor: pointer; padding: 0;" oninput="onAdvancedColorInput()">
-                                        <span style="font-size: 0.68rem; color: var(--text-main);">Card Secundário</span>
+                                        <span style="font-size: 0.68rem; color: var(--text-main);">Cartão Secundário</span>
                                     </div>
                                 </div>
                             </div>
@@ -8050,7 +8050,7 @@ CREATE TRIGGER on_synapse_user_signed_up
                             
                             <div id="save-theme-accordion-content" style="display: none; flex-direction: column; gap: 10px; margin-top: 10px; background: rgba(255,255,255,0.01); border: 1px solid rgba(255,255,255,0.03); padding: 10px; border-radius: 10px;">
                                 <div style="display: flex; flex-direction: column; gap: 6px;">
-                                    <label style="font-size: 0.72rem; font-weight: bold; color: var(--text-muted);">Nome do seu Tema Customizado</label>
+                                    <label style="font-size: 0.72rem; font-weight: bold; color: var(--text-muted);">Nome do seu Tema Personalizado</label>
                                     <input type="text" id="custom-theme-name" placeholder="Ex: Galáxia Vermelha, Eclipse Verde..." style="background: rgba(255,255,255,0.03); color: #fff; border: 1px solid var(--border-color); border-radius: 8px; height: 36px; padding: 0 10px; font-size: 0.8rem; outline: none;">
                                 </div>
                                 <div style="display: flex; gap: 8px; margin-top: 4px;">
@@ -8082,79 +8082,79 @@ CREATE TRIGGER on_synapse_user_signed_up
                         <div style="display: flex; align-items: center; gap: 8px; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 8px;">
                             <span style="font-size: 1.1rem;">🌈</span>
                             <div>
-                                <h4 style="font-size: 0.88rem; font-weight: 700; color: #fff; margin: 0;">Intensidade & Cores Globais</h4>
-                                <span style="font-size: 0.68rem; color: var(--text-muted);">Calibre a saturação cromática e contraste de tela</span>
+                                <h4 style="font-size: 0.88rem; font-weight: 700; color: #fff; margin: 0;">Intensidade e Cores da Tela</h4>
+                                <span style="font-size: 0.68rem; color: var(--text-muted);">Ajuste a força das cores e o contraste da tela</span>
                             </div>
                         </div>
 
                         <!-- Slider de Intensidade de Cores -->
                         <div class="form-group" style="margin: 0;">
-                            <label style="font-size: 0.80rem; font-weight: 600; display: block; margin-bottom: 6px; color: #fff;">Saturação e Nitidez das Cores</label>
+                            <label style="font-size: 0.80rem; font-weight: 600; display: block; margin-bottom: 6px; color: #fff;">Força e Nitidez das Cores</label>
                             <div style="display: flex; flex-direction: column; gap: 8px; background: rgba(0,0,0,0.18); border: 1px solid rgba(255,255,255,0.04); padding: 10px 12px; border-radius: 12px;">
                                 <div style="display: flex; align-items: center; gap: 12px; width: 100%;">
                                     <input type="range" id="config-color-saturation" min="0" max="150" step="5" value="100" style="flex: 1; accent-color: var(--primary, #38bdf8); cursor: pointer; height: 6px; border-radius: 3px; outline: none; background: #334155;" oninput="applyColorSaturation(this.value)">
                                     <span id="config-color-saturation-val" style="font-size: 0.82rem; color: var(--primary, #38bdf8); font-family: monospace; font-weight: bold; min-width: 45px; text-align: right;">100%</span>
                                 </div>
                                 <div style="display: flex; gap: 6px; width: 100%;">
-                                    <button type="button" onclick="applyColorSaturation(0)" style="flex: 1; font-size: 0.68rem; background: rgba(255,255,255,0.04); border: 1px solid var(--border-color); border-radius: 8px; color: #fff; padding: 6px 4px; cursor: pointer; font-weight: 500; transition: all 0.2s;">🔘 0% Mono</button>
+                                    <button type="button" onclick="applyColorSaturation(0)" style="flex: 1; font-size: 0.68rem; background: rgba(255,255,255,0.04); border: 1px solid var(--border-color); border-radius: 8px; color: #fff; padding: 6px 4px; cursor: pointer; font-weight: 500; transition: all 0.2s;">🔘 0% Cinza</button>
                                     <button type="button" onclick="applyColorSaturation(50)" style="flex: 1; font-size: 0.68rem; background: rgba(255,255,255,0.04); border: 1px solid var(--border-color); border-radius: 8px; color: #fff; padding: 6px 4px; cursor: pointer; font-weight: 500; transition: all 0.2s;">🔅 50% Suave</button>
-                                    <button type="button" onclick="applyColorSaturation(100)" style="flex: 1; font-size: 0.68rem; background: rgba(255,255,255,0.04); border: 1px solid var(--border-color); border-radius: 8px; color: #fff; padding: 6px 4px; cursor: pointer; font-weight: 500; transition: all 0.2s;">✨ 100% Real</button>
+                                    <button type="button" onclick="applyColorSaturation(100)" style="flex: 1; font-size: 0.68rem; background: rgba(255,255,255,0.04); border: 1px solid var(--border-color); border-radius: 8px; color: #fff; padding: 6px 4px; cursor: pointer; font-weight: 500; transition: all 0.2s;">✨ 100% Normal</button>
                                     <button type="button" onclick="applyColorSaturation(150)" style="flex: 1; font-size: 0.68rem; background: rgba(255,255,255,0.04); border: 1px solid var(--border-color); border-radius: 8px; color: #fff; padding: 6px 4px; cursor: pointer; font-weight: 500; transition: all 0.2s;">🔥 150% Vivo</button>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Fundo Super Black Toggle -->
+                        <!-- Fundo Preto Absoluto Toggle -->
                         <div class="theme-toggle" onclick="toggleAmoled()" style="padding: 11px 14px; border-radius: 12px; background: rgba(0,0,0,0.18); border: 1px solid rgba(255,255,255,0.04); display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: all 0.2s;">
                             <div style="text-align: left; display: flex; flex-direction: column; gap: 2px;">
-                                <span style="font-weight: 600; display: block; font-size: 0.82rem; color: #fff;">Modo AMOLED Super Black</span>
-                                <span style="color: var(--text-muted); font-size: 0.70rem;">Pixels pretos absolutos para máximo contraste e economia de bateria</span>
+                                <span style="font-weight: 600; display: block; font-size: 0.82rem; color: #fff;">Modo Preto Absoluto</span>
+                                <span style="color: var(--text-muted); font-size: 0.70rem;">Fundo totalmente preto para máximo contraste e economia de bateria</span>
                             </div>
                             <div class="toggle-switch on" id="amoled-switch"></div>
                         </div>
                     </div>
 
-                    <!-- GRUPO: TIPOGRAFIA & ANIMAÇÕES -->
+                    <!-- GRUPO: LETRAS E ANIMAÇÕES -->
                     <div class="supabase-card" style="margin-bottom: 16px; text-align: left; background: rgba(255,255,255,0.015); border: 1px solid var(--border-color); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 14px;">
                         <div style="display: flex; align-items: center; gap: 8px; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 8px;">
                             <span style="font-size: 1.1rem;">🔤</span>
                             <div>
-                                <h4 style="font-size: 0.88rem; font-weight: 700; color: #fff; margin: 0;">Tipografia & Movimento</h4>
-                                <span style="font-size: 0.68rem; color: var(--text-muted);">Famílias de fontes, escalas de texto e velocidade de transições</span>
+                                <h4 style="font-size: 0.88rem; font-weight: 700; color: #fff; margin: 0;">Letras e Movimento</h4>
+                                <span style="font-size: 0.68rem; color: var(--text-muted);">Estilo das letras, tamanho do texto e velocidade das animações</span>
                             </div>
                         </div>
 
-                        <!-- Família Tipográfica -->
+                        <!-- Estilo de Letras -->
                         <div class="form-group">
-                            <label style="font-size: 0.82rem; font-weight: bold; display: block; margin-bottom: 6px; color: #fff;">🔤 Família Tipográfica (Fontes)</label>
+                            <label style="font-size: 0.82rem; font-weight: bold; display: block; margin-bottom: 6px; color: #fff;">🔤 Estilo das Letras (Fonte)</label>
                             <select id="config-font-family" class="form-control" style="background: var(--card-bg-secondary); color: #fff; border: 1px solid var(--border-color); border-radius: 10px; width: 100%; height: 42px; padding: 0 12px; cursor: pointer;" onchange="applyFontFamily(this.value)">
-                                <option value="modern" selected>Moderna (Sistema / Dinâmico)</option>
-                                <option value="professional">Profissional (Inter / Helvetica)</option>
-                                <option value="minimalist">Minimalista (Sutil / Lato)</option>
-                                <option value="elegant">Elegante (Clássico / Georgia)</option>
-                                <option value="tech">Tecnológica (Mono / Code)</option>
+                                <option value="modern" selected>Moderna (Padrão)</option>
+                                <option value="professional">Profissional (Limpa)</option>
+                                <option value="minimalist">Minimalista (Leve)</option>
+                                <option value="elegant">Elegante (Clássica)</option>
+                                <option value="tech">Tecnológica (Alinhada)</option>
                             </select>
                         </div>
 
                         <!-- Tamanho da Fonte -->
                         <div class="form-group">
-                            <label style="font-size: 0.82rem; font-weight: bold; display: block; margin-bottom: 6px; color: #fff;">📏 Tamanho de Exibição das Fontes</label>
+                            <label style="font-size: 0.82rem; font-weight: bold; display: block; margin-bottom: 6px; color: #fff;">📏 Tamanho de Exibição das Letras</label>
                             <select id="config-font-size" class="form-control" style="background: var(--card-bg-secondary); color: #fff; border: 1px solid var(--border-color); border-radius: 10px; width: 100%; height: 42px; padding: 0 12px; cursor: pointer;" onchange="applyFontSize(this.value)">
                                 <option value="small">Pequena (Compacta)</option>
                                 <option value="normal" selected>Normal (Equilibrada)</option>
                                 <option value="large">Grande (Acessível)</option>
-                                <option value="xlarge">Extra Grande (Alta Legibilidade)</option>
+                                <option value="xlarge">Extra Grande (Alta Leitura)</option>
                             </select>
                         </div>
 
                         <!-- Intensidade de Animações -->
                         <div class="form-group">
-                            <label style="font-size: 0.82rem; font-weight: bold; display: block; margin-bottom: 6px; color: #fff;">🎬 Intensidade de Animação</label>
+                            <label style="font-size: 0.82rem; font-weight: bold; display: block; margin-bottom: 6px; color: #fff;">🎬 Velocidade das Animações</label>
                             <select id="config-animation-intensity" class="form-control" style="background: var(--card-bg-secondary); color: #fff; border: 1px solid var(--border-color); border-radius: 10px; width: 100%; height: 42px; padding: 0 12px; cursor: pointer;" onchange="applyAnimationIntensity(this.value)">
-                                <option value="disabled">Desativadas (Sem transições)</option>
-                                <option value="gentle">Suaves (Relaxantes e fluídas)</option>
-                                <option value="normal" selected>Normais (Padrão de Sistema)</option>
-                                <option value="snappy">Avançadas (Respostas ágeis)</option>
+                                <option value="disabled">Desativadas (Sem efeitos)</option>
+                                <option value="gentle">Suaves (Mais tranquilas)</option>
+                                <option value="normal" selected>Normais (Padrão)</option>
+                                <option value="snappy">Rápidas (Respostas ágeis)</option>
                             </select>
                         </div>
 
@@ -8169,16 +8169,16 @@ CREATE TRIGGER on_synapse_user_signed_up
                         <div style="display: flex; align-items: center; gap: 8px; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 8px;">
                             <span style="font-size: 1.1rem;">📱</span>
                             <div>
-                                <h4 style="font-size: 0.88rem; font-weight: 700; color: #fff; margin: 0;">Dimensões & Layout do Sistema</h4>
-                                <span style="font-size: 0.68rem; color: var(--text-muted);">Ícones globais, estilo das telas de ajuste e densidade de margens</span>
+                                <h4 style="font-size: 0.88rem; font-weight: 700; color: #fff; margin: 0;">Tamanhos e Organização da Tela</h4>
+                                <span style="font-size: 0.68rem; color: var(--text-muted);">Tamanho dos ícones, formato dos ajustes e espaçamento</span>
                             </div>
                         </div>
 
                         <!-- Tamanho dos Ícones -->
                         <div class="form-group" style="margin: 0;">
-                            <label style="font-size: 0.80rem; font-weight: 600; display: block; margin-bottom: 6px; color: #fff;">🔘 Dimensão dos Ícones Globais</label>
+                            <label style="font-size: 0.80rem; font-weight: 600; display: block; margin-bottom: 6px; color: #fff;">🔘 Tamanho dos Ícones</label>
                             <select id="config-icon-size" class="form-control" style="background: var(--card-bg-secondary); color: #fff; border: 1px solid var(--border-color); border-radius: 10px; width: 100%; height: 42px; padding: 0 12px; cursor: pointer;" onchange="applyIconSize(this.value)">
-                                <option value="small">Pequenos (Foco em dados)</option>
+                                <option value="small">Pequenos (Foco em textos)</option>
                                 <option value="medium" selected>Médios (Padrão)</option>
                                 <option value="large">Grandes (Toque facilitado)</option>
                             </select>
@@ -8186,72 +8186,72 @@ CREATE TRIGGER on_synapse_user_signed_up
 
                         <!-- Estilo do Layout dos Ajustes -->
                         <div class="form-group" style="margin: 0;">
-                            <label style="font-size: 0.80rem; font-weight: 600; display: block; margin-bottom: 6px; color: #fff;">⚙️ Estilo Visual das Configurações</label>
+                            <label style="font-size: 0.80rem; font-weight: 600; display: block; margin-bottom: 6px; color: #fff;">⚙️ Formato da Lista de Ajustes</label>
                             <select id="config-settings-layout-style" class="form-control" style="background: var(--card-bg-secondary); color: #fff; border: 1px solid var(--border-color); border-radius: 10px; width: 100%; height: 42px; padding: 0 12px; cursor: pointer;" onchange="applySettingsLayoutStyle(this.value, true)">
-                                <option value="cards" selected>Lista de Cards (Padrão)</option>
-                                <option value="grid">Grade de Cards (Compacto)</option>
-                                <option value="compact">Lista Ultra Clean (Minimalista)</option>
+                                <option value="cards" selected>Lista de Cartões (Padrão)</option>
+                                <option value="grid">Grade de Cartões (Compacto)</option>
+                                <option value="compact">Lista Simples (Minimalista)</option>
                             </select>
                         </div>
 
-                        <!-- Interface Density -->
+                        <!-- Densidade da Tela -->
                         <div class="form-group" style="margin: 0;">
-                            <label style="font-size: 0.80rem; font-weight: 600; display: block; margin-bottom: 6px; color: #fff;">📱 Densidade de Tela & Margens</label>
+                            <label style="font-size: 0.80rem; font-weight: 600; display: block; margin-bottom: 6px; color: #fff;">📱 Espaçamento da Tela e Margens</label>
                             <select id="config-interface-density" class="form-control" style="background: var(--card-bg-secondary); color: #fff; border: 1px solid var(--border-color); border-radius: 10px; width: 100%; height: 42px; padding: 0 12px; cursor: pointer;" onchange="applyInterfaceDensity(this.value)">
-                                <option value="compact">Modo Compacto (Mais denso)</option>
-                                <option value="normal" selected>Modo Normal (Padrão balanceado)</option>
-                                <option value="spacious">Modo Espaçoso (Visual limpo)</option>
+                                <option value="compact">Modo Compacto (Mais informações na tela)</option>
+                                <option value="normal" selected>Modo Normal (Padrão equilibrado)</option>
+                                <option value="spacious">Modo Espaçoso (Visual mais leve)</option>
                             </select>
                         </div>
                     </div>
 
-                    <!-- GRUPO: GEOMETRIA E ESTILO DOS CARDS -->
+                    <!-- GRUPO: GEOMETRIA E ESTILO DOS CARTÕES -->
                     <div class="supabase-card" style="text-align: left; background: rgba(255,255,255,0.015); border: 1px solid var(--border-color); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 14px;">
                         <div style="display: flex; align-items: center; gap: 8px; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 8px;">
                             <span style="font-size: 1.1rem;">📦</span>
                             <div>
-                                <h4 style="font-size: 0.88rem; font-weight: 700; color: #fff; margin: 0;">Geometria & Sombras dos Cards</h4>
-                                <span style="font-size: 0.68rem; color: var(--text-muted);">Bordas, curvaturas, elevações e padding interno</span>
+                                <h4 style="font-size: 0.88rem; font-weight: 700; color: #fff; margin: 0;">Formato e Sombras dos Cartões</h4>
+                                <span style="font-size: 0.68rem; color: var(--text-muted);">Bordas, arredondamento, sombras e espaço interno</span>
                             </div>
                         </div>
 
                         <div class="form-group" style="margin: 0;">
-                            <label style="font-size: 0.80rem; font-weight: 600; display: block; margin-bottom: 6px; color: #fff;">Arredondamento dos Elementos</label>
+                            <label style="font-size: 0.80rem; font-weight: 600; display: block; margin-bottom: 6px; color: #fff;">Arredondamento das Bordas</label>
                             <select id="config-border-radius-v2" class="form-control" style="background: var(--card-bg-secondary); color: #fff; border: 1px solid var(--border-color); border-radius: 10px; width: 100%; height: 42px; padding: 0 12px; cursor: pointer;" onchange="applyBordersStyle(this.value)">
-                                <option value="sharp">Retilíneo & Terminal (0px)</option>
+                                <option value="sharp">Cantos Retos (0px)</option>
                                 <option value="minimalist">Suave Compacto (8px)</option>
                                 <option value="rounded" selected>Moderno Curvado (14px)</option>
-                                <option value="capsule">Estilo Cápsula Orgânica (24px)</option>
+                                <option value="capsule">Bem Arredondado (24px)</option>
                             </select>
                         </div>
                         
                         <div class="form-group" style="margin: 0;">
-                            <label style="font-size: 0.80rem; font-weight: 600; display: block; margin-bottom: 6px; color: #fff;">Profundidade & Intensidade de Sombra</label>
+                            <label style="font-size: 0.80rem; font-weight: 600; display: block; margin-bottom: 6px; color: #fff;">Intensidade das Sombras</label>
                             <select id="config-card-shadow" class="form-control" style="background: var(--card-bg-secondary); color: #fff; border: 1px solid var(--border-color); border-radius: 10px; width: 100%; height: 42px; padding: 0 12px; cursor: pointer;" onchange="applyCardShadow(this.value)">
-                                <option value="none">Nenhuma (Plana / Minimalista)</option>
-                                <option value="subtle" selected>Sutil (Efeito flutuante leve)</option>
-                                <option value="medium">Média (Sombra Material M3)</option>
-                                <option value="glow">Destaque Glow (Aura iluminada neon)</option>
+                                <option value="none">Nenhuma (Visual plano)</option>
+                                <option value="subtle" selected>Sutil (Leve destaque)</option>
+                                <option value="medium">Média (Sombra padrão)</option>
+                                <option value="glow">Brilho Luminoso (Contorno neon)</option>
                             </select>
                         </div>
 
                         <div class="form-group" style="margin: 0;">
-                            <label style="font-size: 0.80rem; font-weight: 600; display: block; margin-bottom: 6px; color: #fff;">Espaçamento Interno dos Cards (Padding)</label>
+                            <label style="font-size: 0.80rem; font-weight: 600; display: block; margin-bottom: 6px; color: #fff;">Espaço Interno dos Cartões</label>
                             <select id="config-card-padding" class="form-control" style="background: var(--card-bg-secondary); color: #fff; border: 1px solid var(--border-color); border-radius: 10px; width: 100%; height: 42px; padding: 0 12px; cursor: pointer;" onchange="applyCardPadding(this.value)">
-                                <option value="compact">Compacto (Maximiza conteúdo)</option>
-                                <option value="normal" selected>Normal (Material Design 3)</option>
-                                <option value="spacious">Espaçoso (Visualização limpa)</option>
+                                <option value="compact">Compacto (Aproveita mais espaço)</option>
+                                <option value="normal" selected>Normal (Padrão)</option>
+                                <option value="spacious">Espaçoso (Visualização mais aberta)</option>
                             </select>
                         </div>
                     </div>
 
-                    <!-- GRUPO: TRANSPARÊNCIA, BLUR E EFEITOS 3D -->
+                    <!-- GRUPO: TRANSPARÊNCIA, DESFOQUE E DESTAQUE -->
                     <div class="supabase-card" style="text-align: left; background: rgba(255,255,255,0.015); border: 1px solid var(--border-color); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 14px;">
                         <div style="display: flex; align-items: center; gap: 8px; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 8px;">
                             <span style="font-size: 1.1rem;">✨</span>
                             <div>
-                                <h4 style="font-size: 0.88rem; font-weight: 700; color: #fff; margin: 0;">Transparência & Profundidade 3D</h4>
-                                <span style="font-size: 0.68rem; color: var(--text-muted);">Vidro fosco, desfoque de camadas e elevação hover</span>
+                                <h4 style="font-size: 0.88rem; font-weight: 700; color: #fff; margin: 0;">Transparência e Destaque Visual</h4>
+                                <span style="font-size: 0.68rem; color: var(--text-muted);">Efeito translúcido, desfoque do fundo e destaque ao tocar</span>
                             </div>
                         </div>
 
@@ -8259,25 +8259,25 @@ CREATE TRIGGER on_synapse_user_signed_up
                         <div style="display: flex; justify-content: space-between; align-items: center; cursor: pointer; padding: 11px 14px; border-radius: 12px; background: rgba(0,0,0,0.18); border: 1px solid rgba(255,255,255,0.04); transition: all 0.2s;" onclick="toggleTransparency()">
                             <div style="text-align: left; display: flex; flex-direction: column; gap: 2px;">
                                 <span style="font-weight: 600; font-size: 0.82rem; color: #fff;">Transparência nos Painéis</span>
-                                <span style="color: var(--text-muted); font-size: 0.70rem;">Torna as janelas e cards levemente translúcidos</span>
+                                <span style="color: var(--text-muted); font-size: 0.70rem;">Deixa as janelas e cartões levemente transparentes</span>
                             </div>
                             <div class="toggle-switch" id="transparency-switch"></div>
                         </div>
 
-                        <!-- Blur Slider -->
+                        <!-- Desfoque Slider -->
                         <div class="form-group" style="margin: 0;">
-                            <label style="font-size: 0.80rem; font-weight: 600; display: block; margin-bottom: 6px; color: #fff;">✨ Desfoque de Fundo (Backdrop Blur)</label>
+                            <label style="font-size: 0.80rem; font-weight: 600; display: block; margin-bottom: 6px; color: #fff;">✨ Desfoque do Fundo</label>
                             <div style="display: flex; align-items: center; gap: 12px; background: rgba(0,0,0,0.18); border: 1px solid rgba(255,255,255,0.04); padding: 10px 12px; border-radius: 12px;">
                                 <input type="range" id="config-blur-depth" min="0" max="20" step="1" value="0" style="flex: 1; accent-color: var(--primary, #38bdf8); cursor: pointer; height: 6px; border-radius: 3px; outline: none; background: #334155;" oninput="applyBlurDepth(this.value)">
                                 <span id="config-blur-depth-val" style="font-size: 0.82rem; color: var(--primary, #38bdf8); font-family: monospace; font-weight: bold; min-width: 45px; text-align: right;">0px</span>
                             </div>
                         </div>
 
-                        <!-- Profundidade Hover -->
+                        <!-- Destaque ao Passar / Tocar -->
                         <div style="display: flex; justify-content: space-between; align-items: center; cursor: pointer; padding: 11px 14px; border-radius: 12px; background: rgba(0,0,0,0.18); border: 1px solid rgba(255,255,255,0.04); transition: all 0.2s;" onclick="toggleVisualDepth()">
                             <div style="text-align: left; display: flex; flex-direction: column; gap: 2px;">
-                                <span style="font-weight: 600; font-size: 0.82rem; color: #fff;">Efeito de Profundidade Hover (3D Stack)</span>
-                                <span style="color: var(--text-muted); font-size: 0.70rem;">Cards elevam levemente ao passar o ponteiro</span>
+                                <span style="font-weight: 600; font-size: 0.82rem; color: #fff;">Destaque ao Passar ou Tocar</span>
+                                <span style="color: var(--text-muted); font-size: 0.70rem;">Os cartões se elevam levemente ao passar o ponteiro ou tocar</span>
                             </div>
                             <div class="toggle-switch" id="visual-depth-switch"></div>
                         </div>
@@ -8319,7 +8319,7 @@ CREATE TRIGGER on_synapse_user_signed_up
 
                 <!-- Footer Informativo -->
                 <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color); border-radius: 14px; padding: 14px; font-size: 0.8rem; color: var(--text-muted); text-align: left; line-height: 1.4; margin-bottom: 24px;">
-                    💡 <b>Consistência Estética:</b> Os estilos operam de forma transparente em todas as telas, guias de comando, caixas de diálogo, notificações de sistema (toasts) e logs de terminal!
+                    💡 <b>Visual Uniforme:</b> Os estilos escolhidos valem para todas as telas, menus, janelas e avisos do aplicativo!
                 </div>
 
                 <button id="btn-save-appearance" onclick="saveConfigurationWithFeedback()" disabled>
@@ -8462,7 +8462,7 @@ CREATE TRIGGER on_synapse_user_signed_up
 
                             <div class="form-group" style="display: flex; gap: 10px; margin-bottom: 4px;">
                                 <div style="flex: 1;">
-                                    <label style="font-size: 0.85rem; font-weight: bold; display: block; margin-bottom: 8px; text-align: left; color: #fff;">Endpoint URL</label>
+                                    <label style="font-size: 0.85rem; font-weight: bold; display: block; margin-bottom: 8px; text-align: left; color: #fff;">Endereço da API (URL)</label>
                                     <input type="text" id="tg-base-url" class="form-control" style="border-radius: 10px; background: var(--card-bg-secondary, #0d0d11); border: 1px solid var(--border-color); color: #fff;" value="https://generativelanguage.googleapis.com/" oninput="syncTelegramBaseUrlFromInput(this.value)">
                                 </div>
                                 <div style="width: 38%; min-width: 150px;">
@@ -8639,7 +8639,7 @@ CREATE TRIGGER on_synapse_user_signed_up
                                 <input type="text" class="form-control password-masked" style="border-radius: 10px; background: var(--card-bg-secondary, #0d0d11); border: 1px solid var(--border-color);" placeholder="Ex: sk-proj-..." disabled autocomplete="off">
                             </div>
                             <div class="form-group">
-                                <label style="font-size: 0.85rem; font-weight: bold; display: block; margin-bottom: 6px; color: #fff;">Endpoint URL</label>
+                                <label style="font-size: 0.85rem; font-weight: bold; display: block; margin-bottom: 6px; color: #fff;">Endereço da API (URL)</label>
                                 <input type="text" class="form-control" style="border-radius: 10px; background: var(--card-bg-secondary, #0d0d11); border: 1px solid var(--border-color);" placeholder="Ex: https://api.exemplo.com/v1" disabled>
                             </div>
                         </div>
@@ -8750,7 +8750,7 @@ CREATE TRIGGER on_synapse_user_signed_up
                         googledrive: { title: "📁 Google Drive", desc: "Sincronize arquivos, backups e históricos diretamente no seu Drive" },
                         openai: { title: "🌐 OpenAI Portal", desc: "Gerencie chaves, quotas e chamadas de modelos GPT isoladamente" },
                         gemini: { title: "♊ Gemini Portal", desc: "Gerencie chaves, quotas e chamadas de modelos Gemini isoladamente" },
-                        customapi: { title: "💻 Custom API REST Client", desc: "Sincronize eventos de dados enviando payloads para qualquer endpoint REST" }
+                        customapi: { title: "💻 Custom API REST Client", desc: "Sincronize eventos de dados enviando payloads para qualquer serviço REST" }
                     };
 
                     const INTEGRATIONS_LIST = [
@@ -9229,7 +9229,7 @@ CREATE TRIGGER on_synapse_user_signed_up
                                         <span id="provider-sync-title">Catálogo Oficial Groq Cloud</span>
                                         <span id="provider-sync-badge" class="provider-sync-badge">🟢 Sincronizado</span>
                                     </div>
-                                    <span id="provider-sync-status-desc" style="font-size: 0.74rem; color: var(--text-muted);">Inferência ultrarrápida em tempo real com LPUs</span>
+                                    <span id="provider-sync-status-desc" style="font-size: 0.74rem; color: var(--text-muted);">Respostas rápidas em tempo real</span>
                                 </div>
                             </div>
                             
@@ -9258,7 +9258,7 @@ CREATE TRIGGER on_synapse_user_signed_up
                 </div>
 
                 <div class="form-group" style="margin-bottom: 24px;">
-                    <label>Prompt de Sistema do Bot</label>
+                    <label>Instruções de Comportamento da IA</label>
                     <textarea id="system-prompt" class="form-control" rows="3">Você é uma Inteligência Artificial direta e precisa. Responda sucintamente como um aplicativo nativo faria.</textarea>
                 </div>
 
@@ -9379,7 +9379,7 @@ WITH CHECK (true);</code>
                     
                     <!-- Configuração 1: Velocidade de Voz -->
                     <div class="form-group">
-                        <label style="font-size: 0.85rem; font-weight: bold; display: block; margin-bottom: 6px; color: #fff;" data-i18n="speech_rate_lbl">⚡ Velocidade de Leitura por Voz (TTS)</label>
+                        <label style="font-size: 0.85rem; font-weight: bold; display: block; margin-bottom: 6px; color: #fff;" data-i18n="speech_rate_lbl">⚡ Velocidade de Leitura por Voz</label>
                         <div style="display: flex; align-items: center; gap: 12px;">
                             <input type="range" id="speech-rate" min="0.5" max="2.0" step="0.1" value="1.0" style="flex: 1; accent-color: var(--primary); cursor: pointer;" oninput="document.getElementById('speech-rate-val').innerText = this.value + 'x';">
                             <span id="speech-rate-val" style="font-size: 0.85rem; color: var(--text-muted); font-family: monospace; min-width: 40px; text-align: right;">1.0x</span>
@@ -9421,14 +9421,14 @@ WITH CHECK (true);</code>
                         <div id="synapse-voice-engine-card" style="margin-top: 10px; padding: 12px; border-radius: 12px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 8px;">
                             <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
                                 <span style="font-size: 0.76rem; font-weight: 700; color: #fff;">🧠 Motor Neural Próprio Synapse</span>
-                                <span id="synapse-voice-engine-badge" style="font-size: 0.68rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: rgba(16, 185, 129, 0.14); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35);">⚡ Neural HD Instantâneo</span>
+                                <span id="synapse-voice-engine-badge" style="font-size: 0.68rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: rgba(16, 185, 129, 0.14); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35);">⚡ Voz Natural Instantânea</span>
                             </div>
                             <div id="synapse-voice-engine-detail" style="font-size: 0.69rem; color: var(--text-muted); line-height: 1.35;">
-                                Síntese neural humana instantânea em nuvem (&lt;1s), com pacote offline opcional para uso sem internet.
+                                Geração rápida de voz natural pela internet, com opção de baixar para usar sem conexão.
                             </div>
                             <div id="synapse-voice-dl-progress-wrap" style="display: none; flex-direction: column; gap: 4px;">
                                 <div style="display: flex; justify-content: space-between; font-size: 0.68rem; color: var(--primary); font-weight: 600;">
-                                    <span id="synapse-voice-dl-label">Preparando pacote neural...</span>
+                                    <span id="synapse-voice-dl-label">Preparando pacote de voz...</span>
                                     <span id="synapse-voice-dl-pct">0%</span>
                                 </div>
                                 <div style="width: 100%; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden;">
@@ -9437,16 +9437,16 @@ WITH CHECK (true);</code>
                             </div>
                             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                                 <button type="button" id="btn-preload-synapse-voice" onclick="preloadSelectedSynapseVoice(); playSynthSound('click');" style="flex: 1; min-width: 140px; height: 34px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.04); color: #fff; font-size: 0.72rem; font-weight: 600; cursor: pointer;">
-                                    📥 Baixar Voz Offline
+                                    📥 Baixar Voz para Uso Sem Internet
                                 </button>
                                 <button type="button" id="btn-clear-synapse-voices" onclick="clearSynapseVoiceCache(); playSynthSound('click');" style="height: 34px; padding: 0 12px; border-radius: 9px; border: 1px solid rgba(239,68,68,0.3); background: rgba(239,68,68,0.08); color: #fca5a5; font-size: 0.72rem; font-weight: 600; cursor: pointer;">
-                                    🗑️ Limpar Cache
+                                    🗑️ Limpar Vozes Baixadas
                                 </button>
                             </div>
                             <div class="theme-toggle" style="padding: 9px 10px; border-radius: 10px; background: rgba(255,255,255,0.015); border: 1px dashed var(--border-color); display: flex; justify-content: space-between; align-items: center; cursor: pointer; margin-top: 2px;" onclick="toggleSystemTtsFallback()">
                                 <div style="text-align: left; display: flex; flex-direction: column; gap: 1px; padding-right: 8px;">
-                                    <span style="font-weight: 600; display: block; font-size: 0.74rem; color: #fff;">Fallback de emergência do Android</span>
-                                    <span style="color: var(--text-muted); font-size: 0.65rem;">Desativado por padrão (só usa voz do aparelho se você permitir e estiver sem rede)</span>
+                                    <span style="font-weight: 600; display: block; font-size: 0.74rem; color: #fff;">Usar voz do aparelho se ficar sem internet</span>
+                                    <span style="color: var(--text-muted); font-size: 0.65rem;">Desativado por padrão (só usa a voz do celular se você permitir e estiver sem conexão)</span>
                                 </div>
                                 <div class="toggle-switch" id="allow-system-tts-switch"></div>
                             </div>
@@ -9464,22 +9464,22 @@ WITH CHECK (true);</code>
                         </select>
                     </div>
 
-                    <!-- Configuração 4: Vibração e Haptics -->
+                    <!-- Configuração 4: Vibração ao Tocar -->
                     <div class="theme-toggle" style="padding: 12px; border-radius: 12px; background: rgba(255,255,255,0.02); border: 1px dashed var(--border-color); display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="toggleHaptics()">
                         <div style="text-align: left; display: flex; flex-direction: column; gap: 2px;">
-                            <span style="font-weight: 600; display: block; font-size: 0.85rem; color: #fff;">Resposta Vibratória (Háptica)</span>
-                            <span style="color: var(--text-muted); font-size: 0.7rem;">Vibrar levemente ao tocar botões nativos</span>
+                            <span style="font-weight: 600; display: block; font-size: 0.85rem; color: #fff;">Vibração ao Tocar</span>
+                            <span style="color: var(--text-muted); font-size: 0.7rem;">Vibrar levemente ao tocar nos botões</span>
                         </div>
                         <div class="toggle-switch on" id="haptic-switch"></div>
                     </div>
 
                     <!-- Configuração: Intensidade de Vibração -->
                     <div class="form-group" style="margin-top: 4px;">
-                        <label style="font-size: 0.85rem; font-weight: bold; display: block; margin-bottom: 6px; color: #fff;">📳 Intensidade da Resposta Vibratória</label>
+                        <label style="font-size: 0.85rem; font-weight: bold; display: block; margin-bottom: 6px; color: #fff;">📳 Força da Vibração</label>
                         <select id="haptic-intensity" class="form-control" style="background: rgba(255,255,255,0.03); color: #fff; border: 1px solid var(--border-color); border-radius: 10px; width: 100%; height: 42px; padding: 0 12px; cursor: pointer;" onchange="changeHapticIntensity(this.value); saveConfiguration();">
-                            <option value="weak">Fraca (8ms)</option>
-                            <option value="medium" selected>Média (15ms - Padrão)</option>
-                            <option value="strong">Forte (35ms)</option>
+                            <option value="weak">Fraca</option>
+                            <option value="medium" selected>Média (Padrão)</option>
+                            <option value="strong">Forte</option>
                         </select>
                     </div>
 
@@ -9487,7 +9487,7 @@ WITH CHECK (true);</code>
                     <div class="theme-toggle" style="padding: 12px; border-radius: 12px; background: rgba(255,255,255,0.02); border: 1px dashed var(--border-color); display: flex; justify-content: space-between; align-items: center; margin-top: 4px; cursor: pointer;" onclick="toggleTransitions()">
                         <div style="text-align: left; display: flex; flex-direction: column; gap: 2px;">
                             <span style="font-weight: 600; display: block; font-size: 0.85rem; color: #fff;">Efeitos de Transição Visual</span>
-                            <span style="color: var(--text-muted); font-size: 0.7rem;">Suavizar alterações de telas e menus</span>
+                            <span style="color: var(--text-muted); font-size: 0.7rem;">Suavizar mudanças de telas e menus</span>
                         </div>
                         <div class="toggle-switch on" id="transitions-switch"></div>
                     </div>
@@ -9495,8 +9495,8 @@ WITH CHECK (true);</code>
                     <!-- Configuração: Reduzir Movimento -->
                     <div class="theme-toggle" style="padding: 12px; border-radius: 12px; background: rgba(255,255,255,0.02); border: 1px dashed var(--border-color); display: flex; justify-content: space-between; align-items: center; margin-top: 4px; cursor: pointer;" onclick="toggleReduceMotion()">
                         <div style="text-align: left; display: flex; flex-direction: column; gap: 2px;">
-                            <span style="font-weight: 600; display: block; font-size: 0.85rem; color: #fff;">🌀 Reduzir Movimento (Passivo)</span>
-                            <span style="color: var(--text-muted); font-size: 0.7rem;">Desativa transições complexas e animações pulsantes</span>
+                            <span style="font-weight: 600; display: block; font-size: 0.85rem; color: #fff;">🌀 Reduzir Movimento</span>
+                            <span style="color: var(--text-muted); font-size: 0.7rem;">Desativa animações intensas para maior conforto visual</span>
                         </div>
                         <div class="toggle-switch" id="reduce-motion-switch"></div>
                     </div>
@@ -9513,7 +9513,7 @@ WITH CHECK (true);</code>
                     <!-- Configuração: Leitor de Tela Interno / Narração Assistida -->
                     <div class="theme-toggle" style="padding: 12px; border-radius: 12px; background: rgba(255,255,255,0.02); border: 1px dashed var(--border-color); display: flex; justify-content: space-between; align-items: center; margin-top: 4px; cursor: pointer;" onclick="toggleReadHoverAssist()">
                         <div style="text-align: left; display: flex; flex-direction: column; gap: 2px;">
-                            <span style="font-weight: 600; display: block; font-size: 0.85rem; color: #fff;">🗣️ Narração ao Passar Mouse (TTS)</span>
+                            <span style="font-weight: 600; display: block; font-size: 0.85rem; color: #fff;">🗣️ Ler Opções em Voz Alta</span>
                             <span style="color: var(--text-muted); font-size: 0.7rem;">Lê em voz alta as opções e menus destacados</span>
                         </div>
                         <div class="toggle-switch" id="read-hover-switch"></div>
@@ -9650,7 +9650,7 @@ WITH CHECK (true);</code>
                         <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.04);">
                             <div style="display: flex; flex-direction: column; gap: 2px;">
                                 <span style="font-size: 0.8rem; font-weight: bold; color: #f1f5f9;">Estado da Sessão</span>
-                                <span style="font-size: 0.7rem; color: var(--text-muted);">Validade do token atual</span>
+                                <span style="font-size: 0.7rem; color: var(--text-muted);">Situação do seu acesso atual</span>
                             </div>
                             <span id="security-session-state" style="font-size: 0.75rem; font-weight: 700; color: #ef4444; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); padding: 3px 8px; border-radius: 6px; text-transform: uppercase;">Inativa</span>
                         </div>
@@ -9659,15 +9659,15 @@ WITH CHECK (true);</code>
                         <div style="display: flex; align-items: center; gap: 10px; background: rgba(16, 185, 129, 0.03); border: 1px solid rgba(16, 185, 129, 0.12); border-radius: 12px; padding: 10px; margin-top: 4px; box-sizing: border-box;">
                             <span style="font-size: 1.1rem; flex-shrink: 0;">🔒</span>
                             <div style="display: flex; flex-direction: column; gap: 2px; text-align: left; min-width: 0;">
-                                <span style="font-size: 0.78rem; font-weight: 700; color: #34d399;">Conexão Criptografada SSL</span>
-                                <span style="font-size: 0.68rem; color: #a7f3d0; opacity: 0.8; line-height: 1.3;">Seus dados de sessão e mensagens utilizam HTTPS com criptografia ponta-a-ponta e segurança RLS.</span>
+                                <span style="font-size: 0.78rem; font-weight: 700; color: #34d399;">Conexão Segura e Protegida</span>
+                                <span style="font-size: 0.68rem; color: #a7f3d0; opacity: 0.8; line-height: 1.3;">Seus dados e mensagens trafegam de forma criptografada e protegida na sua conta.</span>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- ATALHO PARA CENTRAL DE CONTAS (MENU EXCLUSIVO NAS CONFIGURAÇÕES) -->
-                <div class="supabase-card" id="account-hub-shortcut-card" style="margin-bottom: 24px; text-align: left; padding: 18px; border: 1px solid var(--border-color); background: var(--card-bg-primary, #070709);">
+                <!-- ATALHO PARA CENTRAL DE CONTAS (EXCLUSIVO DO ADMINISTRADOR) -->
+                <div class="supabase-card" id="account-hub-shortcut-card" style="display: none; margin-bottom: 24px; text-align: left; padding: 18px; border: 1px solid var(--border-color); background: var(--card-bg-primary, #070709);">
                     <div class="supabase-card-header" style="margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
                         <span class="supabase-card-title">🔗 Central de Contas (SSO)</span>
                         <span style="font-size: 0.65rem; font-weight: 800; color: #c4b5fd; background: rgba(139, 92, 246, 0.16); border: 1px solid rgba(139, 92, 246, 0.3); padding: 3px 8px; border-radius: 999px; text-transform: uppercase;">Menu Exclusivo</span>
@@ -9807,10 +9807,10 @@ WITH CHECK (true);</code>
                 
                 <div class="section-header" style="text-align: left; margin-bottom: 16px;">
                     <h2 style="font-size: 1.35rem; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 8px;">
-                        🛠️ Avançado & Infraestrutura
+                        🛠️ Ajustes Avançados
                     </h2>
                     <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; line-height: 1.3;">
-                        Gerencie conexões técnicas, cache do sistema e ferramentas de diagnóstico.
+                        Gerencie a memória temporária, atualizações e instalação do aplicativo no aparelho.
                     </p>
                 </div>
 
@@ -9829,8 +9829,8 @@ WITH CHECK (true);</code>
                         </div>
                     </div>
 
-                    <!-- Card Terminal -->
-                    <div class="config-index-item" onclick="switchTab('tab-logs')" style="margin-bottom: 0; background: var(--card-bg-primary, #070709); border: 1px solid var(--border-color); border-radius: 14px; padding: 14px; cursor: pointer; transition: 0.2s;">
+                    <!-- Card Terminal (restrito ao administrador) -->
+                    <div id="adv-card-terminal" class="config-index-item" onclick="switchTab('tab-logs')" style="display: none; margin-bottom: 0; background: var(--card-bg-primary, #070709); border: 1px solid var(--border-color); border-radius: 14px; padding: 14px; cursor: pointer; transition: 0.2s;">
                         <div style="display: flex; align-items: center; gap: 12px;">
                             <div style="display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 10px; background: rgba(59, 130, 246, 0.12); flex-shrink: 0;">
                                 <span style="font-size: 1.2rem;">💻</span>
@@ -9843,41 +9843,41 @@ WITH CHECK (true);</code>
                     </div>
                 </div>
 
-                <!-- Painel 1: Cache, Armazenamento Local e Performance -->
+                <!-- Painel 1: Memória Temporária e Instalação no Aparelho -->
                 <div class="supabase-card" style="margin-bottom: 18px; text-align: left; background: var(--card-bg-primary, #070709); border: 1px solid var(--border-color); border-radius: 16px; padding: 16px;">
                     <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px;">
                         <span style="font-size: 1.15rem;">⚡</span>
                         <div style="display: flex; flex-direction: column; gap: 2px;">
-                            <h3 style="font-size: 0.95rem; font-weight: 700; color: #fff; margin: 0;">Cache & Armazenamento</h3>
-                            <p style="font-size: 0.72rem; color: var(--text-muted); margin: 0;">Gerencie cache local, service workers e sincronização em tempo real</p>
+                            <h3 style="font-size: 0.95rem; font-weight: 700; color: #fff; margin: 0;">Armazenamento e Atualização</h3>
+                            <p style="font-size: 0.72rem; color: var(--text-muted); margin: 0;">Gerencie a memória temporária, atualizações em segundo plano e sincronização</p>
                         </div>
                     </div>
 
                     <div style="display: flex; flex-direction: column; gap: 10px;">
                         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 10px 12px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 10px;">
                             <div style="display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 170px;">
-                                <span style="font-size: 0.82rem; font-weight: 600; color: #fff;">Limpar Cache da Aplicação</span>
-                                <span style="font-size: 0.7rem; color: var(--text-muted);">Redefine caches locais e força atualização de componentes</span>
+                                <span style="font-size: 0.82rem; font-weight: 600; color: #fff;">Limpar Dados Temporários</span>
+                                <span style="font-size: 0.7rem; color: var(--text-muted);">Remove arquivos temporários salvos e busca a versão mais nova do aplicativo</span>
                             </div>
                             <button onclick="forceAppUpdateAndClearCache()" style="background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); color: #fbbf24; border-radius: 8px; padding: 7px 12px; font-size: 0.75rem; font-weight: 700; cursor: pointer; transition: 0.2s; white-space: nowrap;">
-                                🔄 Limpar Cache
+                                🔄 Limpar e Atualizar
                             </button>
                         </div>
 
                         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 10px 12px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 10px;">
                             <div style="display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 170px;">
-                                <span style="font-size: 0.82rem; font-weight: 600; color: #fff;">Instalação PWA</span>
-                                <span style="font-size: 0.7rem; color: var(--text-muted);">Instalar o Synapse como Progressive Web App no dispositivo</span>
+                                <span style="font-size: 0.82rem; font-weight: 600; color: #fff;">Instalar no Aparelho</span>
+                                <span style="font-size: 0.7rem; color: var(--text-muted);">Instalar o Synapse como aplicativo na tela inicial do seu celular ou computador</span>
                             </div>
                             <button onclick="installPWA()" style="background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.35); color: #60a5fa; border-radius: 8px; padding: 7px 12px; font-size: 0.75rem; font-weight: 700; cursor: pointer; transition: 0.2s; white-space: nowrap;">
-                                ⬇️ Instalar PWA
+                                ⬇️ Instalar App
                             </button>
                         </div>
                     </div>
                 </div>
 
-                <!-- Painel 2: APIs Técnicas e Conexões de Rede -->
-                <div class="supabase-card" style="margin-bottom: 18px; text-align: left; background: var(--card-bg-primary, #070709); border: 1px solid var(--border-color); border-radius: 16px; padding: 16px;">
+                <!-- Painel 2: APIs Técnicas e Conexões de Rede (restrito ao administrador) -->
+                <div id="adv-card-network" class="supabase-card" style="display: none; margin-bottom: 18px; text-align: left; background: var(--card-bg-primary, #070709); border: 1px solid var(--border-color); border-radius: 16px; padding: 16px;">
                     <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px;">
                         <span style="font-size: 1.15rem;">🌐</span>
                         <div style="display: flex; flex-direction: column; gap: 2px;">
@@ -9902,8 +9902,8 @@ WITH CHECK (true);</code>
                     </div>
                 </div>
 
-                <!-- Painel 3: Recursos de Desenvolvedor -->
-                <div class="supabase-card" style="margin-bottom: 24px; text-align: left; background: var(--card-bg-primary, #070709); border: 1px solid var(--border-color); border-radius: 16px; padding: 16px;">
+                <!-- Painel 3: Recursos de Desenvolvedor (restrito ao administrador) -->
+                <div id="adv-card-dev" class="supabase-card" style="display: none; margin-bottom: 24px; text-align: left; background: var(--card-bg-primary, #070709); border: 1px solid var(--border-color); border-radius: 16px; padding: 16px;">
                     <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px;">
                         <span style="font-size: 1.15rem;">👨‍💻</span>
                         <div style="display: flex; flex-direction: column; gap: 2px;">
@@ -10813,8 +10813,29 @@ WITH CHECK (true);</code>
             const drawerAdminSection = document.getElementById('drawer-section-admin');
             if (drawerAdminSection) drawerAdminSection.style.display = isAdmin ? '' : 'none';
 
+            const drawerLogsItem = document.getElementById('drawer-item-logs');
+            if (drawerLogsItem) drawerLogsItem.style.display = isAdmin ? '' : 'none';
+
+            const btnTabLogs = document.getElementById('btn-tab-logs');
+            if (btnTabLogs) btnTabLogs.style.display = isAdmin ? '' : 'none';
+
+            const configIndexAccountHub = document.getElementById('config-index-account-hub');
+            if (configIndexAccountHub) configIndexAccountHub.style.display = isAdmin ? '' : 'none';
+
+            const accountHubShortcut = document.getElementById('account-hub-shortcut-card');
+            if (accountHubShortcut) accountHubShortcut.style.display = isAdmin ? '' : 'none';
+
             const advCardSupabase = document.getElementById('adv-card-supabase');
             if (advCardSupabase) advCardSupabase.style.display = isAdmin ? '' : 'none';
+
+            const advCardTerminal = document.getElementById('adv-card-terminal');
+            if (advCardTerminal) advCardTerminal.style.display = isAdmin ? '' : 'none';
+
+            const advCardNetwork = document.getElementById('adv-card-network');
+            if (advCardNetwork) advCardNetwork.style.display = isAdmin ? '' : 'none';
+
+            const advCardDev = document.getElementById('adv-card-dev');
+            if (advCardDev) advCardDev.style.display = isAdmin ? '' : 'none';
 
             const advBtnSupabase = document.getElementById('adv-btn-supabase');
             if (advBtnSupabase) advBtnSupabase.style.display = isAdmin ? 'flex' : 'none';
@@ -10825,7 +10846,7 @@ WITH CHECK (true);</code>
             if (!isAdmin) {
                 if (typeof isAdminActiveSession !== 'undefined') isAdminActiveSession = false;
 
-                ['supabase-url', 'supabase-key', 'supabase-table', 'admin-settings-email', 'admin-settings-pass', 'admin-pin-input'].forEach(id => {
+                ['supabase-url', 'supabase-key', 'supabase-table', 'admin-settings-email', 'admin-settings-pass', 'admin-pin-input', 'cli-input', 'terminal-log-search'].forEach(id => {
                     const el = document.getElementById(id);
                     if (el) el.value = '';
                 });
@@ -10840,14 +10861,29 @@ WITH CHECK (true);</code>
                     }
                 } catch (e) {}
 
-                const dbSubview = document.getElementById('config-subview-database');
-                if (dbSubview && dbSubview.style.display !== 'none') {
-                    dbSubview.style.display = 'none';
-                    if (typeof showConfigIndex === 'function') showConfigIndex();
+                if (typeof logsHistoryBuffer !== 'undefined' && Array.isArray(logsHistoryBuffer)) {
+                    logsHistoryBuffer = [];
                 }
+                if (typeof terminalReqCount !== 'undefined') {
+                    terminalReqCount = 0;
+                }
+                const logsPanel = document.getElementById('logs-panel');
+                if (logsPanel) logsPanel.innerHTML = '';
+                const logCountPill = document.getElementById('terminal-log-count-pill');
+                if (logCountPill) logCountPill.textContent = '0 logs';
+                const statsReqs = document.getElementById('stats-reqs');
+                if (statsReqs) statsReqs.innerText = '0';
+
+                const dbSubview = document.getElementById('config-subview-database');
+                const hubSubview = document.getElementById('config-subview-account-hub');
+                const shouldResetConfigSubview = (dbSubview && dbSubview.style.display !== 'none') || (hubSubview && hubSubview.style.display !== 'none');
+                if (dbSubview && dbSubview.style.display !== 'none') dbSubview.style.display = 'none';
+                if (hubSubview && hubSubview.style.display !== 'none') hubSubview.style.display = 'none';
+                if (shouldResetConfigSubview && typeof showConfigIndex === 'function') showConfigIndex();
 
                 const adminTab = document.getElementById('tab-admin');
-                if (adminTab && adminTab.classList.contains('active')) {
+                const logsTab = document.getElementById('tab-logs');
+                if ((adminTab && adminTab.classList.contains('active')) || (logsTab && logsTab.classList.contains('active'))) {
                     switchTab('tab-chat');
                 }
             } else {
@@ -10866,7 +10902,7 @@ WITH CHECK (true);</code>
         // --- 1. Navegação de Abas Fluida ---
         function switchTab(tabId, options = {}) {
             if (tabId === 'terminal') tabId = 'tab-logs';
-            if (tabId === 'tab-admin' && !isCurrentUserAdmin()) {
+            if ((tabId === 'tab-admin' || tabId === 'tab-logs') && !isCurrentUserAdmin()) {
                 if (typeof showAppToast === 'function') {
                     showAppToast('Acesso restrito à conta administradora.', 'warning');
                 }
@@ -10977,9 +11013,9 @@ WITH CHECK (true);</code>
 
         // --- 1B. Navegação de Sub-Views de Configuração ---
         function openConfigSubView(viewId) {
-            if (viewId === 'database' && !isCurrentUserAdmin()) {
+            if ((viewId === 'database' || viewId === 'account-hub') && !isCurrentUserAdmin()) {
                 if (typeof showAppToast === 'function') {
-                    showAppToast('Configurações de infraestrutura disponíveis apenas para a conta administradora.', 'warning');
+                    showAppToast('Área disponível apenas para a conta administradora.', 'warning');
                 }
                 return;
             }
@@ -11000,7 +11036,7 @@ WITH CHECK (true);</code>
                     updateIntegrationHubStatusBadges();
                 }
             }
-            if (viewId === 'account' || viewId === 'account-hub') {
+            if ((viewId === 'account' || viewId === 'account-hub') && isCurrentUserAdmin()) {
                 if (typeof syncHubPortalConfigInputs === 'function') syncHubPortalConfigInputs();
                 if (typeof renderConnectedAppsList === 'function') renderConnectedAppsList();
                 if (typeof renderOpenedAppsLog === 'function') renderOpenedAppsLog();
@@ -11034,7 +11070,7 @@ WITH CHECK (true);</code>
                 "ajustes_sistema_titulo": "⚙️ Ajustes do Sistema",
                 "ajustes_sistema_subtitle": "Gerencie recursos visuais, inteligência e dados de nuvem",
                 "aparencia_temas": "Aparência",
-                "aparencia_temas_desc": "Modo AMOLED, cores de destaque e customização visual",
+                "aparencia_temas_desc": "Fundo preto absoluto, cores de destaque e personalização visual",
                 "conexao_telegram": "Conexão Bot do Telegram",
                 "conexao_telegram_desc": "Insira o token do BotFather e configure a integração do robô",
                 "menu_notifications_title": "Notificações",
@@ -11050,7 +11086,7 @@ WITH CHECK (true);</code>
                 "central_contas": "Central de Contas",
                 "central_contas_desc": "Apps abertos, credenciais, remover acessos, banir temporariamente e prompts",
                 "menu_advanced_title": "Avançado",
-                "menu_advanced_desc": "Conexões técnicas, cache do sistema e ferramentas avançadas",
+                "menu_advanced_desc": "Memória temporária, atualização e instalação no aparelho",
                 "config_voice_lang_title": "🎤 Voz e Idioma",
                 "config_voice_lang_desc": "Configure o idioma do sistema, o estilo de voz da IA e o tom",
                 "ai_voice_gender_lbl": "👤 Perfil de Voz do Synapse",
@@ -11067,16 +11103,16 @@ WITH CHECK (true);</code>
                 "idioma_selector_desc": "Altere o idioma de toda a interface do aplicativo",
                 "compartilhar_synapse": "Compartilhar Synapse",
                 "compartilhar_synapse_desc": "Envie o aplicativo para amigos, grupos do WhatsApp e outras redes",
-                "baixar_pwa": "⬇️ Baixar / Instalar App (PWA)",
-                "limpar_cache": "🔄 Limpar Cache & Forçar Atualização",
+                "baixar_pwa": "⬇️ Instalar Aplicativo no Aparelho",
+                "limpar_cache": "🔄 Atualizar App e Limpar Memória Temporária",
                 "voltar_ajustes": "⬅️ Voltar para Ajustes",
                 "idiomas_title": "🌐 Idiomas do Sistema",
-                "idiomas_subtitle": "Escolha o idioma de exibição do aplicativo, configurações, botões e controles.",
+                "idiomas_subtitle": "Escolha o idioma de exibição do aplicativo, configurações, botões e menus.",
                 "selecionar_idioma_lbl": "Selecione o idioma do aplicativo",
                 "speech_rate_lbl": "⚡ Velocidade de Leitura por Voz",
                 "speech_pitch_lbl": "🎼 Tom de Voz da Narração",
                 "tts_voice_lbl": "🎙️ Voz Personalizada do Synapse",
-                "tts_voice_desc": "Vozes próprias humanizadas com entonação natural, pausas respiratórias e suporte Neural HD automático.",
+                "tts_voice_desc": "Vozes naturais e humanizadas com entonação fluida e funcionamento rápido.",
                 "test_voice_btn": "Ouvir Amostra da Voz",
                 "chat_font_size_lbl": "🔎 Tamanho do Texto das Conversas",
                 "chat_font_size_small": "Pequeno (Compacto)",
@@ -11144,9 +11180,9 @@ WITH CHECK (true);</code>
                 "menu_notifications_title": "Notifications",
                 "menu_notifications_desc": "Control how you receive system alerts, messages, and security updates",
                 "motor_ai": "Artificial Intelligence",
-                "motor_ai_desc": "Manage API endpoints and credentials for Gemini, OpenAI and Groq",
+                "motor_ai_desc": "Manage AI providers and keys for Gemini, OpenAI, and Groq",
                 "banco_dados": "Database & Cloud",
-                "banco_dados_desc": "Connect your private database using high-security Supabase",
+                "banco_dados_desc": "Cloud storage and backup settings",
                 "voz_acessibilidade": "Accessibility",
                 "voz_acessibilidade_desc": "Tweak TTS narration speed, acoustic pitch, and typography scale",
                 "minha_conta": "Account & Session",
@@ -11177,7 +11213,7 @@ WITH CHECK (true);</code>
                 "limpar_cache": "🔄 Force Update & Flush Local Storage",
                 "voltar_ajustes": "⬅️ Back to Settings",
                 "idiomas_title": "🌐 System Languages (Idioma)",
-                "idiomas_subtitle": "Configure interface tags, labels, and terminal outputs for your workspace.",
+                "idiomas_subtitle": "Configure interface tags and labels for your workspace.",
                 "selecionar_idioma_lbl": "Select workspace lang:",
                 "speech_rate_lbl": "⚡ Voice Reading Speed",
                 "speech_pitch_lbl": "🎼 Narration Pitch Tone",
@@ -11252,7 +11288,7 @@ WITH CHECK (true);</code>
                 "motor_ai": "Inteligencia Artificial",
                 "motor_ai_desc": "Establezca credenciales para Gemini, OpenAI o Groq en el sistema",
                 "banco_dados": "Nube y Bases de Datos",
-                "banco_dados_desc": "Sincronice copias de respaldo mediante un servidor Supabase",
+                "banco_dados_desc": "Sincronice copias de respaldo en la nube",
                 "voz_acessibilidade": "Accesibilidad",
                 "voz_acessibilidade_desc": "Defina la agilidad de los diálogos, modulación de tonos y accesos",
                 "minha_conta": "Cuenta y Sesión",
@@ -15295,10 +15331,10 @@ WITH CHECK (true);</code>
                     addLog("Erro na instalação: " + err.message, "error");
                     if (window.self !== window.top) {
                         showAppToast(currentLanguage === 'pt' ? 
-                            "Atenção: Instalar aplicativos PWA é bloqueado dentro de iframes (como o assistente do AI Studio). Por favor, abra o link de desenvolvimento diretamente em uma nova aba do seu navegador para instalar o app com o novo ícone Synapse!" : 
-                            "Warning: PWA installation is blocked inside iframes. Please open the development URL directly in a new browser tab to install the app with the new Synapse icon!", "warning");
+                            "Atenção: não é possível instalar o aplicativo por dentro desta janela incorporada. Abra o endereço do aplicativo em uma nova aba do navegador para instalar na tela inicial!" : 
+                            "Warning: App installation is blocked inside iframes. Please open the app link directly in a new browser tab to install!", "warning");
                     } else {
-                        showAppToast(currentLanguage === 'pt' ? "Erro na instalação: " + err.message : "Installation error: " + err.message, "error");
+                        showAppToast(currentLanguage === 'pt' ? "Não foi possível concluir a instalação agora. Tente novamente." : "Installation error: " + err.message, "error");
                     }
                 }
                 deferredPrompt = null;
@@ -15307,12 +15343,12 @@ WITH CHECK (true);</code>
                 if (window.self !== window.top) {
                     addLog("PWA: Tentativa de instalação dentro de Iframe detectada.", "warning");
                     showAppToast(currentLanguage === 'pt' ? 
-                        "Bloqueado em iframe! Abra o link do aplicativo diretamente no seu celular ou navegador em aba cheia para poder instalar o PWA." : 
-                        "Blocked in Iframe! Please open the app URL directly in fullscreen or on your mobile device to install the PWA.", "warning");
+                        "Abra o aplicativo diretamente no navegador do seu celular em tela cheia para poder instalá-lo na tela inicial." : 
+                        "Blocked in Iframe! Please open the app URL directly in fullscreen or on your mobile device to install.", "warning");
                 } else {
                     addLog("Tentativa de instalação manual do PWA sem gatilho ativo.", "info");
                     showAppToast(currentLanguage === 'pt' ? 
-                        "Se o botão não funcionar imediato, use o botão de 'Três Pontos' do navegador e selecione 'Instalar Aplicativo/Adicionar à Tela Inicial'." : 
+                        "Para instalar, toque nos três pontinhos do navegador e escolha 'Instalar aplicativo' ou 'Adicionar à tela inicial'." : 
                         "If the button acts unresponsive, use the browser's 'Three Dots' menu and choose 'Install App' or 'Add to Home Screen'.", "info");
                 }
             }
@@ -16017,7 +16053,7 @@ WITH CHECK (true);</code>
                     accentRgb: '168, 85, 247',
                     accentColor: '#a855f7',
                     desc: 'Conexão flexível para Ollama, LM Studio, vLLM ou proxies OpenAI',
-                    statLatency: '⚙️ Endpoint Universal',
+                    statLatency: '⚙️ Conexão Universal',
                     defaultModels: [
                         { id: 'google/gemini-2.5-flash', label: '♊ Gemini 2.5 Flash', isFree: true, url: 'https://openrouter.ai/api/v1/' },
                         { id: 'deepseek-r1', label: '🧠 DeepSeek R1', isFree: true, url: 'https://openrouter.ai/api/v1/' },
@@ -16176,7 +16212,12 @@ WITH CHECK (true);</code>
                         headers: headers
                     });
 
-                    if (!resp.ok) throw new Error(`Falha HTTP ${resp.status}: ${resp.statusText}`);
+                    if (!resp.ok) {
+                        if (isCurrentUserAdmin()) {
+                            addLog(`[Synapse Sync] Falha na consulta (${resp.status}). Usando catálogo local.`, "warning");
+                        }
+                        throw new Error('Catálogo on-line temporariamente indisponível.');
+                    }
                     const data = await resp.json();
                     const remoteList = Array.isArray(data.data) ? data.data : (Array.isArray(data) ? data : []);
 
@@ -16474,7 +16515,7 @@ WITH CHECK (true);</code>
                             customList = arr.map(m => typeof m === 'string' ? m : (m.id || m.name)).filter(Boolean);
                         }
                     } catch (customErr) {
-                        console.warn("[Synapse Custom Online Fetch] Erro ao consultar endpoint de modelos customizados:", customErr);
+                        console.warn("[Synapse Custom Online Fetch] Erro ao consultar catálogo de modelos customizados:", customErr);
                     }
 
                     if (!customList || customList.length === 0) {
@@ -16512,7 +16553,7 @@ WITH CHECK (true);</code>
                 return resultModels;
             } catch (err) {
                 console.error(`[Synapse Sync Error - ${p}]:`, err);
-                if (statusDesc) statusDesc.innerText = `Catálogo local ativo para ${p} (${err.message})`;
+                if (statusDesc) statusDesc.innerText = `Catálogo local ativo para ${p}`;
                 if (!silent) {
                     addLog(`Aviso na sincronização de ${p}: ${err.message}. Usando catálogo local otimizado.`, "warning");
                     showAppToast(`Catálogo local carregado para ${p}`, "info");
@@ -16886,6 +16927,7 @@ WITH CHECK (true);</code>
         }
 
         function addLog(text, type = "info") {
+            if (typeof isCurrentUserAdmin !== 'function' || !isCurrentUserAdmin()) return;
             const container = document.getElementById('logs-panel');
             if(!container) return;
 
@@ -17061,7 +17103,7 @@ WITH CHECK (true);</code>
         async function forceAppUpdateAndClearCache() {
             triggerPulse();
             addLog("Comando de atualização forçada recebido.", "sys");
-            showAppConfirm("Deseja limpar todos os arquivos em cache do navegador para forçar o download da nova versão? (Sua sessão e histórico local serão preservados)", async () => {
+            showAppConfirm("Deseja limpar os arquivos temporários para buscar a versão mais recente do aplicativo? (Suas conversas e dados salvos serão mantidos)", async () => {
                 addLog("Prunando caches de navegador...", "sys");
                 try {
                     if (navigator.serviceWorker) {
@@ -17077,7 +17119,7 @@ WITH CHECK (true);</code>
                         }
                     }
                     addLog("Limpeza executada com sucesso! Redirecionando...", "success");
-                    showAppToast("Caches limpos com sucesso! O aplicativo será recarregado para obter a nova versão.", "success");
+                    showAppToast("Memória temporária limpa! O aplicativo será recarregado com a versão mais recente.", "success");
                     setTimeout(() => {
                         window.location.href = window.location.pathname + '?nocache=' + Date.now();
                     }, 1500);
@@ -22960,7 +23002,9 @@ WITH CHECK (true);</code>
                                 aiReply = data.candidates?.[0]?.content?.parts?.[0]?.text || "Mudo.";
                             } else {
                                 const rawErr = await response.text();
-                                addLog(`[DIAGNÓSTICO - GEMINI] HTTP ${response.status}: ${stripHtmlTagsClean(rawErr).slice(0, 300)}`, "error");
+                                if (isCurrentUserAdmin()) {
+                                    addLog(`[DIAGNÓSTICO - GEMINI] Erro ${response.status}: ${stripHtmlTagsClean(rawErr).slice(0, 300)}`, "error");
+                                }
                                 const friendly = formatFriendlyApiErrorMessage(response.status, rawErr, 'GEMINI', model, true);
                                 aiReply = friendly.text;
                                 isSystemNotice = true;
@@ -22979,20 +23023,15 @@ WITH CHECK (true);</code>
                                 });
                             });
                             
-                            // Diagnóstico de segurança sem expor caracteres da chave na depuração
+                            // Diagnóstico de segurança sem expor chave ou tamanho da chave na depuração
                             const keyDiagnosticLabel = "[OCULTA]";
                             
-                            addLog(`[DIAGNÓSTICO] Provedor Ativo: ${activeApiType}`, "info");
-                            addLog(`[DIAGNÓSTICO] Endpoint Utilizado: ${fetchUrl}`, "info");
-                            addLog(`[DIAGNÓSTICO] Modelo Escolhido: ${model}`, "info");
-                            addLog(`[DIAGNÓSTICO] Chave de API Carregada: SUCESSO ✅`, "success");
-                            
-                            const keyLength = cleanKey.length;
-                            const isSameAsSaved = (cleanKey === (localStorage.getItem('apiKey_' + activeApiType) || '').trim().replace(/^Bearer\s+/i, '').replace(/^["']|["']$/g, '').trim());
-
-                            addLog(`[DIAGNÓSTICO CHAVE - WEB] Tamanho da chave carregada: ${keyLength} caracteres`, "info");
-                            addLog(`[DIAGNÓSTICO CHAVE - WEB] Chave em uso coincide com a salva nas configurações: ${isSameAsSaved ? "SIM ✅" : "NÃO ❌ (Atenção!)"}`, isSameAsSaved ? "success" : "error");
-                            addLog(`[DIAGNÓSTICO CHAVE - WEB] Chave limpa contra cache antigo: Confirmado ✅ (Lida diretamente)`, "success");
+                            if (isCurrentUserAdmin()) {
+                                addLog(`[DIAGNÓSTICO] Provedor Ativo: ${activeApiType}`, "info");
+                                addLog(`[DIAGNÓSTICO] Endpoint Utilizado: ${fetchUrl}`, "info");
+                                addLog(`[DIAGNÓSTICO] Modelo Escolhido: ${model}`, "info");
+                                addLog(`[DIAGNÓSTICO] Chave de API Carregada: SUCESSO ✅`, "success");
+                            }
 
                             const headers = {
                                 'Content-Type': 'application/json',
@@ -23008,15 +23047,16 @@ WITH CHECK (true);</code>
                             }
 
                             const loggedHeaders = { ...headers, Authorization: 'Bearer ' + keyDiagnosticLabel };
-                            addLog(`[DIAGNÓSTICO] Headers Enviados: ${JSON.stringify(loggedHeaders)}`, "sys");
-
                             const reqPayload = {
                                 model: model,
                                 messages: openAiMessages,
                                 temperature: 0.7
                             };
-                            addLog(`[DIAGNÓSTICO] Método HTTP: POST`, "sys");
-                            addLog(`[DIAGNÓSTICO] Corpo enviado: ${JSON.stringify(reqPayload)}`, "sys");
+                            if (isCurrentUserAdmin()) {
+                                addLog(`[DIAGNÓSTICO] Headers Enviados: ${JSON.stringify(loggedHeaders)}`, "sys");
+                                addLog(`[DIAGNÓSTICO] Método: POST`, "sys");
+                                addLog(`[DIAGNÓSTICO] Corpo enviado: ${JSON.stringify(reqPayload)}`, "sys");
+                            }
 
                             let currentMessages = [...openAiMessages];
                             let response = await fetch(fetchUrl, {
@@ -23033,7 +23073,9 @@ WITH CHECK (true);</code>
                             if (!response.ok && response.status === 400) {
                                 const errClone = await response.clone().text();
                                 if (errClone.includes("reduce the length") || errClone.includes("context_length_exceeded") || errClone.includes("tokens")) {
-                                    addLog("[AUTO-RECUPERAÇÃO] Limite de contexto da janela atingido. Compactando histórico para as últimas 2 mensagens e reenviando...", "warning");
+                                    if (isCurrentUserAdmin()) {
+                                        addLog("[AUTO-RECUPERAÇÃO] Limite de contexto da janela atingido. Compactando histórico para as últimas 2 mensagens e reenviando...", "warning");
+                                    }
                                     const compactMessages = [
                                         currentMessages[0],
                                         ...currentMessages.slice(-2)
@@ -23050,15 +23092,21 @@ WITH CHECK (true);</code>
                                 }
                             }
 
-                            addLog(`[DIAGNÓSTICO] Status da Resposta: Código ${response.status} (${response.statusText})`, response.ok ? "success" : "error");
+                            if (isCurrentUserAdmin()) {
+                                addLog(`[DIAGNÓSTICO] Status da Resposta: Código ${response.status} (${response.statusText})`, response.ok ? "success" : "error");
+                            }
                             
                             if (response.ok) {
                                 const data = await response.json();
-                                addLog(`[DIAGNÓSTICO] Resposta Completa: ${JSON.stringify(data)}`, "success");
+                                if (isCurrentUserAdmin()) {
+                                    addLog(`[DIAGNÓSTICO] Resposta Completa: ${JSON.stringify(data)}`, "success");
+                                }
                                 aiReply = data.choices?.[0]?.message?.content || "Mudo.";
                             } else {
                                 const rawErr = await response.text();
-                                addLog(`[DIAGNÓSTICO - ERRO] HTTP ${response.status}: ${stripHtmlTagsClean(rawErr).slice(0, 300)}`, "error");
+                                if (isCurrentUserAdmin()) {
+                                    addLog(`[DIAGNÓSTICO - ERRO] Status ${response.status}: ${stripHtmlTagsClean(rawErr).slice(0, 300)}`, "error");
+                                }
                                 const friendly = formatFriendlyApiErrorMessage(response.status, rawErr, activeApiType, model, true);
                                 aiReply = friendly.text;
                                 isSystemNotice = true;
@@ -23066,7 +23114,9 @@ WITH CHECK (true);</code>
                             }
                         }
                     } catch (e) {
-                        addLog(`[DIAGNÓSTICO - REDE] Falha ao conectar ao provedor ${activeApiType}: ${e.message}`, "error");
+                        if (isCurrentUserAdmin()) {
+                            addLog(`[DIAGNÓSTICO - REDE] Falha ao conectar ao provedor ${activeApiType}: ${e.message}`, "error");
+                        }
                         aiReply = [
                             `🌐 **Não foi possível conectar ao provedor de IA**`,
                             ``,
@@ -23663,7 +23713,7 @@ WITH CHECK (true);</code>
 
         async function fetchWithDownloadProgress(url, onProgress) {
             const response = await fetch(url);
-            if (!response.ok) throw new Error(`HTTP ${response.status} ao baixar pacote de voz`);
+            if (!response.ok) throw new Error('Não foi possível baixar o pacote de voz no momento');
             const total = Number(response.headers.get('Content-Length') || 0);
             if (!response.body) {
                 const buf = await response.arrayBuffer();
@@ -25325,44 +25375,44 @@ WITH CHECK (true);</code>
         const INT_QUESTIONS_TEMPLATES = {
             "Saúde": [
                 "Olá! Seja muito bem-vindo ao Simulador de Entrevistas Synapse IA. Identifiquei que você está pleiteando a vaga de {CARGO} ({NIVEL}) na área de Saúde. Para iniciar, por favor, conte-me qual foi o caso clínico, atendimento ou projeto de saúde mais complexo e gratificante que você conduziu nos últimos meses?",
-                "Excelente. Sendo um profissional {NIVEL} na área da saúde, como você gerencia situações de alta pressão emocional ou emergências clínicas onde decisões rápidas e precisas são de vida ou morte?",
-                "Muito importante. Em relação à ética e humanização: como você estabelece uma relação de confiança com os pacientes (ou equipe) e lida com comunicações difíceis, como diagnósticos graves ou conflitos familiares?",
-                "Entendido. Sob a perspectiva de protocolo e qualidade: quais são as diretrizes de segurança do paciente, melhores práticas clínicas ou inovações de tratamento que você considera indispensáveis para a excelência do seu atendimento?",
+                "Sendo um profissional {NIVEL} na área da saúde, como você gerencia situações de alta pressão emocional ou emergências clínicas onde decisões rápidas e precisas são de vida ou morte?",
+                "Em relação à ética e humanização: como você estabelece uma relação de confiança com os pacientes (ou equipe) e lida com comunicações difíceis, como diagnósticos graves ou conflitos familiares?",
+                "Sob a perspectiva de protocolo e qualidade: quais são as diretrizes de segurança do paciente, melhores práticas clínicas ou inovações de tratamento que você considera indispensáveis para a excelência do seu atendimento?",
                 "Para finalizar: como você se atualiza cientificamente e quais novas metodologias, pesquisas clínicas ou tecnologias em saúde você tem estudado atualmente para aprimorar sua prática?"
             ],
             "Jurídico": [
                 "Olá! Seja muito bem-vindo ao Simulador de Entrevistas Synapse IA. Identifiquei que você está pleiteando a vaga de {CARGO} ({NIVEL}) na área Jurídica. Para iniciar nossa sabatina, por favor, descreva qual foi a estratégia jurídica, parecer ou peça processual de maior impacto que você desenvolveu recentemente?",
-                "Excelente colocação. Como profissional {NIVEL}, como você se prepara para audiências, sustentações orais ou negociações de alto impacto, e como mantém a compostura diante de contra-argumentos agressivos?",
-                "Muito bem. Pensando na parte analítica e ética: de que forma você realiza a gestão de riscos legais preventivos para seus clientes ou organização, mantendo o mais estrito padrão ético e de integridade?",
-                "Compreendido. Em relação à fundamentação: quais são as principais correntes doutrinárias, jurisprudências recentes ou alterações na legislação da sua área de atuação que você considera vitais para o sucesso das suas demandas?",
+                "Como profissional {NIVEL}, como você se prepara para audiências, sustentações orais ou negociações de alto impacto, e como mantém a compostura diante de contra-argumentos agressivos?",
+                "Pensando na parte analítica e ética: de que forma você realiza a gestão de riscos legais preventivos para seus clientes ou organização, mantendo o mais estrito padrão ético e de integridade?",
+                "Em relação à fundamentação: quais são as principais correntes doutrinárias, jurisprudências recentes ou alterações na legislação da sua área de atuação que você considera vitais para o sucesso das suas demandas?",
                 "Para fecharmos: como você acompanha as transformações do ecossistema de direito digital ou novas jurisprudências, e qual curso ou tema do meio jurídico você está estudando neste momento?"
             ],
             "Administração e Negócios": [
                 "Olá! Seja muito bem-vindo ao Simulador de Entrevistas Synapse IA. Identifiquei que você está pleiteando a vaga de {CARGO} ({NIVEL}) na área de Administração e Negócios. Para dar início, por favor, compartilhe qual foi a principal meta de negócios, projeto de eficiência operacional ou reestruturação de processos que você liderou com sucesso nos últimos 12 meses?",
-                "Excelente. Como profissional {NIVEL}, como você lida com a gestão de recursos (financeiros, humanos ou temporais) sob cenários de alta incerteza econômica ou restrição de orçamento?",
-                "Muito bom. Sobre liderança e pessoas: de que maneira você motiva sua equipe para atingir metas audaciosas, resolve conflitos internos e gerencia o alinhamento de expectativas com os principais stakeholders da empresa?",
-                "Entendido. Do ponto de vista analítico: quais indicadores de performance (KPIs), ferramentas de inteligência de negócios ou frameworks de gestão você utiliza para embasar suas tomadas de decisão?",
+                "Como profissional {NIVEL}, como você lida com a gestão de recursos (financeiros, humanos ou temporais) sob cenários de alta incerteza econômica ou restrição de orçamento?",
+                "Sobre liderança e pessoas: de que maneira você motiva sua equipe para atingir metas audaciosas, resolve conflitos internos e gerencia o alinhamento de expectativas com os principais stakeholders da empresa?",
+                "Do ponto de vista analítico: quais indicadores de performance (KPIs), ferramentas de inteligência de negócios ou frameworks de gestão você utiliza para embasar suas tomadas de decisão?",
                 "Para encerrar: quais são as principais tendências de governança, sustentabilidade corporativa ou modelos de negócios que você está estudando atualmente para manter a organização competitiva?"
             ],
             "Design e Comunicação": [
                 "Olá! Seja muito bem-vindo ao Simulador de Entrevistas Synapse IA. Identifiquei que você está pleiteando a vaga de {CARGO} ({NIVEL}) na área de Design e Comunicação. Para iniciar, por favor, descreva o projeto de criação, campanha ou interface (UI/UX) de maior sucesso que você idealizou e executou recentemente, destacando seu papel nele?",
-                "Excelente. Sendo um profissional {NIVEL}, como você traduz as necessidades de negócios do cliente ou os dados de comportamento dos usuários em conceitos criativos práticos e funcionais?",
-                "Muito legal. Em relação ao feedback: como você lida com críticas pesadas a suas criações por parte de clientes ou diretores de arte, e de que forma defende suas decisões de design com argumentos técnicos ou comportamentais?",
-                "Compreendido. Em termos práticos e técnicos: quais metodologias de design, ferramentas de criação ou estratégias de engajamento de comunicação você considera vitais para entregar alta qualidade estética e de conversão?",
+                "Sendo um profissional {NIVEL}, como você traduz as necessidades de negócios do cliente ou os dados de comportamento dos usuários em conceitos criativos práticos e funcionais?",
+                "Em relação ao feedback: como você lida com críticas pesadas a suas criações por parte de clientes ou diretores de arte, e de que forma defende suas decisões de design com argumentos técnicos ou comportamentais?",
+                "Em termos práticos e técnicos: quais metodologias de design, ferramentas de criação ou estratégias de engajamento de comunicação você considera vitais para entregar alta qualidade estética e de conversão?",
                 "Para finalizar: como você busca novas referências visuais e tendências de mercado, e qual técnica, ferramenta inovadora ou conceito de design/comunicação você está se dedicando a aprender atualmente?"
             ],
             "Educação": [
                 "Olá! Seja muito bem-vindo ao Simulador de Entrevistas Synapse IA. Identifiquei que você está pleiteando a vaga de {CARGO} ({NIVEL}) na área de Educação. Para começarmos, poderia compartilhar um projeto pedagógico, plano de aula inovador ou momento de ensino em que você obteve o maior engajamento e impacto positivo na aprendizagem dos alunos?",
-                "Excelente. Como educador {NIVEL}, qual é a sua abordagem pedagógica para lidar com turmas heterogêneas, onde os alunos possuem ritmos de aprendizagem e necessidades individuais totalmente diferentes?",
-                "Muito importante. Em termos socioemocionais: como você cultiva um ambiente de sala de aula seguro, empático e inclusivo, e de que forma gerencia conflitos ou desinteresse por parte de alunos e responsáveis?",
-                "Entendido. Do ponto de vista metodológico: como você integra as tecnologias educacionais, metodologias ativas de aprendizagem ou novos sistemas de avaliação diagnóstica no seu dia a dia?",
+                "Como educador {NIVEL}, qual é a sua abordagem pedagógica para lidar com turmas heterogêneas, onde os alunos possuem ritmos de aprendizagem e necessidades individuais totalmente diferentes?",
+                "Em termos socioemocionais: como você cultiva um ambiente de sala de aula seguro, empático e inclusivo, e de que forma gerencia conflitos ou desinteresse por parte de alunos e responsáveis?",
+                "Do ponto de vista metodológico: como você integra as tecnologias educacionais, metodologias ativas de aprendizagem ou novos sistemas de avaliação diagnóstica no seu dia a dia?",
                 "Para encerrarmos: quais são as principais discussões sobre neuroeducação, novas diretrizes curriculares ou teorias pedagógicas contemporâneas que você tem estudado atualmente para aprimorar sua prática docente?"
             ],
             "Tecnologia": [
                 "Olá! Seja muito bem-vindo ao Simulador de Entrevistas Synapse IA. Identifiquei que você está pleiteando a vaga de {CARGO} ({NIVEL}) na área de Tecnologia. Para dar o primeiro passo, por favor, compartilhe qual foi a maior conquista técnica em desenvolvimento de software ou infraestrutura que você realizou nos últimos 12 meses?",
-                "Excelente. Como profissional {NIVEL}, você poderia descrever qual foi o desafio de arquitetura, algoritmos ou integração de sistemas mais complexo que enfrentou recentemente e como o resolveu?",
-                "Perfeito. Do ponto de vista comportamental, como você lida com prazos apertados de entrega de produto, mudança repentina de requisitos e alinhamento com stakeholders de negócios?",
-                "Entendido. Focando em tecnologia: quais padrões de projeto (Design Patterns), frameworks de escalabilidade ou práticas contemporâneas de desenvolvimento de software você considera fundamentais hoje para a estabilidade de soluções?",
+                "Como profissional {NIVEL}, você poderia descrever qual foi o desafio de arquitetura, algoritmos ou integração de sistemas mais complexo que enfrentou recentemente e como o resolveu?",
+                "Do ponto de vista comportamental, como você lida com prazos apertados de entrega de produto, mudança repentina de requisitos e alinhamento com stakeholders de negócios?",
+                "Focando em tecnologia: quais padrões de projeto (Design Patterns), frameworks de escalabilidade ou práticas contemporâneas de desenvolvimento de software você considera fundamentais hoje para a estabilidade de soluções?",
                 "Para encerrarmos nossa conversa: como você se mantém atualizado com as constantes transformações tecnológicas e quais linguagens, ferramentas ou temas específicos está estudando ou aprofundando neste momento?"
             ]
         };
@@ -25568,14 +25618,167 @@ WITH CHECK (true);</code>
             }
         }
 
-        function getTemplateQuestion(area, cargo, nivel, roundIndex) {
+        const INT_TRIVIAL_RESPONSES = new Set([
+            "ok", "okay", "k", "kk", "kkk", "sim", "s", "nao", "não", "n",
+            "talvez", "sei la", "sei lá", "nao sei", "não sei", "nada", "tudo bem",
+            "beleza", "blz", "top", "show", "legal", "bom", "boa", "oi", "ola", "olá",
+            "certo", "entendi", "claro", "pode ser", "tanto faz", "nenhum", "nenhuma",
+            "depende", "aham", "uhum", "tá", "ta", "vlw", "valeu", "obrigado", "obrigada"
+        ]);
+
+        const INT_AREA_KEYWORDS = {
+            "Tecnologia": ["código", "codigo", "api", "arquitetura", "banco", "dados", "teste", "testes", "git", "deploy", "backend", "frontend", "mobile", "android", "cloud", "nuvem", "segurança", "seguranca", "performance", "sprint", "sistema", "bug", "erro", "usuario", "usuário", "refatoração", "refatoracao", "clean", "escalabilidade"],
+            "Saúde": ["paciente", "pacientes", "clínico", "clinico", "atendimento", "protocolo", "prontuário", "prontuario", "diagnóstico", "diagnostico", "triagem", "ética", "etica", "equipe", "emergência", "emergencia", "prevenção", "prevencao", "cuidado", "tratamento", "segurança", "seguranca", "exame", "histórico", "historico"],
+            "Jurídico": ["processo", "lei", "contrato", "contratos", "cláusula", "clausula", "jurisprudência", "jurisprudencia", "defesa", "audiência", "audiencia", "acordo", "conciliação", "conciliacao", "risco", "compliance", "prazo", "petição", "peticao", "parecer", "cliente", "tribunal", "mediação", "mediacao"],
+            "Administração e Negócios": ["meta", "metas", "kpi", "resultado", "resultados", "equipe", "processo", "processos", "estratégia", "estrategia", "orçamento", "orcamento", "cliente", "clientes", "liderança", "lideranca", "receita", "custo", "custos", "projeto", "projetos", "prazo", "okr", "planejamento", "indicador", "indicadores"],
+            "Design e Comunicação": ["usuário", "usuario", "interface", "ux", "ui", "protótipo", "prototipo", "figma", "pesquisa", "acessibilidade", "identidade", "visual", "tipografia", "fluxo", "teste", "testes", "usabilidade", "briefing", "marca", "campanha", "feedback", "layout", "conversão", "conversao"],
+            "Educação": ["aluno", "alunos", "aula", "aulas", "didática", "didatica", "aprendizado", "aprendizagem", "avaliação", "avaliacao", "plano", "ensino", "metodologia", "engajamento", "turma", "inclusão", "inclusao", "feedback", "projeto", "pedagógico", "pedagogico", "conteúdo", "conteudo"]
+        };
+
+        const INT_STAR_KEYWORDS = [
+            "quando", "porque", "por que", "então", "entao", "resultado", "consegui",
+            "alcancei", "reduzi", "aumentei", "melhorei", "implementei", "desenvolvi",
+            "criei", "organizei", "liderei", "resolvi", "projeto", "equipe",
+            "situação", "situacao", "desafio", "problema", "solução", "solucao",
+            "exemplo", "prática", "pratica", "experiência", "experiencia"
+        ];
+
+        function assessInterviewAnswerQuality(answerText, area) {
+            const raw = String(answerText || "").trim();
+            const normalized = raw.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
+            const words = normalized ? normalized.split(" ").filter(Boolean) : [];
+            const meaningfulWords = words.filter(w => !INT_TRIVIAL_RESPONSES.has(w) && w.length >= 2);
+            const keywords = INT_AREA_KEYWORDS[area] || INT_AREA_KEYWORDS["Tecnologia"];
+
+            let domainHits = 0;
+            keywords.forEach(kw => {
+                if (normalized.includes(kw)) domainHits++;
+            });
+
+            let starHits = 0;
+            INT_STAR_KEYWORDS.forEach(sk => {
+                if (normalized.includes(sk)) starHits++;
+            });
+
+            const hasSentenceStructure = /[.!?]/.test(raw) && words.length >= 8;
+            const hasNumericEvidence = /\d+%?/.test(raw) && words.length >= 6;
+            const isTrivial = !normalized || INT_TRIVIAL_RESPONSES.has(normalized) || words.length <= 2 || meaningfulWords.length <= 1 || raw.length < 10;
+
+            let tier = "moderate";
+            if (isTrivial || meaningfulWords.length < 4) {
+                tier = "weak";
+            } else if (words.length < 12 || (meaningfulWords.length < 8 && domainHits === 0 && starHits === 0)) {
+                tier = "short";
+            } else if (words.length >= 20 && meaningfulWords.length >= 14 && (domainHits >= 1 || starHits >= 2 || hasNumericEvidence)) {
+                tier = "strong";
+            }
+
+            return {
+                tier,
+                wordCount: words.length,
+                meaningfulWordCount: meaningfulWords.length,
+                domainHits,
+                starHits,
+                hasSentenceStructure,
+                hasNumericEvidence,
+                isTrivial
+            };
+        }
+
+        function buildIntermediateRecruiterComment(quality, cargo, area, roundIndex) {
+            const safeCargo = cargo || "a vaga";
+            const safeArea = area || "sua área";
+            const idx = Math.max(0, (roundIndex || 1) - 1);
+
+            if (!quality || quality.tier === "weak") {
+                const weakTips = [
+                    `Sua resposta ficou muito breve e sem detalhes práticos. Para se destacar na vaga de ${safeCargo}, procure explicar o contexto, o que você fez na prática e qual resultado alcançou.`,
+                    `Ainda faltou conteúdo concreto nessa resposta. Tente detalhar uma situação real da área de ${safeArea}, descrevendo sua decisão passo a passo antes de avançarmos.`,
+                    `Respostas tão curtas dificultam avaliar sua experiência. Busque trazer exemplos específicos do seu trabalho e explicar o impacto das suas ações.`,
+                    `Faltou aprofundamento para entendermos como você atua como ${safeCargo}. Procure responder em frases completas, conectando desafio, ação tomada e resultado.`
+                ];
+                return weakTips[idx % weakTips.length];
+            }
+
+            if (quality.tier === "short") {
+                const shortTips = [
+                    `Você foi objetivo, mas a resposta ainda ficou resumida para ${safeCargo}. Nos próximos pontos, procure detalhar o contexto, suas ações e o resultado obtido.`,
+                    `Faltou aprofundar como você conduziu essa situação na prática. Tente explicar o passo a passo da sua atuação e os critérios que utilizou.`,
+                    `A resposta ainda está curta e sem exemplos concretos. Em entrevistas de ${safeArea}, explicar como você agiu e qual foi o impacto torna sua fala mais convincente.`,
+                    `Ainda faltou detalhamento prático na sua explicação. Busque complementar suas próximas respostas com ferramentas, métodos ou resultados reais.`
+                ];
+                return shortTips[idx % shortTips.length];
+            }
+
+            if (quality.tier === "moderate") {
+                const moderateTips = [
+                    `Você trouxe uma noção geral do tema. Para deixar sua resposta ainda mais forte, procure incluir um exemplo concreto com métricas ou decisões específicas.`,
+                    `Sua explicação cobriu o ponto principal da situação. Vale aprofundar ainda mais os detalhes práticos e o impacto final da sua entrega.`,
+                    `Ficou claro o direcionamento inicial. Nos próximos pontos, tente estruturar melhor contexto, ação tomada e resultado alcançado.`,
+                    `Você apresentou os pontos principais, mas pode ganhar mais força detalhando desafios enfrentados e aprendizados da experiência.`
+                ];
+                return moderateTips[idx % moderateTips.length];
+            }
+
+            const strongComments = [
+                `Ótima explicação — você apresentou contexto claro, ações concretas e boa aderência à realidade de ${safeCargo}.`,
+                `Resposta bem estruturada, com bom nível de detalhamento prático e foco em resultados.`,
+                `Excelente nível de clareza e profundidade prática na sua condução do caso.`,
+                `Muito consistente: você conectou bem os desafios da área de ${safeArea} com decisões objetivas.`
+            ];
+            return strongComments[idx % strongComments.length];
+        }
+
+        function enforceRecruiterIntermediateFeedback(aiText, answerQuality, cargo, area, roundIndex) {
+            let text = String(aiText || "").trim();
+            if (!text) return "";
+
+            if (answerQuality && (answerQuality.tier === "weak" || answerQuality.tier === "short")) {
+                const praiseWordRe = /\b(excelente|ótim[oa]|otim[oa]|perfeit[oa]|parab[eé]ns|sensacional|incr[ií]vel|maravilh[oa]s[oa]?|brilhante|fant[aá]stic[oa]|muito\s+bem|muito\s+bom|muito\s+legal)\b/i;
+                const praisePrefixRe = /^\s*(?:(?:excelente(?:\s+coloca[çc][aã]o|\s+resposta|\s+ponto)?|ótim[oa](?:\s+resposta|\s+ponto)?|otim[oa](?:\s+resposta|\s+ponto)?|perfeit[oa]|muito\s+bem|muito\s+bom|muito\s+legal|parab[eé]ns|sensacional|incr[ií]vel|show|maravilh[oa]s[oa]?)[!.,:\s—–-]*)+/i;
+
+                // Remove leading standalone praise fragments
+                text = text.replace(praisePrefixRe, "").trim();
+
+                // If the first sentence still contains praise, drop that first sentence when a next sentence/question remains
+                const sentenceMatch = text.match(/^([^.!?\n]+[.!?]+)\s*([\s\S]+)$/);
+                if (sentenceMatch && praiseWordRe.test(sentenceMatch[1]) && sentenceMatch[2].trim().length > 12) {
+                    text = sentenceMatch[2].trim();
+                }
+
+                // Replace any remaining praise adjectives inside the reply to avoid contradictory praise
+                text = text
+                    .replace(/\bexcelente\s+coloca[çc][aã]o\b/gi, "ponto inicial")
+                    .replace(/\b(?:excelente|ótim[oa]|otim[oa]|perfeit[oa]|parab[eé]ns|sensacional|incr[ií]vel)\b[!.,]?/gi, "")
+                    .replace(/\s{2,}/g, " ")
+                    .trim();
+
+                const hasCoachingTip = /\b(faltou|curt[oa]|breve|resumid[oa]|vaga|aprofund|detalh|exempl|pr[aá]tic|contexto|melhor|desenvolv|insuficiente|completo)\b/i.test(text);
+                if (!hasCoachingTip) {
+                    const guidance = buildIntermediateRecruiterComment(answerQuality, cargo, area, roundIndex);
+                    text = text ? `${guidance}\n\n${text}` : guidance;
+                }
+            }
+
+            return text;
+        }
+
+        function getTemplateQuestion(area, cargo, nivel, roundIndex, lastCandidateAnswer) {
             const category = INT_QUESTIONS_TEMPLATES[area] ? area : "Tecnologia";
             const templateList = INT_QUESTIONS_TEMPLATES[category];
-            const template = templateList[roundIndex];
-            return template
+            const safeIndex = Math.max(0, Math.min(templateList.length - 1, roundIndex));
+            const rawQuestion = templateList[safeIndex]
                 .replace(/{CARGO}/g, cargo)
                 .replace(/{NIVEL}/g, nivel)
                 .replace(/{AREA}/g, area);
+
+            if (safeIndex === 0 || lastCandidateAnswer === undefined) {
+                return rawQuestion;
+            }
+
+            const quality = assessInterviewAnswerQuality(lastCandidateAnswer, category);
+            const intermediateComment = buildIntermediateRecruiterComment(quality, cargo, area, safeIndex);
+            return `${intermediateComment}\n\n${rawQuestion}`;
         }
 
         function getWebInterviews() {
@@ -25680,10 +25883,28 @@ WITH CHECK (true);</code>
             bubble.style.flexDirection = 'column';
             bubble.style.alignItems = 'flex-start';
             bubble.style.marginBottom = '12px';
-            bubble.innerHTML = `
-                <div style="font-size: 0.72rem; color: var(--text-muted); font-weight: bold; margin-bottom: 2px;">👨‍💼 Recrutador IA</div>
-                <div style="background: var(--card-bg-primary); border: 1px solid var(--border-color); color: #fff; padding: 10px 14px; border-radius: 4px 12px 12px 12px; font-size: 0.88rem; line-height: 1.4; text-align: left;">${text}</div>
-            `;
+
+            const labelEl = document.createElement('div');
+            labelEl.style.fontSize = '0.72rem';
+            labelEl.style.color = 'var(--text-muted)';
+            labelEl.style.fontWeight = 'bold';
+            labelEl.style.marginBottom = '2px';
+            labelEl.textContent = '👨‍💼 Recrutador IA';
+
+            const bodyEl = document.createElement('div');
+            bodyEl.style.background = 'var(--card-bg-primary)';
+            bodyEl.style.border = '1px solid var(--border-color)';
+            bodyEl.style.color = '#fff';
+            bodyEl.style.padding = '10px 14px';
+            bodyEl.style.borderRadius = '4px 12px 12px 12px';
+            bodyEl.style.fontSize = '0.88rem';
+            bodyEl.style.lineHeight = '1.45';
+            bodyEl.style.textAlign = 'left';
+            bodyEl.style.whiteSpace = 'pre-line';
+            bodyEl.textContent = text;
+
+            bubble.appendChild(labelEl);
+            bubble.appendChild(bodyEl);
             chatScroll.appendChild(bubble);
             chatScroll.scrollTop = chatScroll.scrollHeight;
 
@@ -25766,7 +25987,28 @@ WITH CHECK (true);</code>
         async function fetchNextRecruiterQuestionAI() {
             addWebRecruiterLoadingBubble();
             const { key, url, model, type: activeApiType } = getActiveApiCredentials();
-            const promptConfig = `Você é um recrutador técnico e de RH sênior extremamente experiente e focado na área de ${webInterviewState.cargo}.`;
+            const promptConfig = `Você é um recrutador técnico e de RH sênior extremamente criterioso e focado na área de ${webInterviewState.cargo}.`;
+
+            const candidateEntries = webInterviewState.history.filter(h => h && h.sender === "CANDIDATO");
+            const lastAnswer = candidateEntries.length > 0 ? candidateEntries[candidateEntries.length - 1].text : "";
+            const answerQuality = assessInterviewAnswerQuality(lastAnswer, webInterviewState.area);
+
+            let qualityRule = "";
+            if (answerQuality.tier === "weak" || answerQuality.tier === "short") {
+                qualityRule = `AVALIAÇÃO OBRIGATÓRIA DA ÚLTIMA RESPOSTA:
+A última resposta do candidato ("${lastAnswer}") foi MUITO CURTA, VAGA ou INSUFICIENTE.
+- PROIBIDO elogiar! NÃO use palavras como "Excelente", "Ótima resposta", "Perfeito", "Muito bem", "Muito bom", "Parabéns" ou similares.
+- Comece com 1 frase direta e respeitosa explicando o que faltou na resposta (ex.: contexto, exemplo prático, ações tomadas ou resultado mensurável), sem elogios.
+- Em seguida, faça a pergunta da Rodada ${webInterviewState.progress}.`;
+            } else if (answerQuality.tier === "moderate") {
+                qualityRule = `AVALIAÇÃO DA ÚLTIMA RESPOSTA:
+A última resposta do candidato foi mediana e ainda pode ser aprofundada.
+- Evite elogios exagerados (não comece com "Excelente." ou "Perfeito.").
+- Faça 1 breve observação neutra sugerindo incluir exemplos concretos ou resultados práticos nas próximas falas e siga para a pergunta da Rodada ${webInterviewState.progress}.`;
+            } else {
+                qualityRule = `AVALIAÇÃO DA ÚLTIMA RESPOSTA:
+A última resposta teve bom nível de detalhe e contexto. Faça 1 comentário breve e objetivo reconhecendo o ponto forte específico (sem repetir mecanicamente "Excelente.") e faça a pergunta da Rodada ${webInterviewState.progress}.`;
+            }
 
             const prompt = `Você é um recrutador sênior conduzindo uma entrevista virtual inteligente e personalizada.
 O candidato está pleiteando a vaga de **${webInterviewState.cargo}** (${webInterviewState.nivel}) na área de **${webInterviewState.area}**.
@@ -25774,7 +26016,9 @@ Estamos na Rodada ${webInterviewState.progress} de 5 da nossa sabatina.
 
 DIRETRIZ CRÍTICA DE PROFISSÃO:
 Você deve focar EXCLUSIVAMENTE na profissão de **${webInterviewState.cargo}**.
-SE a profissão não for da área de TI/tecnologia (como Medicina, Enfermagem, Direito, Administração, Psicologia, etc.), você está STRICTAMENTE PROIBIDO de usar jargões de software, código, linguagens de programação, arquitetura de sistemas, bugs ou termos de desenvolvimento. Adapte as perguntas para o ambiente, conduta e ética real da profissão do candidato!
+SE a profissão não for da área de TI/tecnologia (como Medicina, Enfermagem, Direito, Administração, Psicologia, etc.), você está ESTRITAMENTE PROIBIDO de usar jargões de software, código, linguagens de programação, arquitetura de sistemas, bugs ou termos de desenvolvimento. Adapte as perguntas para o ambiente, conduta e ética real da profissão do candidato!
+
+${qualityRule}
 
 PLANEJAMENTO DA RODADA ${webInterviewState.progress}:
 - Rodada 2: Aprofundar em um desafio técnico/operacional prático da profissão de ${webInterviewState.cargo} e como o candidato resolveu.
@@ -25785,9 +26029,8 @@ PLANEJAMENTO DA RODADA ${webInterviewState.progress}:
 HISTÓRICO DA CONVERSA:
 ${JSON.stringify(webInterviewState.history)}
 
-Sua tarefa: Escreva a pergunta da Rodada ${webInterviewState.progress} em português.
-A pergunta deve ser contextualizada de forma inteligente com base na resposta anterior do candidato, sendo amigável, direta e profissional.
-Retorne APENAS a pergunta crua do Recrutador em no máximo 3 ou 4 linhas. Não interaja fora do personagem nem adicione "Aqui está a pergunta:".`;
+Sua tarefa: Escreva a resposta do Recrutador para a Rodada ${webInterviewState.progress} em português (breve comentário coerente com a qualidade da resposta anterior + próxima pergunta).
+Retorne APENAS a fala crua do Recrutador em no máximo 4 ou 5 linhas. Não interaja fora do personagem nem adicione "Aqui está a pergunta:".`;
 
             try {
                 let aiReply = "";
@@ -25840,14 +26083,21 @@ Retorne APENAS a pergunta crua do Recrutador em no máximo 3 ou 4 linhas. Não i
 
                 removeWebRecruiterLoadingBubble();
                 if (aiReply && aiReply.trim() !== "") {
-                    addWebRecruiterMessage(aiReply.trim());
+                    const checkedReply = enforceRecruiterIntermediateFeedback(
+                        aiReply.trim(),
+                        answerQuality,
+                        webInterviewState.cargo,
+                        webInterviewState.area,
+                        webInterviewState.progress - 1
+                    );
+                    addWebRecruiterMessage(checkedReply);
                 } else {
                     throw new Error("Resposta de IA vazia");
                 }
             } catch (err) {
                 console.error("Falha ao gerar pergunta por IA:", err);
                 removeWebRecruiterLoadingBubble();
-                const fallbackQ = getTemplateQuestion(webInterviewState.area, webInterviewState.cargo, webInterviewState.nivel, webInterviewState.progress - 1);
+                const fallbackQ = getTemplateQuestion(webInterviewState.area, webInterviewState.cargo, webInterviewState.nivel, webInterviewState.progress - 1, lastAnswer);
                 addWebRecruiterMessage(fallbackQ);
             }
         }
@@ -25880,7 +26130,7 @@ Retorne APENAS a pergunta crua do Recrutador em no máximo 3 ou 4 linhas. Não i
                     fetchNextRecruiterQuestionAI();
                 } else {
                     setTimeout(() => {
-                        const nextQuestion = getTemplateQuestion(webInterviewState.area, webInterviewState.cargo, webInterviewState.nivel, webInterviewState.progress - 1);
+                        const nextQuestion = getTemplateQuestion(webInterviewState.area, webInterviewState.cargo, webInterviewState.nivel, webInterviewState.progress - 1, text);
                         addWebRecruiterMessage(nextQuestion);
                     }, 1000);
                 }
@@ -25892,26 +26142,9 @@ Retorne APENAS a pergunta crua do Recrutador em no máximo 3 ou 4 linhas. Não i
                 .filter(h => h && h.sender === "CANDIDATO")
                 .map(h => String(h.text || "").trim());
 
-            const trivialSet = new Set([
-                "ok", "okay", "k", "kk", "kkk", "sim", "s", "nao", "não", "n",
-                "talvez", "sei la", "sei lá", "nao sei", "não sei", "nada", "tudo bem",
-                "beleza", "blz", "top", "show", "legal", "bom", "boa", "oi", "ola", "olá",
-                "certo", "entendi", "claro", "pode ser", "tanto faz", "nenhum", "nenhuma",
-                "depende", "aham", "uhum", "tá", "ta", "vlw", "valeu", "obrigado", "obrigada"
-            ]);
-
-            const areaKeywords = {
-                "Tecnologia": ["código", "codigo", "api", "arquitetura", "banco", "dados", "teste", "testes", "git", "deploy", "backend", "frontend", "mobile", "android", "cloud", "nuvem", "segurança", "seguranca", "performance", "sprint", "sistema", "bug", "erro", "usuario", "usuário", "refatoração", "refatoracao", "clean", "escalabilidade"],
-                "Saúde": ["paciente", "pacientes", "clínico", "clinico", "atendimento", "protocolo", "prontuário", "prontuario", "diagnóstico", "diagnostico", "triagem", "ética", "etica", "equipe", "emergência", "emergencia", "prevenção", "prevencao", "cuidado", "tratamento", "segurança", "seguranca", "exame", "histórico", "historico"],
-                "Jurídico": ["processo", "lei", "contrato", "contratos", "cláusula", "clausula", "jurisprudência", "jurisprudencia", "defesa", "audiência", "audiencia", "acordo", "conciliação", "conciliacao", "risco", "compliance", "prazo", "petição", "peticao", "parecer", "cliente", "tribunal", "mediação", "mediacao"],
-                "Administração e Negócios": ["meta", "metas", "kpi", "resultado", "resultados", "equipe", "processo", "processos", "estratégia", "estrategia", "orçamento", "orcamento", "cliente", "clientes", "liderança", "lideranca", "receita", "custo", "custos", "projeto", "projetos", "prazo", "okr", "planejamento", "indicador", "indicadores"],
-                "Design e Comunicação": ["usuário", "usuario", "interface", "ux", "ui", "protótipo", "prototipo", "figma", "pesquisa", "acessibilidade", "identidade", "visual", "tipografia", "fluxo", "teste", "testes", "usabilidade", "briefing", "marca", "campanha", "feedback", "layout", "conversão", "conversao"],
-                "Educação": ["aluno", "alunos", "aula", "aulas", "didática", "didatica", "aprendizado", "aprendizagem", "avaliação", "avaliacao", "plano", "ensino", "metodologia", "engajamento", "turma", "inclusão", "inclusao", "feedback", "projeto", "pedagógico", "pedagogico", "conteúdo", "conteudo"]
-            };
-
-            const starKeywords = ["quando", "porque", "por que", "então", "entao", "resultado", "consegui", "alcancei", "reduzi", "aumentei", "melhorei", "implementei", "desenvolvi", "criei", "organizei", "liderei", "resolvi", "projeto", "equipe", "situação", "situacao", "desafio", "problema", "solução", "solucao", "exemplo", "prática", "pratica", "experiência", "experiencia"];
-
-            const keywords = areaKeywords[area] || areaKeywords["Tecnologia"];
+            const trivialSet = INT_TRIVIAL_RESPONSES;
+            const keywords = INT_AREA_KEYWORDS[area] || INT_AREA_KEYWORDS["Tecnologia"];
+            const starKeywords = INT_STAR_KEYWORDS;
             let totalMeaningfulWords = 0;
             let trivialAnswers = 0;
             let shortAnswers = 0;
@@ -27538,12 +27771,14 @@ O retorno deve ser EXCLUSIVAMENTE um objeto JSON válido (sem wraps do tipo \`\`
                         temperature: 0.2
                     };
 
-                    const keyDiagnosticStatus = cleanKey ? `[PRESENTE - ${cleanKey.length} caracteres]` : "vazio/ausente";
-                    addLog(`[DIAGNÓSTICO CR] Provedor Ativo: ${activeApiType}`, "info");
-                    addLog(`[DIAGNÓSTICO CR] Endpoint: ${fetchUrl}`, "info");
-                    addLog(`[DIAGNÓSTICO CR] Método HTTP: POST`, "sys");
-                    addLog(`[DIAGNÓSTICO CR] Chave Sanitizada: ${keyDiagnosticStatus}`, "info");
-                    addLog(`[DIAGNÓSTICO CR] Corpo enviado: ${JSON.stringify(reqPayload)}`, "sys");
+                    const keyDiagnosticStatus = cleanKey ? "[PRESENTE]" : "vazio/ausente";
+                    if (isCurrentUserAdmin()) {
+                        addLog(`[DIAGNÓSTICO CR] Provedor Ativo: ${activeApiType}`, "info");
+                        addLog(`[DIAGNÓSTICO CR] Endpoint: ${fetchUrl}`, "info");
+                        addLog(`[DIAGNÓSTICO CR] Método: POST`, "sys");
+                        addLog(`[DIAGNÓSTICO CR] Chave Sanitizada: ${keyDiagnosticStatus}`, "info");
+                        addLog(`[DIAGNÓSTICO CR] Corpo enviado: ${JSON.stringify(reqPayload)}`, "sys");
+                    }
 
                     const response = await fetch(fetchUrl, {
                         method: 'POST',
@@ -27551,14 +27786,18 @@ O retorno deve ser EXCLUSIVAMENTE um objeto JSON válido (sem wraps do tipo \`\`
                         body: JSON.stringify(reqPayload)
                     });
                     
-                    addLog(`[DIAGNÓSTICO CR] Status: Código ${response.status} (${response.statusText})`, response.ok ? "success" : "error");
+                    if (isCurrentUserAdmin()) {
+                        addLog(`[DIAGNÓSTICO CR] Status: Código ${response.status} (${response.statusText})`, response.ok ? "success" : "error");
+                    }
 
                     if (!response.ok) {
                         const rawErr = await response.text();
                         throw new Error(formatFriendlyApiErrorMessage(response.status, rawErr, activeApiType, model, true).text.replace(/\*\*/g, ''));
                     }
                     const rData = await response.json();
-                    addLog(`[DIAGNÓSTICO CR] Resposta Completa: ${JSON.stringify(rData)}`, response.ok ? "success" : "error");
+                    if (isCurrentUserAdmin()) {
+                        addLog(`[DIAGNÓSTICO CR] Resposta Completa: ${JSON.stringify(rData)}`, response.ok ? "success" : "error");
+                    }
 
                     if (rData.error) throw new Error(rData.error.message);
                     responseText = rData.choices[0].message.content;
@@ -29507,7 +29746,7 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem tags markdown ou wraps):
                                 }
                             }
                         } else {
-                            updateCloudIndicators('error', `Falha (${response.status})`);
+                            updateCloudIndicators('error', 'Falha na conexão');
                             if (isCurrentUserAdmin()) {
                                 addLog(`Erro de autorização no Supabase: ${parsed.message || errorText}`, "error");
                             }
@@ -30034,9 +30273,9 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem tags markdown ou wraps):
                 return { friendly: 'A nova senha precisa ser diferente da senha anterior.', raw: rawMsg, isMailerIssue: false };
             }
             if (lower.includes('invalid api key') || statusCode === 401 || statusCode === 403) {
-                return { friendly: `Chave ou permissão não autorizada pelo servidor de contas (${rawMsg || statusCode}).`, raw: rawMsg, isMailerIssue: false };
+                return { friendly: 'Não foi possível validar sua conta no momento. Tente novamente.', raw: rawMsg, isMailerIssue: false };
             }
-            return { friendly: rawMsg || `Erro HTTP ${statusCode}`, raw: rawMsg, isMailerIssue: false };
+            return { friendly: 'Não foi possível concluir a solicitação no momento. Tente novamente.', raw: rawMsg, isMailerIssue: false };
         }
 
         function showAuthInlineFeedback(message, type = 'info', extraHtml = '') {
@@ -30216,12 +30455,12 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem tags markdown ou wraps):
             if (params.error || params.error_description) {
                 const errMsg = params.error_description || params.error;
                 addLog(`Erro no link de recuperação de senha: ${errMsg}`, "error");
-                showAppToast(`Erro de Recuperação: ${errMsg}`, "error");
+                showAppToast('Link de recuperação inválido ou expirado. Solicite um novo link.', "error");
                 window.history.replaceState(null, null, window.location.pathname);
                 setTimeout(() => {
                     showAuthGateScreen();
                     setAuthTab('recover', { preserveFeedback: true });
-                    showAuthInlineFeedback(`Link de recuperação inválido ou expirado: ${errMsg}`, 'error');
+                    showAuthInlineFeedback('Este link de recuperação é inválido ou expirou. Solicite um novo abaixo.', 'error');
                 }, 80);
                 return false;
             }
@@ -31217,10 +31456,9 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem tags markdown ou wraps):
                     addLog(`Link de confirmação reenviado com sucesso para ${email}.`, "success");
                 } else {
                     const errText = await response.text();
-                    let parsedErr = { message: errText };
-                    try { parsedErr = JSON.parse(errText); } catch(e){}
-                    showAppToast(`Erro ao enviar verificação: ${parsedErr.message || errText}`, "error");
-                    addLog(`Falha ao reenviar link de verificação: ${parsedErr.message || errText}`, "error");
+                    const errInfo = extractSupabaseErrorMessage(errText, response.status);
+                    showAppToast(`Erro ao enviar verificação: ${errInfo.friendly}`, "error");
+                    addLog(`Falha ao reenviar link de verificação: ${errInfo.raw || errInfo.friendly}`, "error");
                 }
             } catch(err) {
                 console.error(err);
@@ -31589,7 +31827,10 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem tags markdown ou wraps):
                         }
                     }
                     addLog(`Falha na autenticação Google: ${parsedErr.message || errText}.${extraTip}`, "error");
-                    showAppToast(`Erro de Autenticação: ${parsedErr.message || errText}`, "error");
+                    const googleErrToast = isCurrentUserAdmin()
+                        ? `Erro de Autenticação: ${parsedErr.message || errText}`
+                        : 'Não foi possível concluir o login com o Google no momento. Tente novamente.';
+                    showAppToast(googleErrToast, "error");
                 }
             } catch (err) {
                 console.error(err);
@@ -35209,10 +35450,10 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem tags markdown ou wraps):
                     if (isBanned) {
                         const rem = formatRemainingBanTime(registeredApp.bannedUntil);
                         const reasonPart = registeredApp.banReason ? ` Motivo: ${registeredApp.banReason}.` : '';
-                        blockedText.textContent = `Este aplicativo foi banido temporariamente na sua Central de Contas (tempo restante: ${rem}).${reasonPart}`;
+                        blockedText.textContent = `Este aplicativo está bloqueado temporariamente na sua conta (tempo restante: ${rem}).${reasonPart}`;
                         recordConnectedAppAccess(req, 'blocked_ban', email);
                     } else {
-                        blockedText.textContent = 'O acesso deste aplicativo foi removido na sua Central de Contas. Reative o aplicativo nas configurações para autorizar o login novamente.';
+                        blockedText.textContent = 'O acesso deste aplicativo está desativado no momento.';
                         recordConnectedAppAccess(req, 'blocked_revoked', email);
                     }
                 }
@@ -35291,7 +35532,7 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem tags markdown ou wraps):
             }
             if (registeredApp && registeredApp.status === 'revoked') {
                 if (typeof showAppToast === 'function') {
-                    showAppToast(`O acesso de "${registeredApp.name}" foi removido na Central de Contas.`, 'warning');
+                    showAppToast(`O acesso de "${registeredApp.name}" está desativado no momento.`, 'warning');
                 }
                 return;
             }
@@ -35650,7 +35891,7 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem tags markdown ou wraps):
             <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
                 <img src="./app/src/main/res/drawable/synapse_logo_1781452080476.jpg" alt="Synapse" style="width: 42px; height: 42px; border-radius: 12px; object-fit: cover; border: 1px solid rgba(139, 92, 246, 0.5);">
                 <div>
-                    <div style="font-size: 0.7rem; font-weight: 800; color: #c4b5fd; text-transform: uppercase; letter-spacing: 0.6px;">Central de Contas Synapse</div>
+                    <div style="font-size: 0.7rem; font-weight: 800; color: #c4b5fd; text-transform: uppercase; letter-spacing: 0.6px;">Conexão de Conta Synapse</div>
                     <h3 style="margin: 2px 0 0 0; font-size: 1.08rem; font-weight: 800; color: #ffffff;">Autorizar Conexão</h3>
                 </div>
             </div>
@@ -35679,7 +35920,7 @@ Retorne EXCLUSIVAMENTE um objeto JSON válido (sem tags markdown ou wraps):
             </div>
 
             <div id="portal-blocked-box" style="display: none; margin-bottom: 16px; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 14px; padding: 12px 14px;">
-                <div style="font-size: 0.8rem; font-weight: 800; color: #fca5a5; margin-bottom: 4px;">⛔ Conexão Bloqueada pela Central de Contas</div>
+                <div style="font-size: 0.8rem; font-weight: 800; color: #fca5a5; margin-bottom: 4px;">⛔ Conexão Bloqueada</div>
                 <div id="portal-blocked-text" style="font-size: 0.75rem; color: #fecaca; line-height: 1.45;"></div>
             </div>
 
